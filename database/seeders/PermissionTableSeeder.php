@@ -1,0 +1,218 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+
+class PermissionTableSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $permissions = [
+            // Role
+            ['name' => 'role-list', 'title' => 'Manage Roles', 'group_name' => 'Role'],
+            ['name' => 'role-create', 'title' => 'Create Role', 'group_name' => 'Role'],
+            ['name' => 'role-edit', 'title' => 'Edit Role', 'group_name' => 'Role'],
+            ['name' => 'role-delete', 'title' => 'Delete Role', 'group_name' => 'Role'],
+            // Users
+            ['name' => 'user-list', 'title' => 'Manage Users', 'group_name' => 'Users'],
+            ['name' => 'user-create', 'title' => 'Create User', 'group_name' => 'Users'],
+            ['name' => 'user-edit', 'title' => 'Edit User', 'group_name' => 'Users'],
+            ['name' => 'user-delete', 'title' => 'Delete User', 'group_name' => 'Users'],
+            // Templates
+            ['name' => 'template-list', 'title' => 'Manage Templates', 'group_name' => 'Templates'],
+            ['name' => 'template-create', 'title' => 'Create Template', 'group_name' => 'Templates'],
+            ['name' => 'template-edit', 'title' => 'Edit Template', 'group_name' => 'Templates'],
+            ['name' => 'template-delete', 'title' => 'Delete Template', 'group_name' => 'Templates'],
+            // Regions
+            ['name' => 'region-list', 'title' => 'Manage Regions', 'group_name' => 'Regions'],
+            ['name' => 'region-create', 'title' => 'Create Region', 'group_name' => 'Regions'],
+            ['name' => 'region-edit', 'title' => 'Edit Region', 'group_name' => 'Regions'],
+            ['name' => 'region-delete', 'title' => 'Delete Region', 'group_name' => 'Regions'],
+            // Departments
+            ['name' => 'department-list', 'title' => 'Manage Departments', 'group_name' => 'departments'],
+            ['name' => 'department-create', 'title' => 'Create Department', 'group_name' => 'departments'],
+            ['name' => 'department-edit', 'title' => 'Edit Department', 'group_name' => 'departments'],
+            ['name' => 'department-delete', 'title' => 'Delete Department', 'group_name' => 'departments'],
+            // Banks
+            ['name' => 'bank-list', 'title' => 'Manage Banks', 'group_name' => 'Banks'],
+            ['name' => 'bank-create', 'title' => 'Create Bank', 'group_name' => 'Banks'],
+            ['name' => 'bank-edit', 'title' => 'Edit Bank', 'group_name' => 'Banks'],
+            ['name' => 'bank-delete', 'title' => 'Delete Bank', 'group_name' => 'Banks'],
+            // Shifts
+            ['name' => 'shift-list', 'title' => 'Manage Shifts', 'group_name' => 'Shifts'],
+            ['name' => 'shift-create', 'title' => 'Create Shift', 'group_name' => 'Shifts'],
+            ['name' => 'shift-edit', 'title' => 'Edit Shift', 'group_name' => 'Shifts'],
+            ['name' => 'shift-delete', 'title' => 'Delete Shift', 'group_name' => 'Shifts'],
+            // Attendance
+            ['name' => 'attendance-list', 'title' => 'Manage Attendance', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-list-other', 'title' => 'Manage Attendance for Others', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-create', 'title' => 'Create Attendance', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-create-other', 'title' => 'Create Attendance for Others', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-edit', 'title' => 'Edit Attendance', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-edit-other', 'title' => 'Edit Attendance for Others', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-delete', 'title' => 'Delete Attendance', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-delete-other', 'title' => 'Delete Attendance for Others', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-bulk-insert', 'title' => 'Bulk Insert Attendance', 'group_name' => 'Attendance'],
+            ['name' => 'attendance-monthly-create', 'title' => 'Create Monthly Attendance', 'group_name' => 'Attendance'],
+            // Employee
+            ['name' => 'employee-list', 'title' => 'Manage Employees', 'group_name' => 'Employee'],
+            ['name' => 'employee-create', 'title' => 'Create Employee', 'group_name' => 'Employee'],
+            ['name' => 'employee-edit', 'title' => 'Edit Employee', 'group_name' => 'Employee'],
+            ['name' => 'employee-delete', 'title' => 'Delete Employee', 'group_name' => 'Employee'],
+            ['name' => 'employee-changes-approve', 'title' => 'Approve Request Changes', 'group_name' => 'Employee'],
+            ['name' => 'employee-changes-notification', 'title' => 'Get notification for changes', 'group_name' => 'Employee'],
+            ['name' => 'employee-document-notification', 'title' => 'Get expiry notification for official document?', 'group_name' => 'Employee'],
+            ['name' => 'position-list', 'title' => 'Manage Position', 'group_name' => 'Employee'],
+            ['name' => 'position-create', 'title' => 'Create Position', 'group_name' => 'Employee'],
+            ['name' => 'position-edit', 'title' => 'Edit Position', 'group_name' => 'Employee'],
+            ['name' => 'position-delete', 'title' => 'Delete Position', 'group_name' => 'Employee'],
+            ['name' => 'employee-performance-list', 'title' => 'Performance List', 'group_name' => 'Employee'],
+            ['name' => 'employee-performance-view', 'title' => 'View Performance', 'group_name' => 'Employee'],
+            ['name' => 'employee-performance-create', 'title' => 'Create Performance', 'group_name' => 'Employee'],
+            ['name' => 'employee-performance-edit', 'title' => 'Edit Performance', 'group_name' => 'Employee'],
+            ['name' => 'employee-performance-delete', 'title' => 'Delete Performance', 'group_name' => 'Employee'],
+            // Promotions
+            ['name' => 'promotion-list', 'title' => 'Manage Promotions', 'group_name' => 'Promotion'],
+            ['name' => 'promotion-create', 'title' => 'Create Promotion', 'group_name' => 'Promotion'],
+            ['name' => 'promotion-edit', 'title' => 'Edit Promotion', 'group_name' => 'Promotion'],
+            ['name' => 'promotion-delete', 'title' => 'Delete Promotion', 'group_name' => 'Promotion'],
+            ['name' => 'promotion-approve', 'title' => 'Approve Promotion', 'group_name' => 'Promotion'],
+            ['name' => 'promotion-reject', 'title' => 'Reject Promotion', 'group_name' => 'Promotion'],
+            // Demotions
+            ['name' => 'demotion-list', 'title' => 'Manage Demotions', 'group_name' => 'Demotion'],
+            ['name' => 'demotion-create', 'title' => 'Create Demotion', 'group_name' => 'Demotion'],
+            ['name' => 'demotion-edit', 'title' => 'Edit Demotion', 'group_name' => 'Demotion'],
+            ['name' => 'demotion-delete', 'title' => 'Delete Demotion', 'group_name' => 'Demotion'],
+            ['name' => 'demotion-approve', 'title' => 'Approve Demotion', 'group_name' => 'Demotion'],
+            ['name' => 'demotion-reject', 'title' => 'Reject Demotion', 'group_name' => 'Demotion'],
+            // Terminations
+            ['name' => 'termination-list', 'title' => 'Manage Terminations', 'group_name' => 'Termination'],
+            ['name' => 'termination-create', 'title' => 'Create Termination', 'group_name' => 'Termination'],
+            ['name' => 'termination-edit', 'title' => 'Edit Termination', 'group_name' => 'Termination'],
+            ['name' => 'termination-delete', 'title' => 'Delete Termination', 'group_name' => 'Termination'],
+            ['name' => 'termination-approve', 'title' => 'Approve Termination', 'group_name' => 'Termination'],
+            ['name' => 'termination-reject', 'title' => 'Reject Termination', 'group_name' => 'Termination'],
+            ['name' => 'termination-type-list', 'title' => 'Manage Termination Types', 'group_name' => 'Termination'],
+            ['name' => 'termination-type-create', 'title' => 'Create Termination Type', 'group_name' => 'Termination'],
+            ['name' => 'termination-type-edit', 'title' => 'Edit Termination Type', 'group_name' => 'Termination'],
+            ['name' => 'termination-type-delete', 'title' => 'Delete Termination Type', 'group_name' => 'Termination'],
+            // Resignations
+            ['name' => 'resignation-list', 'title' => 'Manage Resignations', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-list-other', 'title' => 'Manage Resignations for Others', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-create', 'title' => 'Create Resignation', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-create-other', 'title' => 'Create Resignation for Others', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-edit', 'title' => 'Edit Resignation', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-edit-other', 'title' => 'Edit Resignation for Others', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-delete', 'title' => 'Delete Resignation', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-delete-other', 'title' => 'Delete Resignation for Others', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-approve', 'title' => 'Approve Resignation', 'group_name' => 'Resignation'],
+            ['name' => 'resignation-reject', 'title' => 'Reject Resignation', 'group_name' => 'Resignation'],
+            // Leave
+            ['name' => 'leave-list', 'title' => 'Manage Applications', 'group_name' => 'Leave'],
+            ['name' => 'leave-list-other', 'title' => 'Manage Applications for Others', 'group_name' => 'Leave'],
+            ['name' => 'leave-create', 'title' => 'Create Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-create-other', 'title' => 'Create Application for Others', 'group_name' => 'Leave'],
+            ['name' => 'leave-edit', 'title' => 'Edit Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-edit-other', 'title' => 'Edit Application for Others', 'group_name' => 'Leave'],
+            ['name' => 'leave-delete', 'title' => 'Delete Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-delete-other', 'title' => 'Delete Application for Others', 'group_name' => 'Leave'],
+            ['name' => 'leave-cancel', 'title' => 'Cancel Pending Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-approve', 'title' => 'Approve Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-reject', 'title' => 'Reject Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-type-list', 'title' => 'Manage Types', 'group_name' => 'Leave'],
+            ['name' => 'leave-type-create', 'title' => 'Create Type', 'group_name' => 'Leave'],
+            ['name' => 'leave-type-edit', 'title' => 'Edit Type', 'group_name' => 'Leave'],
+            ['name' => 'leave-type-delete', 'title' => 'Delete Type', 'group_name' => 'Leave'],
+            ['name' => 'leave-holiday-list', 'title' => 'Holidays', 'group_name' => 'Leave'],
+            ['name' => 'leave-holiday-create', 'title' => 'Create Holiday', 'group_name' => 'Leave'],
+            ['name' => 'leave-holiday-edit', 'title' => 'Edit Holiday', 'group_name' => 'Leave'],
+            ['name' => 'leave-holiday-delete', 'title' => 'Delete Holiday', 'group_name' => 'Leave'],
+            // Payroll
+            // Advance
+            ['name' => 'payroll-salary-advance-list', 'title' => 'Manage/View Advance Salaries', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-list-other', 'title' => 'Manage Advance Salaries for Others', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-create', 'title' => 'Apply for Advance Salary', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-create-other', 'title' => 'Create Advance Salary for Others', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-edit', 'title' => 'Edit Advance Salary', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-edit-other', 'title' => 'Edit Advance Salary for Others', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-delete', 'title' => 'Delete Advance Salary', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-delete-other', 'title' => 'Delete Advance Salary for Others', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-notification', 'title' => 'Receive Notification? (HR/Managers)', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-approval', 'title' => 'Approve Application?', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-reject', 'title' => 'Reject Application?', 'group_name' => 'Payroll -> Advance'],
+            ['name' => 'payroll-salary-advance-cancel', 'title' => 'Cancel Pending Application', 'group_name' => 'Payroll -> Advance'],
+            // Generate
+            ['name' => 'payroll-generate-salary-list', 'title' => 'Salaries List', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-generate-salary-create', 'title' => 'Generate Salary', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-generate-salary-approval', 'title' => 'Salary Approval', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-generate-salary-delete', 'title' => 'Delete Salary', 'group_name' => 'Payroll'],
+            // Slips
+            ['name' => 'payroll-salary-chart', 'title' => 'View Salary Chart', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-employee-salary-list', 'title' => 'View Own Salaries', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-employee-payslip', 'title' => 'Employee Payslip', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-employee-payslip-download', 'title' => 'Download Payslip', 'group_name' => 'Payroll'],
+            // Items
+            ['name' => 'payroll-items-list', 'title' => 'Manage Payroll Items', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-items-create', 'title' => 'Create Payroll Item', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-items-edit', 'title' => 'Edit Payroll Item', 'group_name' => 'Payroll'],
+            ['name' => 'payroll-items-delete', 'title' => 'Delete Payroll Item', 'group_name' => 'Payroll'],
+            // Reports
+            ['name' => 'report-attendance-list', 'title' => 'View Attendance Report', 'group_name' => 'Reports'],
+            ['name' => 'report-leave-list', 'title' => 'View Leave Report', 'group_name' => 'Reports'],
+            ['name' => 'report-employee-list', 'title' => 'View Employee Report', 'group_name' => 'Reports'],
+            ['name' => 'report-payroll-list', 'title' => 'View Payroll Report', 'group_name' => 'Reports'],
+            // Notifications
+            ['name' => 'notifications-list', 'title' => 'Manage Notifications', 'group_name' => 'Notifications'],
+            ['name' => 'notifications-latest', 'title' => 'Latest Notifications', 'group_name' => 'Notifications'],
+            ['name' => 'notifications-view', 'title' => 'View Notification', 'group_name' => 'Notifications'],
+            ['name' => 'notifications-create', 'title' => 'Create notification', 'group_name' => 'Notifications'],
+            ['name' => 'notifications-edit', 'title' => 'Edit notification', 'group_name' => 'Notifications'],
+            ['name' => 'notifications-delete', 'title' => 'Delete notification', 'group_name' => 'Notifications'],
+            // Policies
+            ['name' => 'policy-list', 'title' => 'Manage Policies', 'group_name' => 'Policies'],
+            ['name' => 'policy-create', 'title' => 'Create Policy', 'group_name' => 'Policies'],
+            ['name' => 'policy-edit', 'title' => 'Edit Policy', 'group_name' => 'Policies'],
+            ['name' => 'policy-delete', 'title' => 'Delete Policy', 'group_name' => 'Policies'],
+            // Engagement
+            ['name' => 'engagement-list', 'title' => 'Manage Engagements', 'group_name' => 'Engagements'],
+            // Company Values
+            ['name' => 'company-values-list', 'title' => 'Manage Company Values', 'group_name' => 'Company Values'],
+            ['name' => 'company-values-create', 'title' => 'Create Company Value', 'group_name' => 'Company Values'],
+            ['name' => 'company-values-edit', 'title' => 'Edit Company Value', 'group_name' => 'Company Values'],
+            ['name' => 'company-values-delete', 'title' => 'Delete Company Value', 'group_name' => 'Company Values'],
+            // Company Survey
+            ['name' => 'survey-list', 'title' => 'Manage Survey', 'group_name' => 'Survey'],
+            ['name' => 'survey-create', 'title' => 'Create Survey', 'group_name' => 'Survey'],
+            ['name' => 'survey-edit', 'title' => 'Edit Survey', 'group_name' => 'Survey'],
+            ['name' => 'survey-delete', 'title' => 'Delete Survey', 'group_name' => 'Survey'],
+            // Company Newsletter
+            ['name' => 'newsletter-list', 'title' => 'Manage Newsletter', 'group_name' => 'Newsletter'],
+            ['name' => 'newsletter-create', 'title' => 'Create Newsletter', 'group_name' => 'Newsletter'],
+            ['name' => 'newsletter-edit', 'title' => 'Edit Newsletter', 'group_name' => 'Newsletter'],
+            ['name' => 'newsletter-delete', 'title' => 'Delete Newsletter', 'group_name' => 'Newsletter'],
+            // On Boarding Process Checklist
+            ['name' => 'onboarding-process-checklist-list', 'title' => 'Manage Onboarding Checklist', 'group_name' => 'Onboarding'],
+            ['name' => 'onboarding-process-checklist-create', 'title' => 'Create Onboarding Checklist', 'group_name' => 'Onboarding'],
+            ['name' => 'onboarding-process-checklist-edit', 'title' => 'Edit Onboarding Checklist', 'group_name' => 'Onboarding'],
+            ['name' => 'onboarding-process-checklist-delete', 'title' => 'Delete Onboarding Checklist', 'group_name' => 'Onboarding'],
+            // Checklists
+            ['name' => 'checklist-list', 'title' => 'Manage Checklists', 'group_name' => 'Checklists'],
+            ['name' => 'checklist-create', 'title' => 'Create Checklist', 'group_name' => 'Checklists'],
+            ['name' => 'checklist-edit', 'title' => 'Edit Checklist', 'group_name' => 'Checklists'],
+            ['name' => 'checklist-delete', 'title' => 'Delete Checklist', 'group_name' => 'Checklists'],
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::updateOrCreate(
+                ['name' => $permission['name']], // Search criteria
+                $permission,
+            );
+        }
+    }
+}

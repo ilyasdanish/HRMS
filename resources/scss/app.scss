@@ -1,0 +1,27 @@
+$white:    #fff !default;
+$blue: #0EA5DF;
+$orange:  #e46713;
+$warning:       $orange;
+$danger: #c30000;
+$enable-cssgrid: true;
+$navbar-dark-color:  rgba($white, .88) !default;
+$gray-200: #e9ecef;
+$light:         $gray-200;
+$transparent: transparent;
+$fa-style-family          : "Font Awesome 6 Free" !default;
+//$btn-border-radius:           5px;
+//$btn-border-radius-sm:        0;
+//$btn-border-radius-lg:        0;
+$bs-font-sans-serif: Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+@import "~bootstrap/scss/bootstrap";
+@import "@fortawesome/fontawesome-free/css/all.css";
+@import './components/tabler-icons.scss';
+@import 'datatables.net-bs5/css/dataTables.bootstrap5.min.css';
+@import 'datatables.net-searchbuilder-bs5/css/searchBuilder.bootstrap5.min.css';
+@import "datatables.net-datetime/css/dataTables.dateTime.scss";
+@import "datatables.net-staterestore-bs5/css/stateRestore.bootstrap5.min.css";
+@import "~select2/src/scss/core";
+@import './components/_avatar.scss';
+@import './custom.scss';
+

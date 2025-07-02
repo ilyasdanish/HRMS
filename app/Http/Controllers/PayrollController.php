@@ -1,0 +1,686 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Services\EmployeeServices;
+use App\Http\Services\PayrollServices;
+use App\Http\Services\PublicFunctions;
+use App\Models\Attachments;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\Payroll;
+use App\Models\PayrollItems;
+use App\Models\Payslips;
+use App\Models\Position;
+use App\Models\Region;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+use NumberFormatter;
+use Yajra\DataTables\Facades\DataTables;
+
+class PayrollController extends Controller
+{
+    const PERMISSION_NAME = 'payroll-generate-salary';
+    const ROUTE_NAME = 'payroll';
+    const VIEW_NAME = 'payroll';
+    const ADD_PERMISSION = self::PERMISSION_NAME . '-create';
+    const EDIT_PERMISSION = self::PERMISSION_NAME . '-edit';
+    const VIEW_PERMISSION = self::PERMISSION_NAME . '-view';
+    const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
+    const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
+    const LIST_PERMISSION_OWN = 'payroll-employee-salary-list';
+    const APPROVE_PERMISSION = self::PERMISSION_NAME . '-approval';
+    const SALARY_CHART_PERMISSION = 'payroll-salary-chart';
+
+    /**
+     * @var Department
+     */
+    protected Department $department;
+
+    /**
+     * @var Position
+     */
+    protected Position $position;
+
+    /**
+     * @var Employee
+     */
+    protected Employee $employee;
+
+    /**
+     * @var Region
+     */
+    protected Region $region;
+
+    /**
+     * @var Payroll
+     */
+    protected Payroll $_dbModel;
+
+
+    /**
+     * @var
+     */
+    protected string $viewName;
+
+    /**
+     * @var
+     */
+    protected string $routeName;
+
+    /**
+     * @var EmployeeServices
+     */
+    protected EmployeeServices $employeeServices;
+
+    /**
+     * @var PublicFunctions
+     */
+    protected PublicFunctions $publicFunctions;
+
+
+    /**
+     * @var PayrollServices
+     */
+    protected PayrollServices $payrollServices;
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return Response
+     */
+    function __construct(Payroll $payroll, Department $department, Position $position, EmployeeServices $employeeServices, PublicFunctions $publicFunctions, PayrollServices $payrollServices)
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
+        $this->middleware('permission:' . self::ADD_PERMISSION, ['only' => ['create', 'store']]);
+        $this->middleware('permission:' . self::EDIT_PERMISSION, ['only' => ['edit', 'update']]);
+        $this->middleware('permission:' . self::DELETE_PERMISSION, ['only' => ['destroy']]);
+        $this->middleware('permission:' . self::SALARY_CHART_PERMISSION, ['only' => ['salaryChart']]);
+        $this->middleware('permission:' . self::LIST_PERMISSION_OWN, ['only' => ['mySalaries']]);
+        $this->middleware('permission:' . self::APPROVE_PERMISSION, ['only' => ['approve']]);
+        $this->_dbModel = $payroll;
+        $this->department = $department;
+        $this->position = $position;
+        $this->employeeServices = $employeeServices;
+        $this->publicFunctions = $publicFunctions;
+        $this->viewName = self::VIEW_NAME;
+        $this->routeName = self::ROUTE_NAME;
+
+        $this->payrollServices = $payrollServices;
+    }
+
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return Response
+     */
+    public function index(Request $request): View
+    {
+        $permissionCreate = self::ADD_PERMISSION;
+        $permissionEdit = self::EDIT_PERMISSION;
+        $permissionDelete = self::DELETE_PERMISSION;
+        $permissionApprove = self::APPROVE_PERMISSION;
+        $routeCreate = route("{$this->routeName}.create");
+        $routeGetData = route("{$this->routeName}.data");
+        $routeSave = route("{$this->routeName}.save.data");
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
+
+        $routeName = $this->routeName;
+        $pageTitle = "Payroll Management";
+
+        $formAction = $request['formAction'];
+
+        $viewPage = "pages.{$this->viewName}.index";
+        $regions = $this->employeeServices->getRegions();
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'create_new' || $formAction == 'edit'){
+            $viewPage = "pages.{$this->viewName}.create";
+            $pageTitle = "Generate Salary";
+            if($formAction == 'edit' && $request['row_id']){
+                $pageTitle = "Edit Salary";
+                $isUpdate = true;
+                $row = $this->_dbModel::where('uuid',trim($request['row_id']))->first();
+            }
+        }
+
+        return view($viewPage,
+            compact(
+                'permissionCreate',
+                'permissionEdit',
+                'permissionDelete',
+                'permissionApprove',
+                'routeCreate',
+                'routeSave',
+                'routeGetData',
+                'routeName',
+                'pageTitle',
+                'isAdmin',
+                'canEdit',
+                'row',
+                'currentRegion',
+                'regions',
+                'isUpdate',
+            )
+        );
+    }
+
+    /**
+     * Fetch users data for DataTable.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function getAjaxData(Request $request)
+    {
+        if ($request->ajax()) {
+
+            $user  = auth()->user();
+
+            $permissionDelete = self::DELETE_PERMISSION;
+            $permissionApprove = self::APPROVE_PERMISSION;
+            $permissionSalaryChart = self::SALARY_CHART_PERMISSION;
+            $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+            if($isAdmin) {
+                $rows = $this->_dbModel::orderBy('name')->get();
+            }else{
+                $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+                $rows = $this->_dbModel::where('region_id', $currentRegion)->orderBy('name')->get();
+            }
+            return DataTables::of($rows)
+                ->addIndexColumn() // Automatically adds a serial number column
+                ->addColumn('name', function ($row) {
+                    return $row->name;
+                })
+                ->addColumn('region', function ($row) {
+                    return $row->region ? $row->region->name : '';
+                })
+                ->addColumn('generated_on', function ($row) {
+                    return date('d M Y', strtotime($row->generated_date));
+                })
+
+                ->addColumn('generated_by', function ($row) {
+                    return $row->user->name;
+                })
+
+                ->addColumn('approved_on', function ($row) {
+                    return $row->approved_date ? date('d M Y', strtotime($row->approved_date)) : null;
+                })
+
+                ->addColumn('approved_by', function ($row) {
+                    return $row->approver ? $row->approver->name : null;
+                })
+
+                ->addColumn('status', function ($row) {
+
+
+                    if($row->status == 1) {
+                        return '<span class="badge bg-success">Approved</span>';
+                    }else if($row->status == 2) {
+                        return '<span class="badge bg-danger">Rejected</span>';
+                    }else if(!$row->status) {
+                        return '<span class="badge bg-warning">Pending</span>';
+                    }
+                })
+
+                ->addColumn('action', function ($row) use($permissionDelete, $permissionApprove, $isAdmin, $permissionSalaryChart, $user){
+                    $actions = '';
+                    $canApprove = $user->can($permissionApprove) ?: 0;
+                    if (($isAdmin || $canApprove) && !$row->status) {
+                        $actions .= '<a href="' . route("{$this->routeName}.details", $row->uuid) . '"
+                        class="btn btn-primary-soft btn-sm me-1"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Salary Approval"
+                        >
+                           <i class="fa fa-check"></i>
+                        </a>';
+                    }
+
+                    if ($isAdmin || $user->can($permissionSalaryChart)) {
+                        $actions .= '<a href="' . route("{$this->routeName}.salary.chart.list", $row->uuid) . '"
+                        class="btn btn-primary-soft btn-sm me-1"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Employee salary chart"
+                        >
+                           <i class="fa fa-list"></i>
+                        </a>';
+                    }
+
+                    if (($isAdmin || $user->can($permissionDelete)) && !$row->status) {
+                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
+                        data-csrf="' . csrf_token() . '"
+                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Delete ' . e(date('F Y', strtotime($row->name))) . ' salary">
+                            <i class="fa fa-trash"></i>
+                        </button>';
+                    }
+
+                    return $actions;
+                })
+                ->rawColumns(['status', 'action', 'attachments']) // Allow raw HTML in action column
+                ->make(true);
+        }
+    }
+    private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
+    {
+        $formatted = [];
+
+        // Filter by parent_id
+        $childValues = $values->where('parent_id', $parentId);
+
+        foreach ($childValues as $child) {
+            $formatted[] = [
+                'id' => $child->id,
+                'selected' => $selected == $child->id,
+                'name' => str_repeat('-- ', $level) . $child->name, // Add indentation based on the level
+                'children' => $this->formatValuesForSelect($values, $child->id, $level + 1, $selected)
+            ];
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Save or update region data for DataTable via AJAX.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function saveAjaxData(Request $request): mixed
+    {
+        $user = auth()->user();
+        $today = now()->toDateString();
+        $status = (int)$request->input('status', 0);
+        $isRegion = $request->input('region_id');
+
+        $currentRegion = $isRegion ?? $this->employeeServices->getCurrentUserRegionId();
+
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:7',
+                Rule::unique('payroll')
+                    ->where(function ($query) use ($currentRegion) {
+                        return $query->where('region_id', $currentRegion);
+                    })
+                    ->ignore($request->row_id), // Allow update when editing
+            ],
+            'row_id' => 'nullable|exists:payroll,id',
+        ], [
+            'name.required' => 'The month field is required.',
+            'name.unique' => 'Salary already generated for the month of ' . date('F Y', strtotime($request->name)),
+            'name.max' => 'Provide month like YYYY-MM',
+            'row_id.exists' => 'The selected ID does not exist.',
+        ]);
+
+
+        $rowId = $validated['row_id'] ?? null;
+        $data = Arr::except($validated, ['row_id']);
+        $data['user_id'] = $user->id;
+        $data['status'] = $status;
+        $data['generated_date'] = $today;
+        $data['region_id'] = $currentRegion;
+
+        DB::beginTransaction(); // Start the transaction
+        try {
+
+            if ($rowId) {
+                // Find and update existing row if 'row_id' is provided
+                $row = $this->_dbModel::findOrFail($rowId);
+                $this->payrollServices->calculateSalaries($row);
+                $row->update($data); // Update the record with the provided data
+            } else {
+                // Create a new row if 'row_id' is not provided
+                $row = $this->_dbModel::create($data); // Create new record
+                $this->payrollServices->calculateSalaries($row);
+            }
+
+            DB::commit(); // Commit the transaction if everything is successful
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully",
+                ]);
+            }else{
+                return redirect()->route("{$this->routeName}.list")
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Rollback the transaction if there is any error
+
+            \Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $e,
+            ]);
+            if ($request->ajax()) {
+                return response()->json([
+                    'error' => true,
+                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
+                ], 500);
+            }else{
+                return redirect()->route("{$this->routeName}.list")
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
+            }
+        }
+
+    }
+
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return Response
+     */
+    public function create(Request $request): View
+    {
+        $request['formAction'] = 'create_new';
+        return $this->index($request);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return Response
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        request()->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $this->_dbModel::create($request->all());
+
+        return redirect()->route("{$this->routeName}.list")
+            ->with('success','Record created successfully.');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param Payroll $payroll
+     * @return View
+     */
+    public function show(Payroll $payroll): View
+    {
+        return view("pages.{$this->viewName}.show",compact('payroll'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param $uuid
+     * @return View
+     */
+    public function edit($uuid, Request $request): View
+    {
+
+        $request['formAction'] = 'edit';
+        $request['row_id'] = $uuid;
+        return $this->index($request);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param Request $request
+     * @param $id
+     * @return RedirectResponse
+     */
+    public function update(Request $request, $id): RedirectResponse
+    {
+        request()->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $row = $this->_dbModel::findOrFail($id);
+
+        $row->update($request->all());
+
+        return redirect()->route("{$this->routeName}.list")
+            ->with('success','Record updated successfully');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function destroy(string $uuid, Request $request)
+    {
+        $row = $this->_dbModel::with(['payrollMetas', 'region', 'user', 'payslips.meta', 'payslips.employee'])->where('uuid', $uuid);
+
+        // First need to change related items for payroll_items and advance_salary
+
+        $result  = $this->payrollServices->deletePayroll($row);
+
+        if($row && !empty($result)) $row->delete();
+
+        if ($row && !empty($result) && $request->ajax()) {
+            return response()->json(['success' => 'Record deleted successfully']);
+        }else if(empty($result)){
+            return redirect()->back()
+                ->with('error','Deletion payroll month ' . date('F, Y', strtotime($row->name)) . ' has been declined.');
+        }
+
+        return redirect()->route("{$this->routeName}.list")
+            ->with('success','Record deleted successfully');
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @param $uuid
+     * @param Request $request
+     * @return View
+     */
+    public function salaryChart($uuid, Request $request): View
+    {
+
+        $user = auth()->user();
+        $permissionApprove = self::APPROVE_PERMISSION;
+        $routeApprove = route("{$this->routeName}.approve", [$uuid]);
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        $canApprove =  $isAdmin || $user->can($permissionApprove);
+
+        $row = $this->_dbModel::with(['payrollMetas', 'region', 'user', 'payslips.meta', 'payslips.employee'])->where('uuid',trim($uuid))->first();
+
+        $totals =  $row->payrollMetas->pluck('meta_value', 'meta_key')->toArray();
+
+        $netSalary = round($totals['net_salary'], 2);
+        $netSalaryInWords = ucfirst(numberToWordsWithDecimal($netSalary));
+
+        $routeName = $this->routeName;
+        $pageTitle = "Employee salary chart for " . date('F, Y', strtotime($row->name));
+        $viewPage = "pages.{$this->viewName}.chart.index";
+        return view($viewPage,
+            compact(
+
+                'permissionApprove',
+                'routeApprove',
+                'routeName',
+                'pageTitle',
+                'isAdmin',
+                'canApprove',
+                'row',
+                'totals',
+                'netSalaryInWords'
+            )
+        );
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @param Request $request
+     * @return View
+     */
+    public function mySalaries( Request $request): View
+    {
+
+        $user = auth()->user();
+        $employeeId = $user->employee->id;
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+        $payslips = Payslips::with(['payroll', 'meta', 'employee'])
+            ->where('employee_id', $employeeId)
+            ->orderBy(Payroll::select('name')->whereColumn('payroll.id', 'payslips.pay_id'), 'desc') // order by payroll name
+            ->get();
+
+
+
+
+        $routeName = $this->routeName;
+        $pageTitle = "Salaries List";
+        $viewPage = "pages.{$this->viewName}.salaries";
+        return view($viewPage,
+            compact(
+                'routeName',
+                'pageTitle',
+                'isAdmin',
+                'payslips',
+            )
+        );
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @param $uuid
+     * @param Request $request
+     * @return View
+     */
+    public function payslip($uuid, Request $request): View
+    {
+
+        $user = auth()->user();
+        $permissionApprove = self::APPROVE_PERMISSION;
+        $routeApprove = route("{$this->routeName}.approve", [$uuid]);
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        $canApprove =  $isAdmin || $user->can($permissionApprove);
+
+        $payslip = Payslips::with(['payroll', 'meta', 'employee'])
+            ->where('uuid', trim($uuid))
+            ->firstOrFail();
+
+        $itemMeta = $payslip->meta->firstWhere('meta_key', 'item_ids');
+        $itemIds = $itemMeta ? json_decode($itemMeta->meta_value, true) : [];
+
+        $payrollItems = collect();
+        if (!empty($itemIds)) {
+            $payrollItems = PayrollItems::whereIn('id', $itemIds)->get();
+        }
+
+
+
+        $employeeFields = $payslip->employee->meta_fields;
+        $payslipMeta = $payslip->meta->pluck('meta_value', 'meta_key')->toArray();
+
+        $additions = $payrollItems->where('type', '!=', 'Deduction');
+        $deductions = $payrollItems->where('type', 'Deduction');
+
+        $totalDeductions = collect();
+
+        $totalItemsDeductions = $deductions->pluck('amount')->sum();
+        $totalAdditions = $additions->pluck('amount')->sum();
+
+        if($totalItemsDeductions > 0){
+            $totalDeductions->push($totalItemsDeductions);
+        }
+
+        $totalUnPaidLeaves = collect();
+
+        if(!empty($payslipMeta['leave_full_day_deductions'])){
+            $totalUnPaidLeaves->push(abs($payslipMeta['leave_full_day_deductions']));
+        }
+
+        if(!empty($payslipMeta['leave_half_day_deductions'])){
+            $totalUnPaidLeaves->push(abs($payslipMeta['leave_half_day_deductions']));
+        }
+
+        $totalUnPaidLeaves = $totalUnPaidLeaves->sum() ?? 0;
+
+        $totalDeductions->push($totalUnPaidLeaves);
+
+
+
+        $totalDeductions =  $totalDeductions->sum();
+
+
+        $netSalary = round($payslipMeta['net_salary'], 2);
+        $netSalaryInWords = ucfirst(numberToWordsWithDecimal($netSalary));
+        $routeName = $this->routeName;
+        $pageTitle = "Employee salary chart for " . date('F, Y', strtotime($payslip->payroll->name));
+        $viewPage = "pages.{$this->viewName}.payslip";
+        return view($viewPage,
+            compact(
+
+                'permissionApprove',
+                'routeApprove',
+                'routeName',
+                'pageTitle',
+                'isAdmin',
+                'canApprove',
+                'payslip',
+                'payslipMeta',
+                'additions',
+                'deductions',
+                'totalDeductions',
+                'totalAdditions',
+                'employeeFields',
+                'netSalaryInWords',
+                'totalUnPaidLeaves'
+            )
+        );
+    }
+
+    /**
+     * @param $uuid
+     * @return RedirectResponse
+     */
+
+    public function approve($uuid): RedirectResponse
+    {
+        $row = $this->_dbModel::with(['payrollMetas', 'region', 'user', 'payslips.meta', 'payslips.employee'])->where('uuid',trim($uuid))->first();
+        $result = '';
+        if($row){
+            $result  = $this->payrollServices->approve($row);
+        }
+
+        if(!empty($result)){
+            return redirect()->route("{$this->routeName}.list")
+                ->with('success','Payroll month ' . date('F, Y', strtotime($row->name)) . ' has been approved successfully.');
+        }else{
+            return redirect()->back()
+                ->with('error','Payroll month ' . date('F, Y', strtotime($row->name)) . ' has been declined.');
+        }
+    }
+}

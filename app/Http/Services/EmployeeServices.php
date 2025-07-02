@@ -1,0 +1,579 @@
+<?php
+
+namespace App\Http\Services;
+
+use App\Models\Attendance;
+use App\Models\Employee;
+use App\Models\EmployeeMeta;
+use App\Models\Leave;
+use App\Models\LeaveApproval;
+use App\Models\LeaveBalance;
+use App\Models\LeaveCondition;
+use App\Models\LeaveTypes;
+use App\Models\Region;
+use App\Models\Shift;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
+class EmployeeServices
+{
+    public function getRegions(){
+        return Region::orderBy('name')->get();
+    }
+
+    public function getShiftsByRegionId($region_id){
+        return Shift::where('region_id', $region_id)->where('status', 1)->orderBy('name')->get();
+    }
+
+    public function getEmployeesByRegion($region_id): \Illuminate\Database\Eloquent\Collection
+    {
+        return Employee::with('fields')
+            ->whereHas('fields', function ($query) use ($region_id) {
+                $query->where('meta_key', 'region_id')
+                    ->where('meta_value', $region_id);
+            })
+            ->get(); // `meta_fields` will be automatically available
+    }
+
+    public function getEmployeesByRegionQuery($region_id): \Illuminate\Database\Eloquent\Builder
+    {
+        return Employee::with('fields')
+            ->whereHas('fields', function ($query) use ($region_id) {
+                $query->where('meta_key', 'region_id')
+                    ->where('meta_value', $region_id);
+            });
+    }
+
+    public function getCurrentUserRegionId(){
+        return Auth::check() ? auth()->user()->employee?->region_id : null;
+    }
+
+    public function canApplyForLeave($employee, $leaveType, $startDate, $endDate)
+    {
+        // Check if leave type exists
+
+        if (!$leaveType) {
+            return ['status' => false, 'message' => 'Invalid leave type.'];
+        }
+
+        $leaveTypeId = $leaveType->id;
+
+
+        // Get leave conditions with required relationships
+        $leaveCondition = LeaveCondition::with(['departments', 'positions', 'roles'])
+            ->where('leave_type_id', $leaveTypeId)
+            ->first();
+
+        if (!$leaveCondition) {
+            return ['status' => false, 'message' => 'Leave condition not found.'];
+        }
+
+        // Check gender restriction
+        if (!empty($leaveCondition->gender) && ($employee->meta_fields['gender'] ?? null) !== $leaveCondition->gender) {
+            return ['status' => false, 'message' => 'This leave type is restricted to ' . $leaveCondition->gender];
+        }
+
+        $joinDate = Carbon::parse($employee->meta_fields['joining_date']);
+        $employeeProbationPeriod = $employee->meta_fields['probation_period'] ?? $leaveCondition->min_tenure;
+        // Check tenure only if join_date is available
+        if (!empty($employee->meta_fields['joining_date']) && $employeeProbationPeriod) {
+            $tenureMonths = $joinDate->diffInMonths(now());
+            if (!$leaveCondition->valid_during_probation && $tenureMonths < $employeeProbationPeriod) {
+                return ['status' => false, 'message' => 'Need at least ' . $employeeProbationPeriod . ' months of service to apply.'];
+            }
+        }
+
+        // Check eligibility (Department, Position, Role)
+        $isEligible = (
+                $leaveCondition->departments->isEmpty() ||
+                collect([$employee->department_id])->intersect($leaveCondition->departments->pluck('id'))->isNotEmpty()
+            ) &&
+            (
+                $leaveCondition->positions->isEmpty() ||
+                collect([$employee->position_id])->intersect($leaveCondition->positions->pluck('id'))->isNotEmpty()
+            ) &&
+            (
+                $leaveCondition->roles->isEmpty() ||
+                collect([$employee->role_id])->intersect($leaveCondition->roles->pluck('id'))->isNotEmpty()
+            );
+
+
+        if (!$isEligible) {
+            return ['status' => false, 'message' => 'Not eligible for this leave type.'];
+        }
+
+        $today = now();
+
+        // Calculate requested leave days
+        $requestedDays = Carbon::createFromFormat('Y-m-d', $startDate)
+                ->diffInDays(Carbon::createFromFormat('Y-m-d', $endDate)) + 1;
+
+        if ($leaveType->renewal_period === 'yearly' && !empty($leaveType->allocation)) {
+            $completedMonths = max(0, $joinDate->diffInMonths($today)); // Months till today
+            $monthlyAccrual = $leaveType->allocation / 12;
+            $earnedLeave = $completedMonths * $monthlyAccrual;
+            // Calculate total approved leave days taken
+            $leavesTaken = Leave::where('employee_id', $employee->id)
+                ->where('leave_type_id', $leaveTypeId)
+                ->where('status', 'approved')
+                ->get()
+                ->sum(function ($leave) {
+                    return Carbon::parse($leave->start_date)->diffInDays(Carbon::parse($leave->end_date)) + 1;
+                });
+
+            // Handle rounding logic for the earned leave
+            $earnedLeave = $this->returnAfterDecimalDays($earnedLeave);
+
+            if($leaveType->short_name === 'AL' || strpos(strtolower($leaveType->name), 'annual') !== false)
+                $remainingBalance = max(0, min($earnedLeave - $leavesTaken, 60));
+            else
+                $remainingBalance = max(0, $earnedLeave - $leavesTaken);
+        } else {
+            // Handle 0 or null allocation
+            if (empty($leaveType->allocation)) {
+                $remainingBalance = $requestedDays;
+            } else {
+                $remainingBalance = $leaveType->allocation;
+            }
+        }
+
+
+
+        $leaveBalance = LeaveBalance::firstOrCreate(
+            ['employee_id' => $employee->id, 'leave_type_id' => $leaveTypeId],
+            ['balance' => $remainingBalance]
+        );
+
+
+
+        // Check leave is for whole tenure and already taken
+        if($leaveBalance->leaveType->renewal_period === 'tenure' && $leaveBalance->tenure_granted){
+            return ['status' => false, 'message' => 'Already avail this type leave.'];
+        }
+
+
+
+        // Check leave balance
+        if ($remainingBalance < $requestedDays) {
+            return ['status' => false, 'message' => 'Insufficient leave balance. Available balance is ' . $leaveBalance->balance . ' days.'];
+        }
+
+        // **Check for overlapping leave requests**
+        $overlappingLeave = Leave::where('employee_id', $employee->id)
+           // ->where('leave_type_id', $leaveTypeId)
+            ->where('status', 'approved') // Only check approved leave requests
+            ->where(function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('start_date', [$startDate, $endDate])
+                    ->orWhereBetween('end_date', [$startDate, $endDate])
+                    ->orWhere(function ($q) use ($startDate, $endDate) {
+                        $q->where('start_date', '<=', $startDate)
+                            ->where('end_date', '>=', $endDate);
+                    });
+            })
+            ->exists();
+
+        if ($overlappingLeave) {
+            return ['status' => false, 'message' => 'Already have an approved leave during this period.'];
+        }
+
+        return ['status' => true];
+    }
+
+    public function annualLeaveBalance($employee, $leaveType, $checkFromBalanceTable = true, $startDate = null, $endDate = null)
+    {
+        $leaveTypeId = $leaveType->id;
+        if($checkFromBalanceTable) {
+            $leaveBalance = LeaveBalance::where('employee_id', $employee->id)->where('leave_type_id', $leaveTypeId)->first();
+
+            if ($leaveBalance) {
+                return ['status' => true, 'balance' => $leaveBalance->balance, 'taken' => $leaveBalance->used];
+            }
+        }
+
+        $joinDate = Carbon::parse($employee->meta_fields['joining_date']);
+
+        if ($leaveType->renewal_period === 'yearly') {
+            if (empty($joinDate)) {
+                return ['status' => false, 'message' => 'Join date not available.'];
+            }
+
+            $startDate = Carbon::parse($startDate) ?? now();
+            $completedMonths = max(0, $joinDate->diffInMonths($startDate));
+
+            //Log::info('Completed Months:' . $completedMonths);
+
+            $monthlyAccrual = $leaveType->allocation / 12;
+            //Log::info('Monthly Accrual:' . $monthlyAccrual);
+            $earnedLeave = $completedMonths * $monthlyAccrual;
+
+            //Log::info('Total Earned Leaves:' . $earnedLeave);
+
+            // Calculate total approved leave days taken
+            $leaves = Leave::where('employee_id', $employee->id)
+                ->where('leave_type_id', $leaveTypeId)
+                ->where('status', 'approved');
+
+            if(!$checkFromBalanceTable){
+                $leaves->where('start_date', '<=', $startDate);
+            }
+
+            $leaves =  $leaves->get();
+
+            $leavesTakenDays = $leaves->sum(function ($leave) {
+                return Carbon::parse($leave->start_date)->diffInDays(Carbon::parse($leave->end_date)) + 1;
+            });
+
+            //Log::info('Total Leaves taken:' . $leavesTakenDays);
+
+            // Handle rounding logic for the earned leave
+            $earnedLeave = $this->returnAfterDecimalDays($earnedLeave);
+
+            //Log::info('Total earned adjustments:' . $earnedLeave);
+            $remainingBalance = max(0, $earnedLeave - $leavesTakenDays);
+
+            //Log::info('Total remaining balance:' . $remainingBalance);
+
+            return ['status' => true, 'balance' => min($remainingBalance, 60), 'taken' => max(0, $leavesTakenDays)];
+        }
+
+        return ['status' => true, 'balance' => min($leaveType->allocation, 60), 'taken' => 0];
+
+
+    }
+
+    public function sickLeaveBalance($employee, $leaveType, $checkFromBalanceTable = true, $startDate = null, $endDate = null)
+    {
+        $leaveTypeId = $leaveType->id;
+
+        $leaveBalance = LeaveBalance::where('employee_id', $employee->id)->where('leave_type_id', $leaveTypeId)->first();
+        // Get leave conditions with required relationships
+        $sickLeaveCondition = LeaveCondition::where('leave_type_id', $leaveTypeId)->first();
+        $fullPayLimit = $sickLeaveCondition->max_days_full_pay;
+        $halfPayLimit = $sickLeaveCondition->max_days_half_pay;
+        $noPayLimit = $sickLeaveCondition->max_days_no_pay;
+
+
+        if($checkFromBalanceTable && $leaveBalance){
+            $remaining = $leaveBalance->used;
+
+            // Full pay days
+            $fullPayDays = min($remaining, $fullPayLimit);
+            $remaining -= $fullPayDays;
+
+            // Half pay days
+            $halfPayDays = min($remaining, $halfPayLimit);
+            $remaining -= $halfPayDays;
+
+            // No pay days
+            $noPayDays = min($remaining, $noPayLimit);
+
+            return [
+                'status' => true,
+                'balance' => $leaveBalance->balance,
+                'taken' => $leaveBalance->used,
+                'used_full_pay_days' => $fullPayDays,
+                'used_half_pay_days' => $halfPayDays,
+                'used_no_pay_days' => $noPayDays,
+                'remaining_full_pay_days' => max(0, $fullPayLimit - $fullPayDays),
+                'remaining_half_pay_days' => max(0, $halfPayLimit - $halfPayDays),
+                'remaining_no_pay_days' => max(0, $noPayLimit - $noPayDays),
+            ];
+        }
+
+        $joinDate = Carbon::parse($employee->meta_fields['joining_date']);
+        $today = Carbon::now();
+        $startDate = Carbon::parse($startDate) ?? $today;
+        $endDate = Carbon::parse($endDate) ?? $today;
+
+
+        if ($leaveType->renewal_period === 'yearly') {
+            if (empty($joinDate)) {
+                return ['status' => false, 'message' => 'Join date not available.'];
+            }
+
+            // Determine the start of the current leave year based on joining date
+            $yearsCompleted = $joinDate->diffInYears($startDate);
+            $leaveYearStart = $joinDate->copy()->addYears($yearsCompleted);
+            $leaveYearEnd = $leaveYearStart->copy()->addYear()->subDay(); // End of that leave year
+
+            // Don't go beyond end of leave year
+            $effectiveEnd = min($endDate, $leaveYearEnd);
+
+            // Calculate number of months worked in the current leave year
+            $monthsWorked = max(0, $leaveYearStart->diffInMonths($effectiveEnd) + 1); // +1 to include current month
+            $monthlyAccrual = $leaveType->allocation / 12;
+            $baseEarnedLeave = $monthsWorked * $monthlyAccrual;
+
+            // Leaves taken during current leave year
+            $leavesTakenDays = Leave::where('employee_id', $employee->id)
+                ->where('leave_type_id', $leaveTypeId)
+                ->where('status', 'approved')
+                ->whereDate('start_date', '>=', $leaveYearStart->toDateString())
+                ->whereDate('start_date', '<=', $effectiveEnd->toDateString())
+                ->get()
+                ->sum(function ($leave) {
+                    return Carbon::parse($leave->start_date)->diffInDays(Carbon::parse($leave->end_date)) + 1;
+                });
+
+            // Apply custom rounding logic
+            $baseEarnedLeave = $this->returnAfterDecimalDays($baseEarnedLeave);
+
+            $remainingBalance = max(0, $baseEarnedLeave - $leavesTakenDays);
+
+            $remaining = $leavesTakenDays;
+
+            // Full pay days
+            $fullPayDays = min($remaining, $fullPayLimit);
+            $remaining -= $fullPayDays;
+
+            // Half pay days
+            $halfPayDays = min($remaining, $halfPayLimit);
+            $remaining -= $halfPayDays;
+
+            // No pay days
+            $noPayDays = min($remaining, $noPayLimit);
+
+            return [
+                'status' => true,
+                'balance' => min($remainingBalance, 60),
+                'taken' => max(0, $leavesTakenDays),
+                'used_full_pay_days' => $fullPayDays,
+                'used_half_pay_days' => $halfPayDays,
+                'used_no_pay_days' => $noPayDays,
+                'remaining_full_pay_days' => max(0, $fullPayLimit - $fullPayDays),
+                'remaining_half_pay_days' => max(0, $halfPayLimit - $halfPayDays),
+                'remaining_no_pay_days' => max(0, $noPayLimit - $noPayDays),
+            ];
+        }
+
+        return ['status' => true, 'balance' => min($leaveType->allocation, 60), 'taken' => 0];
+
+
+    }
+
+
+    public function approveLeave($leave)
+    {
+        $leaveBalance = LeaveBalance::where('employee_id', $leave->employee_id)
+            ->where('leave_type_id', $leave->leave_type_id)
+            ->first();
+
+        $startDate = $leave->start_date;
+        $endDate = $leave->end_date;
+
+        $daysTaken = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)) + 1;
+
+        $joinDate = Carbon::parse($leave->employee->meta_fields['joining_date']);
+
+        $remainingBalance = $leaveBalance->balance;
+
+        if ($leave->leaveType->renewal_period === 'yearly' && $leave->leaveType->carryover_allowed) {
+            $today = now();
+            $completedMonths = max(0, $joinDate->diffInMonths($today));
+            $monthlyAccrual =$leave->leaveType->allocation / 12;
+            $earnedLeave = $completedMonths * $monthlyAccrual;
+            // Calculate total approved leave days taken
+            $leavesTaken = Leave::where('employee_id', $leave->employee->id)
+                ->where('leave_type_id', $leave->leave_type_id)
+                ->where('status', 'approved')
+                ->get()
+                ->sum(function ($leave2) {
+                    return Carbon::parse($leave2->start_date)->diffInDays(Carbon::parse($leave2->end_date)) + 1;
+                });
+
+            $earnedLeave = $this->returnAfterDecimalDays($earnedLeave);
+            $remainingBalance = max(0, $earnedLeave - $leavesTaken);
+        }
+
+        if(empty($leave->leaveType->allocation)){
+            $remainingBalance = max(0, $daysTaken);
+        }
+
+        // Check leave balance
+        if ($remainingBalance < $daysTaken) {
+            return ['status' => false, 'message' => 'Insufficient leave balance. Your available balance is ' . $leaveBalance->balance . ' days.'];
+        }
+
+        $leaveBalance->used += $daysTaken;
+        $leaveBalance->balance -= empty($leave->leaveType->allocation) ? 0 : $daysTaken;
+        $leaveBalance->last_updated = now();
+        if($leaveBalance->leaveType->renewal_period === 'tenure'){
+            $leaveBalance->tenure_granted = true; // Mark as granted so it doesn't reset again
+        }
+        $leaveBalance->save();
+
+        // Update leave status
+        $leave->status = 'approved';
+        $leave->approved_date = now();
+        $leave->save();
+
+        // Update attendance status to leave short name if not "On Leave" (2), "WFH" (3)
+        // Check if Leave type accept work from home
+        $start = Carbon::parse($leave->start_date);
+        $end = Carbon::parse($leave->end_date);
+
+        // Determine status: Short name,  3 = WFH, 2 = On Leave
+        $status = $leave->leaveType->short_name
+            ?? ($leave->leaveType->wfh ? 3 : 2);
+
+        while ($start->lte($end)) {
+            Attendance::updateOrCreate(
+                [
+                    'employee_id' => $leave->employee->id,
+                    'date' => $start->toDateString(),
+                ],
+                [
+                    'status' => $status
+                ]
+            );
+
+            $start->addDay();
+        }
+
+
+        return [];
+
+    }
+
+
+    /**
+     * @param $employee
+     * @param $metaData
+     * @param $request
+     * @return void
+     */
+    public function saveEmployeeMeta($employee, $metaData, $request = null): void
+    {
+        // Log::info(print_r($metaData, true));
+        foreach ($metaData as $key => $value) {
+            if(in_array($key, ['_token', '_method', 'redirect_to_current', 'active_section'])) continue;
+            if (( $key === 'other_docs' || $key === 'educations' ) && is_array($value)) {
+                // Ensure other_docs is stored as a JSON array
+                foreach ($value as $index => $doc) {
+                    // Handle file uploads within other_docs
+                    if (isset($doc['copy']) && $request && $request->hasFile("{$key}.{$index}.copy")) {
+                        $file = $request->file("{$key}.{$index}.copy");
+                        $name = $file->getClientOriginalName();
+                        $doc['copy'] = $file->storeAs('uploads/employees', $name, 'public');
+                    } else if (!empty($doc['old_copy'])) {
+                        $doc['copy'] = $doc['old_copy'];
+                        unset($doc['old_copy']);
+                    }
+
+                    $value[$index] = $doc; // Update the array with file paths
+                }
+
+                $meta_value = json_encode($value);
+            }else if ($request && $request->hasFile($key)) {
+                $postFiles = $request->file($key);
+
+                if (is_array($postFiles)) {
+                    // Multiple files
+                    $files = [];
+                    foreach ($postFiles as $file) {
+                        $name = $file->getClientOriginalName();
+                        $storedName = $file->storeAs('uploads/employees', $name, 'public');
+                        $files[] = $storedName; // Store multiple file paths in an array
+                    }
+
+                    $meta_value = json_encode($files);
+                } else {
+                    // Single file
+                    $name = $postFiles->getClientOriginalName();
+                    $storedName = $postFiles->storeAs('uploads/employees', $name, 'public');
+                    $meta_value = $storedName;
+                }
+
+            } else {
+                $meta_value = isset($value) && is_array($value) ? json_encode($value) : $value ?? null;
+            }
+
+            $meta = [
+                'employee_id' => $employee->id,
+                'meta_key'    => $key,
+                'meta_value'  => $meta_value,
+            ];
+
+            $employee_meta = EmployeeMeta::where([
+                ['employee_id', '=', $employee->id],
+                ['meta_key', '=', $key],
+            ])->first();
+            if($employee_meta){
+                $employee_meta->update($meta);
+            }else{
+                EmployeeMeta::create($meta);
+            }
+        }
+    }
+
+    public function changeStatus($employee_id, $status, Request $request)
+    {
+
+        $row = Employee::findOrFail($employee_id);
+
+        $row->update(['status' => $status]);
+
+        $user = User::where('employee_id', $employee_id)->first();
+        if ($user) {
+            $user->update(['status' => $status]);
+        }
+
+    }
+
+    /**
+     * @param $employee
+     * @param $metaFields
+     * @return void
+     */
+    public function createOrUpdateUser($employee, $metaFields){
+
+        $userEmail = $metaFields['company_email'];
+
+        if(empty($userEmail))
+            return;
+
+        $user = User::where('email', $userEmail)->first();
+        if (!$user) {
+            $user = User::create([
+                'name' => $employee->first_name . ' ' . $employee->last_name,
+                'email' => $userEmail,
+                'password' => bcrypt(fake()->password(6, 12)),
+            ]);
+        }
+
+        if($user){
+            // Log::info($user);
+            $user->employee_id = $employee->id;
+            $metaFields['roles'] = $metaFields['roles'] ?? [];
+
+            if ($user->hasRole('Super Admin')) {
+                $metaFields['roles'][] = 'Super Admin';
+            }
+
+            $user->syncRoles($metaFields['roles']);
+            $user->save();
+
+
+        }
+    }
+
+    protected function returnAfterDecimalDays($earnedLeave){
+        $decimalPart = $earnedLeave - floor($earnedLeave);
+
+        if ($decimalPart < 0.5) {
+            $earnedLeave = floor($earnedLeave);  // Round down
+        } elseif ($decimalPart >= 0.5 && $decimalPart < 0.9) {
+            $earnedLeave = floor($earnedLeave) + 0.5;  // Round to .5
+        } else {
+            $earnedLeave = ceil($earnedLeave);  // Round up
+        }
+
+        return $earnedLeave;
+    }
+
+}
