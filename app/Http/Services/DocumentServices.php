@@ -1,0 +1,474 @@
+<?php
+
+namespace App\Http\Services;
+
+
+
+use App\Models\Attachments;
+use App\Models\Documents;
+use App\Models\Region;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
+
+class DocumentServices
+{
+    const PERMISSION_NAME = 'document';
+    const ROUTE_NAME = 'document';
+    const VIEW_NAME = 'compliance';
+    const ADD_PERMISSION = self::PERMISSION_NAME . '-create';
+    const EDIT_PERMISSION = self::PERMISSION_NAME . '-edit';
+    const VIEW_PERMISSION = self::PERMISSION_NAME . '-view';
+    const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
+    const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
+    const ARCHIVE_PERMISSION = self::PERMISSION_NAME . '-archive';
+
+    const ADD_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-create';
+    const EDIT_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-edit';
+    const VIEW_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-view';
+    const LIST_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-list';
+    const DELETE_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-delete';
+    const VIEW_SIGNED_PERMISSION = self::PERMISSION_NAME . '-signed-view';
+
+
+    /**
+     * @var Documents
+     */
+    protected Documents $_dbModel;
+
+    /**
+     * @var
+     */
+    protected string $viewName;
+
+    /**
+     * @var
+     */
+    protected string $routeName;
+
+    /**
+     * @var EmployeeServices
+     */
+    protected EmployeeServices $employeeServices;
+
+    /**
+     * @var PublicFunctions
+     */
+    protected PublicFunctions $publicFunctions;
+
+    protected array $statuses = ['0' => ['warning', 'Draft'], '1' => ['success', 'Published'], '2' => ['primary', 'Archived']];
+    protected array $statusesSigned = ['0' => ['warning', 'Pending'], '1' => ['success', 'Completed'], '2' => ['danger', 'Rejected']];
+
+
+
+    public function __construct(
+        Documents $document,
+        EmployeeServices $employeeServices,
+        PublicFunctions $publicFunctions
+
+    ) {
+        $this->_dbModel = $document;
+        $this->employeeServices = $employeeServices;
+        $this->publicFunctions = $publicFunctions;
+        $this->viewName = self::VIEW_NAME;
+        $this->routeName = self::ROUTE_NAME;
+
+    }
+
+
+    public function getRegions(){
+        // Regions
+        $regions = Region::orderBy('name')->get();
+        $groupedRegions = $this->formatValuesForSelect($regions);
+
+        return $groupedRegions;
+    }
+
+    public function getStatuses(){
+        return $this->statuses;
+    }
+
+    public function getSignedStatuses(){
+        return $this->statusesSigned;
+    }
+
+    public function getRowById($id, $idType = 'id'){
+        return $this->_dbModel::where($idType,trim($id))->first();
+    }
+
+    /**
+     * Fetch users data for DataTable.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function getAjaxData($type, Request $request)
+    {
+        if ($request->ajax()) {
+
+
+            $user = auth()->user();
+            $rows = $this->_dbModel::where('type', $type)
+                ->when($request->input('archived') == 1, function ($query) {
+                    // Archived = 1 => show only status 2
+                    $query->where('status', 2);
+                }, function ($query) {
+                    // Otherwise, exclude status 2
+                    $query->whereNotIn('status', [2]);
+                })
+                ->orderBy('name')
+                ->get();
+
+
+
+            return DataTables::of($rows)
+                ->addIndexColumn() // Automatically adds a serial number column
+                ->addColumn('status', function ($row) {
+                    $statusVal = '';
+                    $statusClass = '';
+                    foreach ($this->statuses as $key => $status){
+                        if($row->status == $key){
+                            $statusClass = $status[0];
+                            $statusVal = $status[1];
+                        }
+                    }
+
+                    return "<span class='px-2 fs-12 py-1 border rounded text-{$statusClass} border-{$statusClass}'>{$statusVal}</span>";
+                })
+                ->addColumn('user', function ($row) {
+                    return $row->user->name;
+                })
+                ->addColumn('last_update', function ($row) {
+                    return $row->last_update ? date('d/m/Y', strtotime( $row->last_update )) : '';
+                })
+                ->addColumn('region', function ($row) {
+                    $names = $row->regions->pluck('name')->toArray();
+                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                })
+                ->addColumn('attachments', function ($row) {
+                    $actions = '';
+                    if($row->attachments) {
+                        foreach ($row->attachments as $attachment) {
+                            if ( $attachment ) {
+                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                    target="_blank"
+                                    class="btn btn-success-soft btn-sm me-1"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="View attachment">
+                                        <i class="fa fa-eye"></i>
+                                </a>';
+                            }
+                        }
+
+                        return $actions;
+                    }
+                })
+                ->addColumn('action', function ($row) use($type, $user) {
+                    $actions = '';
+                    $regions = '';
+                    $regionIds = $row->regions->pluck('id')->toArray();
+                    if(!empty($regionIds))
+                        $regions = implode(',', $regionIds);
+                    $files = [];
+                    if(!empty($row->attachments)){
+                        foreach ($row->attachments as $file){
+                            $files[] = [
+                                'id' => $file->id,
+                                'filename' => $file->filename,
+                                'path' => $file->path,
+                                'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
+                            ];
+                        }
+                    }
+
+
+
+
+                    if ($user->can(self::EDIT_PERMISSION)) {
+                        $actions .= '<a href="' . route("{$this->routeName}.edit", [$row->uuid, $type] ) . '"
+                        class="btn btn-primary-soft btn-sm me-1"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-row-id="' . $row->uuid . '"
+                        data-bs-name="' . e($row->name) . '"
+                        data-bs-type="' . $type . '"
+                        data-bs-region="' . $regions .'"
+                        data-bs-attachments="' . e(json_encode($files)) . '"
+                        data-bs-status="' . e($row->status) . '">
+                            <i class="fa fa-edit"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="Edit ' . e($row->name) . '">
+
+                            </i>
+                        </a>';
+                    }
+                    if ($user->can(self::VIEW_SIGNED_PERMISSION) ) {
+                        $actions .= '<a href="' . route("{$this->routeName}.view.signed", $row->uuid) . '"
+                            class="btn btn-warning-soft btn-sm me-1 "
+                            >
+                                <i class="fa fa-user"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="View who signed">
+                                </i>
+                            </a>';
+                    }
+                    if ($user->can(self::ARCHIVE_PERMISSION)) {
+                        $actions .= '<button data-route="' . route("{$this->routeName}.archive", $row->uuid) . '"
+                        data-csrf="' . csrf_token() . '"
+                        class="btn btn-warning-soft btn-sm me-1 archive-confirm"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Archive ' . e($row->name) . '">
+                            <i class="fa fa-box-archive"></i>
+                        </button>';
+                    }
+                    if ($user->can(self::DELETE_PERMISSION)) {
+                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
+                        data-csrf="' . csrf_token() . '"
+                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Delete ' . e($row->name) . '">
+                            <i class="fa fa-trash"></i>
+                        </button>';
+                    }
+
+                    return $actions;
+                })
+                ->rawColumns(['status', 'action', 'attachments']) // Allow raw HTML in action column
+                ->make(true);
+        }
+    }
+    private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
+    {
+        $formatted = [];
+
+        // Filter by parent_id
+        $childValues = $values->where('parent_id', $parentId);
+
+        foreach ($childValues as $child) {
+            $formatted[] = [
+                'id' => $child->id,
+                'selected' => $selected == $child->id,
+                'name' => str_repeat('-- ', $level) . $child->name, // Add indentation based on the level
+                'children' => $this->formatValuesForSelect($values, $child->id, $level + 1, $selected)
+            ];
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Save or update region data for DataTable via AJAX.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function saveAjaxData(Request $request): mixed
+    {
+        $today = now()->toDateString();
+        $status = (int)$request->input('status', 0);
+        // Validation rules
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:documents,name,' . $request->row_id . ',uuid',
+            'type' => 'required|string|max:255',
+            'row_id' => 'nullable|exists:documents,uuid',
+        ], [
+            'name.required' => 'The name field is required.',
+            'name.unique' => 'The name has already been taken.',
+            'row_id.exists' => 'The selected document ID does not exist.',
+        ]);
+
+        $rowId = $validated['row_id'] ?? null;
+        $data = Arr::except($validated, ['row_id']);
+        $data['user_id'] = auth()->id();
+        $data['status'] = $status;
+        $data['last_update'] = $today;
+
+        DB::beginTransaction(); // Start the transaction
+        try {
+
+            if ($rowId) {
+                // Find and update existing row if 'row_id' is provided
+                $row = $this->_dbModel::where('uuid', $rowId)->first();
+                $row->update($data); // Update the record with the provided data
+            } else {
+                // Create a new row if 'row_id' is not provided
+                $row = $this->_dbModel::create($data); // Create new record
+            }
+
+
+            if ($request->hasFile('attachments')) {
+                foreach ($request->file('attachments') as $file) {
+                    $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
+                    $path = $file->storeAs('uploads/documents/attachments', $filename, 'public');
+
+                    $files= [
+                        'record_id' => $row->id,
+                        'filename' => $file->getClientOriginalName(),
+                        'path' => $path,
+                        'type' => 'documents',
+                        'filetype' => $file->getClientMimeType(),
+                    ];
+                    Attachments::create($files);
+                }
+            }
+
+            $row->regions()->sync($request->input('region_id', []));
+
+            DB::commit(); // Commit the transaction if everything is successful
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully",
+                ]);
+            }else{
+                return redirect()->route("{$this->routeName}.list")
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Rollback the transaction if there is any error
+
+            \Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $e,
+            ]);
+            if ($request->ajax()) {
+                return response()->json([
+                    'error' => true,
+                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
+                ], 500);
+            }else{
+                return redirect()->route("{$this->routeName}.list")
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
+            }
+        }
+
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function destroy($uuid, Request $request)
+    {
+        $row = $this->_dbModel::where('uuid', $uuid);
+
+        if ($row && $request->ajax()) {
+            $row->delete();
+            return response()->json(['success' => 'Record deleted successfully']);
+        }
+
+
+        if($row) $row->delete();
+        return redirect()->route("{$this->routeName}.list")
+            ->with('success','Record deleted successfully');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function archive($uuid, Request $request)
+    {
+        $row = $this->_dbModel::where('uuid', $uuid)->first();
+
+        if($row){
+            $row->status = 2; // See the statuses
+            $row->save();
+        }
+
+        if ($row && $request->ajax()) {
+            return response()->json(['success' => 'Record archived successfully']);
+        }
+        return redirect()->route("{$this->routeName}.list")
+            ->with('success','Record archived successfully');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param $employee_id
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function reminder($uuid, $employee_id, Request $request)
+    {
+        $row = $this->_dbModel::where('uuid', $uuid)->first();
+
+
+        if($row){
+            $receiver = $this->employeeServices->getUserByEmployeeId($employee_id);
+            // Send Notification
+            /**
+             * send notification to Hr and Managers
+             */
+
+            if (!empty($receiver)) {
+                $attachments = $row->attachments;
+                $attachmentsLinks = '';
+                if($attachments->isNotEmpty()) {
+                    foreach ( $attachments as $attachment) {
+                        if ( $attachment ) {
+                            $url = URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]);
+
+                            $attachmentsLinks .= '<a href="' . $url . '"
+                                    target="_blank"
+                                    class="btn btn-success-soft btn-sm me-1"
+                                    title="View attachment">' .
+                                $row->name .
+                                '</a>';
+
+                        }
+                    }
+                }
+                $notificationData = [];
+                $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
+                $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Request for the document to be read and signed.</h4>";
+                $notificationData[] = "<p class=\"card-text\">Document: {$row->name}</p>";
+                $notificationData[] = "<p class=\"card-text\">Please download the following document(s), Read it and sign it and upload it back from your employee dashboard.</p>";
+                $notificationData[] = "<p class=\"card-text\">{$attachmentsLinks}</p>";
+
+                $this->publicFunctions->createNotification([
+                    'title' => "Document signature request has been included within your system.",
+                    'type' => 'alert',
+                    'content' => implode('', $notificationData),
+                    'timestamp' => now(),
+                    'user' => $receiver->name,
+                    'user_email' => $receiver->email,
+                    'actions' => []
+                ]);
+
+                $notificationData = ['content' => implode('', $notificationData)];
+
+                $this->publicFunctions->sendNotification($receiver->email, "Request for the document to be read and signed.", $notificationData);
+            }
+        }
+
+
+        if ($row && $request->ajax()) {
+            return response()->json(['success' => 'Reminder sent successfully']);
+        }
+        return redirect()->route("{$this->routeName}.view.signed", [$uuid])
+            ->with('success','Reminder sent successfully');
+    }
+
+}

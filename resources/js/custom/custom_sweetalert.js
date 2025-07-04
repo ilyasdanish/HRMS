@@ -1,12 +1,13 @@
 $(function () {
     "use strict";
     $(document).on('click', '.delete-confirm', function () {
-
+        let $button = $(this);
         let parentTable = $(this).parents('.dataTable');
         let url = $(this).data('route');
         let csrf = $(this).data('csrf');
         let reload = $(this).data('reload');
         let type = $(this).attr('type');
+
         if(type === 'remove') return;
         Swal.fire({
             title: 'Are you sure?',
@@ -42,10 +43,18 @@ $(function () {
                                 'success'
                             ).then(r =>{
                                 //location.reload();
-                                if(reload && parentTable) {
+                                const dt = parentTable.DataTable();
+
+                                if (reload && parentTable) {
                                     location.reload();
-                                }else if(parentTable){
-                                    parentTable.DataTable().ajax.reload().draw();
+                                } else if (parentTable) {
+                                    if (dt.ajax?.url()) {
+                                        // AJAX-based DataTable
+                                        dt.ajax.reload();
+                                    } else {
+                                        // Non-AJAX DataTable (client-side)
+                                        dt.draw(); // Just redraw (e.g. after data mutation)
+                                    }
                                 }
                                 // Refresh all select2 for data;
                                 refreshSelect2();
@@ -66,6 +75,159 @@ $(function () {
         })
     });
 });
+
+$(function () {
+    "use strict";
+    $(document).on('click', '.archive-confirm', function () {
+
+        let parentTable = $(this).parents('.dataTable');
+        let url = $(this).data('route');
+        let csrf = $(this).data('csrf');
+        let reload = $(this).data('reload');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You want to Archive",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, Archive it!',
+            allowOutsideClick: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    type: 'POST',
+                    dataType: 'json',
+                    url: url,
+                    data: {
+                        _token: csrf,
+                        _method: 'PUT'
+                    },
+                    success: function (data) {
+                        if (data.error) {
+                            Swal.fire(
+                                'Error!',
+                                data.error,
+                                'error'
+                            )
+                        }else{
+                            Swal.fire(
+                                'Archived!',
+                                'Your entry has been archived.',
+                                'success'
+                            ).then(r =>{
+                                //location.reload();
+                                const dt = parentTable.DataTable();
+
+                                if (reload && parentTable) {
+                                    location.reload();
+                                } else if (parentTable) {
+                                    if (dt.ajax?.url()) {
+                                        // AJAX-based DataTable
+                                        dt.ajax.reload();
+                                    } else {
+                                        // Non-AJAX DataTable (client-side)
+                                        dt.draw(); // Just redraw (e.g. after data mutation)
+                                    }
+                                }
+                                // Refresh all select2 for data;
+                                refreshSelect2();
+
+                            })
+
+
+                        }
+
+                    },
+                    error: function (request, status, error) {
+                        alert(error);
+                    }
+                });
+
+
+            }
+        })
+    });
+});
+
+
+$(function () {
+    "use strict";
+    $(document).on('click', '.reminder-confirm', function () {
+
+        let parentTable = $(this).parents('.dataTable');
+        let url = $(this).data('route');
+        let csrf = $(this).data('csrf');
+        let reload = $(this).data('reload');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You want to send a reminder notification",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes',
+            allowOutsideClick: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    type: 'POST',
+                    dataType: 'json',
+                    url: url,
+                    data: {
+                        _token: csrf,
+                        _method: 'GET'
+                    },
+                    success: function (data) {
+                        if (data.error) {
+                            Swal.fire(
+                                'Error!',
+                                data.error,
+                                'error'
+                            )
+                        }else{
+                            Swal.fire(
+                                'Sent!',
+                                'Reminder notification has been sent.',
+                                'success'
+                            ).then(r =>{
+                                //location.reload();
+                                const dt = parentTable.DataTable();
+
+                                if (reload && parentTable) {
+                                    location.reload();
+                                } else if (parentTable) {
+                                    if (dt.ajax?.url()) {
+                                        // AJAX-based DataTable
+                                        dt.ajax.reload();
+                                    } else {
+                                        // Non-AJAX DataTable (client-side)
+                                        dt.draw(); // Just redraw (e.g. after data mutation)
+                                    }
+                                }
+
+                                // Refresh all select2 for data;
+                                refreshSelect2();
+
+                            })
+
+
+                        }
+
+                    },
+                    error: function (request, status, error) {
+                        alert(error);
+                    }
+                });
+
+
+            }
+        })
+    });
+});
+
 
 $(function () {
     "use strict";
@@ -107,10 +269,18 @@ $(function () {
                                 'success'
                             ).then(r =>{
                                 //location.reload();
-                                if(reload && parentTable) {
+                                const dt = parentTable.DataTable();
+
+                                if (reload && parentTable) {
                                     location.reload();
-                                }else if(parentTable){
-                                    parentTable.DataTable().ajax.reload();
+                                } else if (parentTable) {
+                                    if (dt.ajax?.url()) {
+                                        // AJAX-based DataTable
+                                        dt.ajax.reload();
+                                    } else {
+                                        // Non-AJAX DataTable (client-side)
+                                        dt.draw(); // Just redraw (e.g. after data mutation)
+                                    }
                                 }
                                 // Refresh all select2 for data;
                                 refreshSelect2();

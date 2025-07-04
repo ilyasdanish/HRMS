@@ -203,6 +203,19 @@ class Employee extends Model
         return $this->hasMany(AdvanceSalary::class, 'employee_id');
     }
 
+    // Optional: Define a relationship to signed_documents THROUGH the user
+    public function signedDocuments()
+    {
+        return $this->hasManyThrough(
+            SignedDocuments::class,
+            User::class,
+            'employee_id', // Foreign key on users table
+            'user_id',     // Foreign key on signed_documents table
+            'id',          // Local key on employees table
+            'id'           // Local key on users table
+        );
+    }
+
     protected static function boot()
     {
         parent::boot();

@@ -1,8 +1,11 @@
 <select class="form-select select2 basic-select2"
+        {{ isset($allowClear) ? 'allowClear="true"' : 'allowClear="false"' }}
+        {!! isset($placeholder) && $placeholder !== '' ? 'placeholder="' . e($placeholder) . '"' : '' !!}
         {{ isset($multiple) && $multiple ? 'multiple' : '' }}
-        id="{{ $select_name }}_{{ rand(100,10000)  }}"
+        id="{{ $select_name }}_{{ rand(100,10000) }}"
         name="{{ $select_name }}{{ isset($multiple) && $multiple ? '[]' : '' }}">
-    <option value="">Select as option</option>
+
+<option value="">Select as option</option>
     @foreach( $values as $value )
         @php
             $selected = $value['selected'] ?? false;

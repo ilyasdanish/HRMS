@@ -206,6 +206,20 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'checklist-create', 'title' => 'Create Checklist', 'group_name' => 'Checklists'],
             ['name' => 'checklist-edit', 'title' => 'Edit Checklist', 'group_name' => 'Checklists'],
             ['name' => 'checklist-delete', 'title' => 'Delete Checklist', 'group_name' => 'Checklists'],
+            // Compliance
+            ['name' => 'compliance-list', 'title' => 'Manage Compliance', 'group_name' => 'Compliance'],
+            // Documents
+            ['name' => 'document-list', 'title' => 'Manage Company Documents', 'group_name' => 'Compliance -> Company Documents'],
+            ['name' => 'document-create', 'title' => 'Create Company Document', 'group_name' => 'Compliance -> Company Documents'],
+            ['name' => 'document-edit', 'title' => 'Edit Company Document', 'group_name' => 'Compliance -> Company Documents'],
+            ['name' => 'document-delete', 'title' => 'Delete Company Document', 'group_name' => 'Compliance -> Company Documents'],
+            ['name' => 'document-onboarding-list', 'title' => 'Manage Onboarding Documents', 'group_name' => 'Compliance -> Onboarding Documents'],
+            ['name' => 'document-onboarding-create', 'title' => 'Create Onboarding Document', 'group_name' => 'Compliance -> Onboarding Documents'],
+            ['name' => 'document-onboarding-edit', 'title' => 'Edit Onboarding Document', 'group_name' => 'Compliance -> Onboarding Documents'],
+            ['name' => 'document-onboarding-delete', 'title' => 'Delete Onboarding Document', 'group_name' => 'Compliance -> Onboarding Documents'],
+            ['name' => 'document-signed-view', 'title' => 'Can View Signed Documents', 'group_name' => 'Compliance -> Documents'],
+            ['name' => 'document-archive', 'title' => 'Can Archive Documents', 'group_name' => 'Compliance -> Documents'],
+
         ];
 
         foreach ($permissions as $permission) {

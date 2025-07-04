@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,22 +28,27 @@ class Region extends Model
     ];
 
 
-    public function polices()
+    public function polices(): BelongsToMany
     {
         return $this->belongsToMany(Policy::class, 'policy_region');
     }
 
-    public function payrolls()
+    public function payrolls(): BelongsToMany
     {
         return $this->belongsToMany(Payroll::class, 'payroll');
     }
 
-    public function shifts()
+    public function shifts(): HasMany
     {
         return $this->hasMany(Shift::class, 'region_id');
     }
 
-    protected static function boot()
+    public function documents(): BelongsToMany
+    {
+        return $this->belongsToMany(Documents::class, 'document_regions');
+    }
+
+    protected static function boot(): void
     {
         parent::boot();
 

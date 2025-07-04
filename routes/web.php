@@ -2,12 +2,14 @@
 
 
 use App\Http\Controllers\AdvanceSalaryController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\CompanySurveyController;
 use App\Http\Controllers\CompanyValuesController;
 use App\Http\Controllers\DemotionController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\HolidayController;
@@ -440,7 +442,7 @@ Route::group([
     Route::put('/{id}', [PolicyController::class, 'update'])->name('policy.update');
     Route::delete('/delete/{id}', [PolicyController::class, 'destroy'])->name('policy.destroy');
 
-    Route::get('/region-data', [PolicyController::class , 'getAjaxData'])->name('policy.data');
+    Route::get('/data', [PolicyController::class , 'getAjaxData'])->name('policy.data');
     Route::post('/save-data', [PolicyController::class , 'saveAjaxData'])->name('policy.save.data');
 
     Route::delete('/policy/delete/attachment/{attachment_id}', [PolicyController::class, 'attachmentDestroy'])->name('policy.attachment.destroy');
@@ -489,4 +491,44 @@ Route::group([
     Route::get('/', [EngagementController::class , 'index'])->name('engagement.list');
 });
 
+
+
+Route::group([
+    'prefix' => 'compliance',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::get('/', [ComplianceController::class, 'index'])->name('compliance.list');
+    Route::group([
+        'prefix' => 'documents',
+        'middleware' => 'auth',
+    ], function ($router) {
+        Route::get('/', [ComplianceController::class, 'index'])->name('document.list');
+        Route::get('/create/{type}', [ComplianceController::class, 'create'])->name('document.create');
+        Route::get('/{id}/{type}/edit', [ComplianceController::class, 'edit'])->name('document.edit');
+        Route::delete('/delete/{id}', [ComplianceController::class, 'destroy'])->name('document.destroy');
+        Route::put('/archive/{id}', [ComplianceController::class, 'archive'])->name('document.archive');
+
+        Route::get('/data/{type}', [ComplianceController::class, 'getDocumentsAjaxData'])->name('document.data');
+        Route::post('/save-data', [ComplianceController::class, 'saveDocumentsAjaxData'])->name('document.save.data');
+
+        Route::get('/view/{uuid}/signed', [ComplianceController::class, 'viewSigned'])->name('document.view.signed');
+        Route::get('/signed/data/{uuid}', [ComplianceController::class, 'getSignedDocumentsAjaxData'])->name('document.signed.data');
+        Route::get('/reminder/{uuid}/{employee_id}', [ComplianceController::class, 'reminder'])->name('document.send.reminder');
+
+        Route::delete('/document/delete/attachment/{attachment_id}', [ComplianceController::class, 'attachmentDestroy'])->name('document.attachment.destroy');
+    });
+});
+
+Route::group([
+    'prefix' => 'attachments',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::delete('/delete/{attachment_id}', [AttachmentController::class, 'destroy'])->name('attachment.destroy');
+});
+
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+
+Route::get('/secure-download/{uuid}', [AttachmentController::class, 'download'])
+    ->name('secure.download')
+    ->middleware('signed');
+

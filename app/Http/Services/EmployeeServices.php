@@ -53,6 +53,10 @@ class EmployeeServices
         return Auth::check() ? auth()->user()->employee?->region_id : null;
     }
 
+    public function getUserByEmployeeId($employee_id){
+        return User::where('employee_id', $employee_id)->first();
+    }
+
     public function canApplyForLeave($employee, $leaveType, $startDate, $endDate)
     {
         // Check if leave type exists
@@ -574,6 +578,32 @@ class EmployeeServices
         }
 
         return $earnedLeave;
+    }
+
+    public function getEmployeesByDocument($documentId): \Illuminate\Database\Eloquent\Builder
+    {
+        $regionIds = DB::table('document_regions')
+            ->where('documents_id', $documentId)
+            ->pluck('region_id')
+            ->filter() // Remove nulls, just in case
+            ->all();
+
+        $query = Employee::with([
+            'user',
+            'signedDocuments' => function ($query) use ($documentId) {
+                $query->where('document_id', $documentId);
+            }
+        ]);
+
+        if (!empty($regionIds)) {
+            // Filter employees by region only if document has assigned regions
+            $query->whereHas('fields', function ($subQuery) use ($regionIds) {
+                $subQuery->where('meta_key', 'region_id')
+                    ->whereIn('meta_value', $regionIds);
+            });
+        }
+
+        return $query;
     }
 
 }

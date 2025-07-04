@@ -111,14 +111,6 @@
 
                                 '</select>')
                                 .on('change', function () {
-                                    // let val = $.fn.dataTable.util.escapeRegex($(this).val());
-                                    //
-                                    // if (val) {
-                                    //     console.log("Filter value:", val); // Log filter value
-                                    //     column.search(val, true, false).draw();
-                                    // } else {
-                                    //     column.search('').draw(); // Clear filter
-                                    // }
 
                                     let selectedValues = $(this).val() || []; // Ensure an array even if no selection
                                     console.log(selectedValues);
