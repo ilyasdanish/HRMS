@@ -133,7 +133,7 @@ use Yajra\DataTables\Facades\DataTables;
 
         // Onboarding Process Checklists
         $canAddEditChecklists =  $user->can('onboarding-process-checklist-create') || $user->can('onboarding-process-checklist-edit');
-        $checklists = $canAddEditChecklists ? Checklists::with(['sections', 'sections.todos'])->where('user_id', $user->id)->get() : [];
+        $checklists = $canAddEditChecklists ? Checklists::with(['sections', 'sections.todos'])->where('is_employee',  0)->where('user_id', $user->id)->get() : [];
 
         $pageTitle = "Employee Management";
         return view("pages.{$this->viewName}.index",
@@ -1134,6 +1134,7 @@ use Yajra\DataTables\Facades\DataTables;
             // Case-insensitive section lookup scoped to this checklist
             $section = $checklist->sections()
                 ->whereRaw('LOWER(name) = ?', [strtolower($validated['section_name'])])
+                ->where('user_id', $user->id)
                 ->first();
 
             if (! $section) {
@@ -1145,7 +1146,7 @@ use Yajra\DataTables\Facades\DataTables;
             }
 
             // Get all existing todos for comparison (case-insensitive)
-            $existingTodos = $section->todos()
+            $existingTodos = $section->todos()->where('user_id', $user->id)
                 ->get()
                 ->keyBy(fn ($todo) => strtolower($todo->question));
 
@@ -1172,7 +1173,7 @@ use Yajra\DataTables\Facades\DataTables;
             }
 
             // Optional: Delete todos not in the current submission (strict sync)
-             $section->todos()
+             $section->todos()->where('user_id', $user->id)
                  ->whereNotIn(DB::raw('LOWER(question)'), $currentSubmittedQuestions)
                  ->delete();
         });
