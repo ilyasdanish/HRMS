@@ -20,6 +20,7 @@ class Checklists extends Model
      */
     protected $fillable = [
         'title',
+        'is_employee',
         'user_id',
     ];
 

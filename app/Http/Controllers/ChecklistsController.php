@@ -101,7 +101,9 @@ class ChecklistsController extends Controller
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
-        $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
+        $user = auth()->user();
+
+        $canEdit =  $user->can(self::EDIT_PERMISSION);
 
         $routeName = $this->routeName;
         $pageTitle = $request['pageTitle'] ?? "Checklists";
@@ -111,7 +113,7 @@ class ChecklistsController extends Controller
         $viewPage = "pages.{$this->viewName}.index";
         $isUpdate = false;
         $row = null;
-        $rows = $this->_dbModel::with(['sections', 'sections.todos'])->get();
+        $rows = $this->_dbModel::with(['sections', 'sections.todos'])->where('user_id', $user->id )->where('is_employee', '!=', 1)->get();
         if($formAction == 'create_new' || $formAction == 'edit'){
             $viewPage = "pages.{$this->viewName}.create";
             if($formAction == 'edit' && $request['row_id']){
@@ -174,12 +176,12 @@ class ChecklistsController extends Controller
         // Validation rules
         $validated = $request->validate([
             'name' => 'required|string|max:255', // Ensure 'name' is unique, but exclude current row if updating
-            'row_id' => 'nullable|exists:company_values,uuid', // Validate that 'row_id' exists if provided
+            'row_id' => 'nullable|exists:checklists,uuid', // Validate that 'row_id' exists if provided
         ], [
             // Custom error messages
             'name.required' => 'The name field is required.',
             'name.unique' => 'The name has already been taken.',
-            'row_id.exists' => 'The selected position ID does not exist.',
+            'row_id.exists' => 'The selected checklist ID does not exist.',
         ]);
 
         $rowId = $validated['row_id'] ?? null;

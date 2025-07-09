@@ -21,6 +21,7 @@ class ChecklistSections extends Model
     protected $fillable = [
         'name',
         'checklist_id',
+        'is_employee',
         'user_id',
     ];
 

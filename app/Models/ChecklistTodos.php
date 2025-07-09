@@ -24,6 +24,7 @@ class ChecklistTodos extends Model
         'checked',
         'checklist_section_id',
         'user_id',
+        'is_employee',
     ];
 
 
@@ -32,7 +33,7 @@ class ChecklistTodos extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function section(): HasMany
+    public function section(): BelongsTo
     {
         return $this->belongsTo(ChecklistSections::class, 'checklist_section_id');
     }
