@@ -14,6 +14,7 @@ use App\Models\Region;
 use App\Models\Shift;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,14 @@ use Illuminate\Support\Facades\Storage;
 
 class EmployeeServices
 {
+
+    public function getEmployees(): Collection
+    {
+        return Employee::all();
+    }
+    public function getEmployeeById($employee_id){
+        return Employee::with('fields')->where('employee_id', $employee_id)->first();
+    }
     public function getRegions(){
         return Region::orderBy('name')->get();
     }
@@ -30,7 +39,7 @@ class EmployeeServices
         return Shift::where('region_id', $region_id)->where('status', 1)->orderBy('name')->get();
     }
 
-    public function getEmployeesByRegion($region_id): \Illuminate\Database\Eloquent\Collection
+    public function getEmployeesByRegion($region_id): Collection
     {
         return Employee::with('fields')
             ->whereHas('fields', function ($query) use ($region_id) {
@@ -55,6 +64,10 @@ class EmployeeServices
 
     public function getUserByEmployeeId($employee_id){
         return User::where('employee_id', $employee_id)->first();
+    }
+
+    public function getRegionByEmployeeId($employee_id){
+        return EmployeeMeta::where('employee_id', $employee_id)->where('meta_key', 'region_id')->pluck('meta_value')->first();
     }
 
     public function canApplyForLeave($employee, $leaveType, $startDate, $endDate)
