@@ -16,6 +16,12 @@
     --bs-btn-color: #fff;
     --bs-btn-hover-color: #fff;
 }
+.bg-lighter{
+    background-color: var(--bs-gray-100);
+}
+.bg-warning-soft{
+    background-color: $orange-100;
+}
 body {
     --bs-body-font-family : "Roboto", sans-serif;
     overflow-x: hidden;
@@ -3206,55 +3212,76 @@ table.dataTable {
     z-index: 2;
     display: flex;
     justify-content: center;
+
+    .title {
+        align-self: flex-end;
+        position: absolute;
+        bottom: -22px;
+    }
+
 }
 
 .step:nth-child(2) {
     justify-content: flex-start;
+    .title {
+        margin-left: 9%;
+        transform: translateX(-50%);
+    }
 }
 
 .step:last-child {
     justify-content: flex-end;
+    .title {
+        margin-right: -22%;
+        transform: translateX(-50%);
+    }
 }
 
 .circle {
-    width: 30px;
-    height: 30px;
-    background-color: #ddd;
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    position: relative;
-    z-index: 2;
+width: 30px;
+height: 30px;
+background-color: #ddd;
+color: white;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+position: relative;
+z-index: 2;
 }
 
-.step.active .circle {
+
+
+.step.active {
+.circle {
     background-color: var(--bs-primary);
 }
-
+.title {
+    color: var(--bs-primary);
+}
+}
 .progress-bar {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background-color: #eee;
-    z-index: 1;
-    transform: translateY(-50%);
+position: absolute;
+top: 50%;
+left: 0;
+right: 0;
+height: 6px;
+background-color: #eee;
+z-index: 1;
+transform: translateY(-50%);
 }
 
 .progress-fill {
-    height: 6px;
-    background-color: var(--bs-primary);
-    width: 0%;
-    transition: width 0.3s ease;
+height: 6px;
+background-color: var(--bs-primary);
+width: 0%;
+transition: width 0.3s ease;
 }
 
 .form-builder-dialog{
-    .modal-open &{
-        z-index: 9999 !important;
-    }
+.modal-open &{
+    z-index: 9999 !important;
+}
 
 }
