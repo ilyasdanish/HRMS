@@ -7,6 +7,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\CompanySurveyController;
 use App\Http\Controllers\CompanyValuesController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemotionController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ComplianceController;
@@ -40,7 +41,7 @@ Route::get('login', [AuthController::class, 'index'])->name('login');
 
 Route::post('post-login', [AuthController::class, 'postLogin'])->name('login.post');
 
-Route::get('dashboard', [AuthController::class, 'dashboard'])->name('dashboard.home');
+//Route::get('dashboard', [AuthController::class, 'dashboard'])->name('dashboard.home');
 
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');
 //
@@ -515,7 +516,23 @@ Route::group([
         Route::get('/signed/data/{uuid}', [ComplianceController::class, 'getSignedDocumentsAjaxData'])->name('document.signed.data');
         Route::get('/reminder/{uuid}/{employee_id}', [ComplianceController::class, 'reminder'])->name('document.send.reminder');
 
-        Route::delete('/document/delete/attachment/{attachment_id}', [ComplianceController::class, 'attachmentDestroy'])->name('document.attachment.destroy');
+    });
+    Route::group([
+        'prefix' => 'safety-incidents',
+        'middleware' => 'auth',
+    ], function ($router) {
+        Route::get('/', [ComplianceController::class, 'safetyIncidentList'])->name('safety.incident.list');
+        Route::get('/create/', [ComplianceController::class, 'safetyIncidentCreate'])->name('safety.incident.create');
+        Route::get('/{id}/edit', [ComplianceController::class, 'safetyIncidentEdit'])->name('safety.incident.edit');
+        Route::delete('/delete/{id}', [ComplianceController::class, 'safetyIncidentDestroy'])->name('safety.incident.destroy');
+
+        Route::get('/data', [ComplianceController::class, 'getSafetyIncidentAjaxData'])->name('safety.incident.data');
+        Route::post('/save-data', [ComplianceController::class, 'saveSafetyIncidentAjaxData'])->name('safety.incident.save.data');
+        Route::put('/archive/{id}', [ComplianceController::class, 'saveSafetyIncidentArchive'])->name('safety.incident.archive');
+        Route::put('/approve/{id}', [ComplianceController::class, 'saveSafetyIncidentApprove'])->name('safety.incident.approve');
+        Route::get('/download/{id}/report', [ComplianceController::class, 'downloadReport'])->name('safety.incident.download');
+        Route::get('/view/{id}/report', [ComplianceController::class, 'viewReport'])->name('safety.incident.view');
+
     });
 });
 
@@ -524,6 +541,12 @@ Route::group([
     'middleware' => 'auth',
 ], function ($router) {
     Route::delete('/delete/{attachment_id}', [AttachmentController::class, 'destroy'])->name('attachment.destroy');
+});
+
+Route::group([
+    'prefix' => 'dashboard',
+], function ($router) {
+    Route::get('/', [DashboardController::class , 'index'])->name('dashboard.home');
 });
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');

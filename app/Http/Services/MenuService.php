@@ -64,35 +64,36 @@ class MenuService
 //                            ],
 //                            // Add other child items here...
 //                        ],
-//                    ],[
-//                        'icon' => 'fa-credit-card',
-//                        'title' => 'Payroll',
-//                        'link_route' => 'payroll.list',
-//                        'capability' => 'payroll-generate-salary-list',
-//                        'children' => [
-//                            [
-//                                'title' => 'Salary advance',
-//                                'link_route' => 'payroll.salary.advance.list',
-//                                'capability' => 'payroll-salary-advance-list',
-//                            ],
-//                            [
-//                                'title' => 'Generate Salary',
-//                                'link_route' => 'payroll.list',
-//                                'capability' => 'payroll-generate-salary-list',
-//                            ],
-//                            [
-//                                'title' => 'My Salaries',
-//                                'link_route' => 'payroll.view.salaries',
-//                                'capability' => 'payroll-employee-salary-list',
-//                            ],
-//                            [
-//                                'title' => 'Payroll Items',
-//                                'link_route' => 'payroll.items.list',
-//                                'capability' => 'payroll-items-list',
-//                            ],
-//                            // Add other child items here...
-//                        ],
 //                    ],
+                        [
+                        'icon' => 'fa-credit-card',
+                        'title' => 'Payroll',
+                        'link_route' => 'payroll.list',
+                        'capability' => 'payroll-generate-salary-list',
+                        'children' => [
+                            [
+                                'title' => 'Salary advance',
+                                'link_route' => 'payroll.salary.advance.list',
+                                'capability' => 'payroll-salary-advance-list',
+                            ],
+                            [
+                                'title' => 'Generate Salary',
+                                'link_route' => 'payroll.list',
+                                'capability' => 'payroll-generate-salary-list',
+                            ],
+                            [
+                                'title' => 'My Salaries',
+                                'link_route' => 'payroll.view.salaries',
+                                'capability' => 'payroll-employee-salary-list',
+                            ],
+                            [
+                                'title' => 'Payroll Items',
+                                'link_route' => 'payroll.items.list',
+                                'capability' => 'payroll-items-list',
+                            ],
+                            // Add other child items here...
+                        ],
+                    ],
 
                     [
                         'icon' => 'fa-file-pen',

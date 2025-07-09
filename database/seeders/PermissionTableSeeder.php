@@ -219,7 +219,17 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'document-onboarding-delete', 'title' => 'Delete Onboarding Document', 'group_name' => 'Compliance -> Onboarding Documents'],
             ['name' => 'document-signed-view', 'title' => 'Can View Signed Documents', 'group_name' => 'Compliance -> Documents'],
             ['name' => 'document-archive', 'title' => 'Can Archive Documents', 'group_name' => 'Compliance -> Documents'],
-
+            // Safety Incidents
+            ['name' => 'safety-incident-list', 'title' => 'View Lists', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-create', 'title' => 'Create', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-edit', 'title' => 'Edit', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-delete', 'title' => 'Delete', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-view-report', 'title' => 'Can View/Download Report?', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-archive', 'title' => 'Can Archive', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-approve', 'title' => 'Can Approve?', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-other-approve', 'title' => 'Can Approve for Other Offices', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-notification', 'title' => 'Can Receive Notification', 'group_name' => 'Compliance -> Safety Incidents'],
+            ['name' => 'safety-incident-other-notification', 'title' => 'Can Receive Notification for Other Offices', 'group_name' => 'Compliance -> Safety Incidents'],
         ];
 
         foreach ($permissions as $permission) {
