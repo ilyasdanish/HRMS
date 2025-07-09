@@ -16,7 +16,7 @@
         <form method="POST" action="{{ route('document.save.data') }}" class="needs-validation" enctype="multipart/form-data">
             <div class="card-body">
                 @csrf
-                @include('pages.compliance.documents.partials.form', ['routeSave' => route('document.save.data'), 'routeDeleteAttachment' => route('document.attachment.destroy', ['attachment_id']) ])
+                @include('pages.compliance.documents.partials.form', ['routeSave' => route('document.save.data'), 'routeDeleteAttachment' => route('attachment.destroy', ['attachment_id']) ])
 
             </div>
             <div class="modal-footer mb-4">
