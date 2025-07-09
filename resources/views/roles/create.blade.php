@@ -8,36 +8,38 @@
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-primary btn-sm mb-2" href="{{ e(route('roles.index')) }}"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-primary btn-sm mb-2" href="{{ e(route('settings.users.roles')) }}"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>
     </div>
     <div class="card-body">
         <form method="POST" action="{{ e(isset($role) && $role->id ? route('roles.update', $role->id) : route('roles.store')) }}">
-            <?php echo csrf_field(); ?>
-            <?php if(isset($role) && $role->id): ?>
-                <?php echo method_field('PUT'); ?>
-            <?php endif; ?>
+            @csrf
+            @if( isset($role) && $role->id )
+               {{ method_field('PUT') }}
+            @endif
 
             <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12">
                     <div class="row mb-3">
-                        <label for="name" class="col-form-label col-sm-2 col-md-12 col-xl-2 fw-semibold">Role name<span class="text-danger">*</span></label>
-                        <div class="col-sm-7 col-md-12 col-xl-7">
+                        <div class="form-group mb-3 col-9" >
+                            <label for="name" class="form-label">Role Name <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" placeholder="Start typing..." id="name" name="name" value="{{ e($role->name ?? "") }}" required="" {{ isset($role) && $role->id == 1 ? 'readonly' : '' }} autocomplete="off">
+                            <span class="help-block invalid-feedback">Please enter role name</span>
                         </div>
-                        <div class="col-sm-3 col-md-12 col-xl-3 d-flex justify-content-end">
-                            <div class="form-check pt-2">
-                                <label class="form-check-label" for="checkAllGlobal">Select all</label>
-                                <input class="form-check-input" type="checkbox" id="checkAllGlobal" autocomplete="off">
-                            </div>
+
+                        <div class="form-group mb-3 col-3" >
+                            <label for="color" class=" form-label">Color Scheme <span class="text-danger">*</span></label>
+                            <input type="color" class="form-control form-control-color" id="color" name="color" value="{{ e($role->color ?? "") }}">
                         </div>
                     </div>
+
                 </div>
                 <hr>
-                <h2 class="text-center text-uppercase">Select Permissions</h2>
-                <div class="col-xs-12 col-sm-12 col-md-12">
+                <h2 class="text-start text-uppercase ">Permissions <input class="form-check-input mt-0" type="checkbox" id="checkAllGlobal" autocomplete="off">
+                </h2>
+                <div class="col-12" style="max-height: 300px; overflow: auto;">
                     <div class="form-group">
 
                         <!-- Nested Unordered List -->

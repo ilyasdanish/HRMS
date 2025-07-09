@@ -26,6 +26,7 @@ use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\ResignationController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\TemplatesController;
 use App\Http\Controllers\TerminationController;
@@ -289,7 +290,8 @@ Route::group([
     'prefix' => 'settings',
     'middleware' => 'auth',
 ], function ($router) {
-    Route::get('/templates', [TemplatesController::class , 'index'])->name('settings.templates.list');
+    Route::get('/', [SettingsController::class , 'index'])->name('settings.home');
+    Route::get('/users-roles', [SettingsController::class , 'usersAndRoles'])->name('settings.users.roles');
 });
 
 Route::group([
@@ -396,7 +398,7 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'users',
+    'prefix' => 'settings/users',
     'middleware' => 'auth',
 ], function ($router) {
     Route::get('/', [UsersController::class , 'index'])->name('users.list');
@@ -411,7 +413,7 @@ Route::group([
 });
 
 Route::group([
-    'prefix' => 'roles',
+    'prefix' => 'settings/roles',
     'middleware' => 'auth',
 ], function ($router) {
     Route::get('/', [RoleController::class , 'index'])->name('roles.list');

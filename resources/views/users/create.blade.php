@@ -9,7 +9,7 @@
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-outline-secondary btn-sm mb-2" href="<?php echo e(route('users.index')); ?>"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-outline-secondary btn-sm mb-2" href="<?php echo e(route('settings.users.roles')); ?>"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>

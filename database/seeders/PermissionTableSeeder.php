@@ -230,6 +230,13 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'safety-incident-other-approve', 'title' => 'Can Approve for Other Offices', 'group_name' => 'Compliance -> Safety Incidents'],
             ['name' => 'safety-incident-notification', 'title' => 'Can Receive Notification', 'group_name' => 'Compliance -> Safety Incidents'],
             ['name' => 'safety-incident-other-notification', 'title' => 'Can Receive Notification for Other Offices', 'group_name' => 'Compliance -> Safety Incidents'],
+            // Settings
+            ['name' => 'settings-payroll', 'title' => 'Payroll', 'group_name' => 'Settings'],
+            ['name' => 'settings-recruitment', 'title' => 'Recruitment', 'group_name' => 'Settings'],
+            ['name' => 'settings-general', 'title' => 'General', 'group_name' => 'Settings'],
+            ['name' => 'settings-templates', 'title' => 'Templates', 'group_name' => 'Settings'],
+            ['name' => 'settings-notifications', 'title' => 'Notifications', 'group_name' => 'Settings'],
+            ['name' => 'settings-users-roles', 'title' => 'Users & Roles', 'group_name' => 'Settings'],
         ];
 
         foreach ($permissions as $permission) {

@@ -98,12 +98,14 @@ class RoleController extends Controller
     {
         $this->validate($request, [
             'name' => 'required|unique:roles,name',
+            'color' => 'nullable|string',
             'permission' => 'required|array',
         ]);
 
         // Create a new role
         $role = Role::create([
-            'name' => $request->input('name')
+            'name' => $request->input('name'),
+            'color' => $request->input('color')
         ]);
 
         // Assign permissions
@@ -116,7 +118,7 @@ class RoleController extends Controller
 
         $role->syncPermissions($permissionsID);
 
-        return redirect()->route('roles.index')
+        return redirect()->route('settings.users.roles')
             ->with('success', 'Role created successfully');
     }
 
@@ -151,11 +153,13 @@ class RoleController extends Controller
     {
         $this->validate($request, [
             'name' => 'required',
+            'color' => 'nullable|string',
             'permission' => 'required',
         ]);
 
         $role = Role::find($id);
         $role->name = $request->input('name');
+        $role->color = $request->input('color');
         $role->save();
 
         $permissionsID = array_map(
@@ -195,7 +199,7 @@ class RoleController extends Controller
 
         $role->delete();
 
-        return redirect()->route('roles.index')
+        return redirect()->route('settings.users.roles')
             ->with('success', 'Role deleted successfully');
     }
 }

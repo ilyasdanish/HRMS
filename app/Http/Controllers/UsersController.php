@@ -101,9 +101,9 @@ class UsersController extends Controller
     public function getAjaxData(Request $request)
     {
         if ($request->ajax()) {
-            $users = User::latest();
+            $rows = $this->_dbModel::orderBy('name')->get();
 
-            return DataTables::of($users)
+            return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('role', function ($user) {
                     return $user->roles->pluck('name')->map(function ($role) {
@@ -114,7 +114,7 @@ class UsersController extends Controller
                     $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
                     $region = '';
                     if($isAdmin)
-                        $region = $user->employee->region->name;
+                        $region = $user->employee?->region?->name;
                     return $region;
                 })
                 ->addColumn('status', function ($user) {
@@ -201,7 +201,7 @@ class UsersController extends Controller
         $user = User::create($input);
         $user->assignRole($request->input('roles'));
 
-        return redirect()->route('users.index')
+        return redirect()->route('settings.users.roles')
             ->with('success','User created successfully');
     }
 
@@ -278,7 +278,7 @@ class UsersController extends Controller
         $user->syncRoles($request->input('roles'));
 
         // Redirect with success message
-        return redirect()->route('users.index')
+        return redirect()->route('settings.users.roles')
             ->with('success', 'User updated successfully');
     }
 
@@ -378,7 +378,7 @@ class UsersController extends Controller
 
 
         if($user) $user->delete();
-        return redirect()->route('users.index')
+        return redirect()->route('settings.users.roles')
             ->with('success','User deleted successfully');
     }
 

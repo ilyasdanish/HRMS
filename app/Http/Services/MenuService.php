@@ -149,6 +149,7 @@ class MenuService
                     [
                         'icon' => 'fa-gear',
                         'title' => 'Settings',
+                        'link_route' => 'settings.home',
                         'children' => [
                             [
                                 'title' => 'Banks',
@@ -184,6 +185,16 @@ class MenuService
                                 'title' => 'Regions',
                                 'link_route' => 'region.list',
                                 'capability' => 'region-list',
+                            ],
+                            [
+                                'title' => 'Manage Users',
+                                'link_route' => 'users.index',
+                                'capability' => 'user-list',
+                            ],
+                            [
+                                'title' => 'Manage Roles',
+                                'link_route' => 'roles.index',
+                                'capability' => 'role-list',
                             ],
 
                             // Add other child items here...
@@ -291,23 +302,7 @@ class MenuService
 //            ],
 
 
-            [
-                'icon' => 'fa-user',
-                'title' => 'Users & Roles',
-                'children' => [
-                    [
-                        'title' => 'Manage Users',
-                        'link_route' => 'users.index',
-                        'capability' => 'user-list',
-                    ],
-                    [
-                        'title' => 'Manage Roles',
-                        'link_route' => 'roles.index',
-                        'capability' => 'role-list',
-                    ],
-                    // Add other child items here...
-                ],
-            ],
+
 
 
             // Add other main menu items here...
