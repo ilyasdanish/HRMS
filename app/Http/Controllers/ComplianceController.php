@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Services\DocumentServices;
 use App\Http\Services\EmployeeServices;
+use App\Http\Services\IncidentServices;
 use App\Http\Services\PublicFunctions;
+use App\Models\Employee;
 use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,21 +19,27 @@ class ComplianceController extends Controller
     const PERMISSION_NAME = 'compliance';
     const ROUTE_NAME = 'compliance';
     const VIEW_NAME = 'compliance';
-    const ADD_PERMISSION = self::PERMISSION_NAME . '-create';
-    const EDIT_PERMISSION = self::PERMISSION_NAME . '-edit';
-    const VIEW_PERMISSION = self::PERMISSION_NAME . '-view';
-    const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
-    const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
-    const ARCHIVE_PERMISSION = self::PERMISSION_NAME . '-archive';
-
-    const ADD_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-create';
-    const EDIT_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-edit';
-    const VIEW_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-view';
-    const LIST_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-list';
-    const DELETE_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-delete';
-    const VIEW_SIGNED_PERMISSION = self::PERMISSION_NAME . '-signed-view';
 
 
+    const DOCUMENT_PERMISSION_NAME = 'document';
+    const ADD_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-create';
+    const EDIT_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-edit';
+    const VIEW_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-view';
+    const LIST_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-list';
+    const DELETE_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-delete';
+    const ARCHIVE_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-archive';
+
+    const ADD_ONBOARDING_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-onboarding-create';
+    const EDIT_ONBOARDING_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-onboarding-edit';
+    const LIST_ONBOARDING_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-onboarding-list';
+    const DELETE_ONBOARDING_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-onboarding-delete';
+    const VIEW_SIGNED_PERMISSION = self::DOCUMENT_PERMISSION_NAME . '-signed-view';
+
+    const SAFETY_INCIDENT_PERMISSION_NAME = 'safety-incident';
+    const ADD_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-create';
+    const EDIT_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-edit';
+    const LIST_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-list';
+    const DELETE_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-delete';
 
     /**
      * @var
@@ -59,6 +67,12 @@ class ComplianceController extends Controller
     protected DocumentServices $documentServices;
 
     /**
+     * @var IncidentServices
+     */
+    protected IncidentServices $incidentServices;
+
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response
@@ -66,17 +80,22 @@ class ComplianceController extends Controller
     function __construct(
         DocumentServices $documentServices,
         EmployeeServices $employeeServices,
+        IncidentServices $incidentServices,
         PublicFunctions $publicFunctions)
     {
         $this->middleware('auth');
         $this->middleware('permission:' .
             self::LIST_PERMISSION . '|' .
             self::LIST_ONBOARDING_PERMISSION . '|' .
+            self::LIST_SI_PERMISSION . '|' .
             self::ADD_PERMISSION . '|' .
             self::ADD_ONBOARDING_PERMISSION . '|' .
+            self::ADD_SI_PERMISSION . '|' .
             self::EDIT_PERMISSION . '|' .
             self::EDIT_ONBOARDING_PERMISSION . '|' .
+            self::EDIT_SI_PERMISSION . '|' .
             self::DELETE_ONBOARDING_PERMISSION . '|' .
+            self::DELETE_SI_PERMISSION . '|' .
             self::DELETE_PERMISSION,
             ['only' => ['index', 'show', 'getAjaxData']]);
 
@@ -84,9 +103,13 @@ class ComplianceController extends Controller
         $this->middleware('permission:' . self::EDIT_PERMISSION, ['only' => ['edit', 'update']]);
         $this->middleware('permission:' . self::DELETE_PERMISSION, ['only' => ['destroy', 'destroySafetyIncidents']]);
 
+        $this->middleware('permission:' . self::ADD_SI_PERMISSION, ['only' => ['createSafetyIncidents', 'storeSafetyIncidents', 'saveSafetyIncidentsAjaxData']]);
+        $this->middleware('permission:' . self::EDIT_SI_PERMISSION, ['only' => ['editSafetyIncidents', 'updateSafetyIncidents']]);
+        $this->middleware('permission:' . self::DELETE_SI_PERMISSION, ['only' => ['destroySafetyIncidents']]);
         $this->employeeServices = $employeeServices;
         $this->publicFunctions = $publicFunctions;
         $this->documentServices = $documentServices;
+        $this->incidentServices = $incidentServices;
 
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
@@ -107,6 +130,25 @@ class ComplianceController extends Controller
         $pageDescription = "Keep onboarding documents up-to-date and monitor employee signature compliance.";
         $groupedRegions = $this->documentServices->getRegions();
         $documentStatuses = $this->documentServices->getStatuses();
+        $incidentStatuses = $this->incidentServices->getStatuses();
+        $incidentTypes = $this->incidentServices->getTypes();
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0]);
+        }else{
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+            $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                ->whereNotIn('status', [0]);
+        }
+
+        // Include the specific employee (e.g., for editing a record)
+        if (!empty($row)) {
+            $employees->orWhere('id', $row->employee_id);
+        }
+
+        $employees = $employees->orderBy('employment_id')->get();
 
         $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
         return view('pages.compliance.index',
@@ -116,6 +158,10 @@ class ComplianceController extends Controller
                 'fileTypes',
                 'groupedRegions',
                 'documentStatuses',
+                'incidentStatuses',
+                'incidentTypes',
+                'employees',
+                'isAdmin',
                 'routeDeleteAttachment',
             )
         );
@@ -130,6 +176,28 @@ class ComplianceController extends Controller
     public function getDocumentsAjaxData($type, Request $request)
     {
         return $this->documentServices->getAjaxData($type, $request);
+    }
+
+    /**
+     * Fetch users data for DataTable.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function getSafetyIncidentAjaxData(Request $request)
+    {
+        return $this->incidentServices->getAjaxData($request);
+    }
+
+    /**
+     * Save or update region data for DataTable via AJAX.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function saveSafetyIncidentAjaxData(Request $request): mixed
+    {
+        return $this->incidentServices->saveAjaxData($request);
     }
 
     /**
@@ -151,6 +219,7 @@ class ComplianceController extends Controller
      */
     public function create($type, Request $request): View
     {
+        $routeBackToList = route($this->routeName . '.list');
         $fileTypes = $this->publicFunctions->getFileTypes();
 
         $pageTitle = $request['pageTitle'] ?? "Create new Document";
@@ -177,8 +246,68 @@ class ComplianceController extends Controller
                 'fileTypes',
                 'groupedRegions',
                 'documentStatuses',
+                'routeBackToList',
                 'routeDeleteAttachment',
                 'formActionType',
+                'isUpdate',
+            )
+        );
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return Response
+     */
+    public function safetyIncidentCreate(Request $request): View
+    {
+        $routeBackToList = route($this->routeName . '.list');
+        $fileTypes = $this->publicFunctions->getFileTypes();
+
+        $pageTitle = $request['pageTitle'] ?? "Report an incident";
+        $groupedRegions = $this->incidentServices->getRegions();
+        $incidentsStatuses = $this->incidentServices->getStatuses();
+        $incidentTypes = $this->incidentServices->getTypes();
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
+
+
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->incidentServices->getRowById($request['row_id'], 'uuid');
+        }
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0]);
+        }else{
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+            $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                ->whereNotIn('status', [0]);
+        }
+
+        // Include the specific employee (e.g., for editing a record)
+        if (!empty($row)) {
+            $employees->orWhere('id', $row->employee_id);
+        }
+
+        $employees = $employees->orderBy('employment_id')->get();
+
+
+        return view('pages.compliance.safety-incidents.create',
+            compact(
+                'pageTitle',
+                'row',
+                'fileTypes',
+                'groupedRegions',
+                'incidentsStatuses',
+                'employees',
+                'routeDeleteAttachment',
+                'incidentTypes',
+                'routeBackToList',
                 'isUpdate',
             )
         );
@@ -199,6 +328,21 @@ class ComplianceController extends Controller
         $request['pageTitle'] = 'Edit document';
         $request['row_id'] = $uuid;
         return $this->create($type, $request);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param $uuid
+     * @return View
+     */
+    public function safetyIncidentEdit($uuid, Request $request): View
+    {
+
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = 'Edit document';
+        $request['row_id'] = $uuid;
+        return $this->safetyIncidentCreate($request);
     }
 
 
@@ -222,10 +366,47 @@ class ComplianceController extends Controller
      * @param Request $request
      * @return JsonResponse|RedirectResponse
      */
+    public function safetyIncidentDestroy($uuid, Request $request)
+    {
+        return $this->incidentServices->destroy($uuid, $request);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
     public function archive($uuid, Request $request)
     {
         return $this->documentServices->archive($uuid, $request);
     }
+
+    /**
+     * archive the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function saveSafetyIncidentArchive($uuid, Request $request)
+    {
+        return $this->incidentServices->archive($uuid, $request);
+    }
+
+    /**
+     * approve the specified resource.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
+    public function saveSafetyIncidentApprove($uuid, Request $request)
+    {
+        return $this->incidentServices->approve($uuid, $request);
+    }
+
     public function viewSigned($uuid, Request $request){
         $viewPage = "pages.{$this->viewName}.documents.signed-list";
         $goBackPage = route("{$this->routeName}.list");
@@ -269,6 +450,22 @@ class ComplianceController extends Controller
     public function reminder($uuid, $employee_id, Request $request)
     {
         return $this->documentServices->reminder($uuid, $employee_id, $request);
+    }
+
+    public function viewReport($uuid, Request $request){
+        $viewPage = "pages.{$this->viewName}.safety-incidents.view-report";
+        $goBackPage = route("{$this->routeName}.list");
+        $statuses = $this->incidentServices->getStatuses();
+        $row = $this->incidentServices->getRowById($request['row_id'], 'uuid');
+
+
+        return view($viewPage,
+            compact(
+                'row',
+                'statuses',
+                'goBackPage',
+            )
+        );
     }
 
 }

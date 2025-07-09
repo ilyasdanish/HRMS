@@ -21,6 +21,7 @@ use Yajra\DataTables\Facades\DataTables;
 class DocumentServices
 {
     const PERMISSION_NAME = 'document';
+
     const ROUTE_NAME = 'document';
     const VIEW_NAME = 'compliance';
     const ADD_PERMISSION = self::PERMISSION_NAME . '-create';
@@ -36,6 +37,9 @@ class DocumentServices
     const LIST_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-list';
     const DELETE_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-delete';
     const VIEW_SIGNED_PERMISSION = self::PERMISSION_NAME . '-signed-view';
+
+    const ONBOARDING_TYPE = 'onboarding-document';
+    const COMPANY_TYPE = 'company-document';
 
 
     /**
@@ -189,10 +193,9 @@ class DocumentServices
                         }
                     }
 
-
-
-
-                    if ($user->can(self::EDIT_PERMISSION)) {
+                    if (($type == self::COMPANY_TYPE && $user->can(self::EDIT_PERMISSION)) ||
+                        ($type == self::ONBOARDING_TYPE && $user->can(self::EDIT_ONBOARDING_PERMISSION))
+                    ) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", [$row->uuid, $type] ) . '"
                         class="btn btn-primary-soft btn-sm me-1"
                         data-bs-toggle="modal" data-bs-target="#addEditFormModal"
@@ -210,7 +213,7 @@ class DocumentServices
                             </i>
                         </a>';
                     }
-                    if ($user->can(self::VIEW_SIGNED_PERMISSION) ) {
+                    if ($user->can(self::VIEW_SIGNED_PERMISSION) && $row->status != 0) {
                         $actions .= '<a href="' . route("{$this->routeName}.view.signed", $row->uuid) . '"
                             class="btn btn-warning-soft btn-sm me-1 "
                             >
@@ -231,7 +234,9 @@ class DocumentServices
                             <i class="fa fa-box-archive"></i>
                         </button>';
                     }
-                    if ($user->can(self::DELETE_PERMISSION)) {
+                    if (($type == self::COMPANY_TYPE && $user->can(self::DELETE_PERMISSION)) ||
+                        ($type == self::ONBOARDING_TYPE && $user->can(self::DELETE_ONBOARDING_PERMISSION))
+                    ) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-danger-soft btn-sm me-1 delete-confirm"
@@ -282,6 +287,10 @@ class DocumentServices
             'name' => 'required|string|max:255|unique:documents,name,' . $request->row_id . ',uuid',
             'type' => 'required|string|max:255',
             'row_id' => 'nullable|exists:documents,uuid',
+
+            // Attachments validation
+            'attachments' => 'nullable|array', // Ensure attachments is an array
+            'attachments.*' => 'file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx|max:2048', // Each file must be a valid type and max 2MB
         ], [
             'name.required' => 'The name field is required.',
             'name.unique' => 'The name has already been taken.',
@@ -333,7 +342,7 @@ class DocumentServices
                     'message' => $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully",
                 ]);
             }else{
-                return redirect()->route("{$this->routeName}.list")
+                return redirect()->back()
                     ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
             }
 
@@ -350,7 +359,7 @@ class DocumentServices
                     'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
                 ], 500);
             }else{
-                return redirect()->route("{$this->routeName}.list")
+                return redirect()->back()
                     ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
             }
         }
