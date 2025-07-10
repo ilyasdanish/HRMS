@@ -395,6 +395,10 @@ Route::group([
     Route::get('/data', [TemplatesController::class , 'getAjaxData'])->name('template.data');
     Route::post('/save-data', [TemplatesController::class , 'saveAjaxData'])->name('template.save.data');
     Route::get('/duplicate/{id}', [TemplatesController::class , 'duplicate'])->name('template.duplicate');
+    Route::get('/fields/data', [TemplatesController::class , 'getFieldsData'])->name('fields.data');
+    Route::get('/fields/create', [TemplatesController::class , 'index'])->name('fields.create');
+    Route::post('/fields/save-data', [TemplatesController::class , 'saveFieldsAjaxData'])->name('fields.save.data');
+    Route::post('/fields/update', [TemplatesController::class , 'updateFieldsAjaxData'])->name('fields.update.data');
 });
 
 Route::group([

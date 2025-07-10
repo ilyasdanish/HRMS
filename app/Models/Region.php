@@ -48,6 +48,14 @@ class Region extends Model
         return $this->belongsToMany(Documents::class, 'document_regions');
     }
 
+    public function fields(): BelongsToMany
+    {
+        return $this->belongsToMany(EmployeeFields::class)
+            ->withPivot('is_visible', 'is_required')
+            ->withTimestamps();
+    }
+
+
     protected static function boot(): void
     {
         parent::boot();

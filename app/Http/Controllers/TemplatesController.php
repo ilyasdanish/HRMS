@@ -6,10 +6,13 @@ use App\Http\Services\EmployeeServices;
 use App\Models\Attachments;
 use App\Models\Categories;
 use App\Models\Department;
+use App\Models\EmployeeFields;
+use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Notification;
@@ -108,7 +111,7 @@ class TemplatesController extends Controller
         }
         $fileTypes = $this->publicFunctions->getFileTypes();
 
-
+        $regions = Region::all();
 
         return view($viewPage,
             compact(
@@ -124,6 +127,7 @@ class TemplatesController extends Controller
                 'isAdmin',
                 'canEdit',
                 'row',
+                'regions',
                 'isUpdate',
                 'fileTypes',
             )
@@ -410,4 +414,124 @@ class TemplatesController extends Controller
        // $this->copySectionData($template->id, $copy_template->id, $request);
         return redirect::route('templates')->withSuccess($copy_template->name . ' copied successfully!');
     }
+
+    public function getFieldsData()
+    {
+
+        $fields = EmployeeFields::with('regions')->get();
+        $regions = Region::all(); // Get all regions dynamically
+
+        $dataTable = DataTables::of($fields)
+            ->addIndexColumn() // Automatically adds a serial number column
+            ->addColumn('field_label', fn($field) => $field->label);
+
+        // Add region columns dynamically
+        foreach ($regions as $region) {
+            $dataTable->addColumn($region->short_name, function ($field) use ($region) {
+                return $this->renderCell($field, $region);
+            });
+        }
+
+        return $dataTable
+            ->rawColumns($regions->pluck('short_name')->toArray())
+            ->make(true);
+    }
+
+    private function renderCell($field, $region)
+    {
+        $pivot = $field->regions->firstWhere('id', $region->id)?->pivot;
+        if (!$pivot) {
+            return ''; // Return empty string to avoid missing column
+        }
+
+        $visible = $pivot?->is_visible ?? false;
+        $required = $pivot?->is_required ?? false;
+
+        return '
+        <button class="btn btn-sm toggle-button '.($visible ? 'btn-primary-soft' : 'btn-light').'"
+                data-type="visibility" data-field="'.$field->id.'" data-region="'.$region->id.'" data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="Visibility"><i class="fa fa-eye "></i> </button>
+        <button class="btn btn-sm toggle-button '.($required ? 'btn-primary-soft' : 'btn-light').'"
+                data-type="required" data-field="'.$field->id.'" data-region="'.$region->id.'" data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="Required"><i class="fa fa-info-circle "></i> </button>
+    ';
+    }
+
+    public function updateFieldsAjaxData(Request $request){
+        $validated = $request->validate([
+            'field_id' => 'required|integer|exists:employee_fields,id',
+            'region_id' => 'required|uuid|exists:regions,id',
+            'type' => 'required|in:visibility,required',
+            'value' => 'required|boolean',
+        ]);
+
+        $column = $validated['type'] === 'visibility' ? 'is_visible' : 'is_required';
+
+        DB::table('employee_fields_region')
+            ->updateOrInsert(
+                [
+                    'employee_fields_id' => $validated['field_id'],
+                    'region_id' => $validated['region_id'],
+                ],
+                [
+                    $column => $validated['value'],
+                    'updated_at' => now(),
+                ]
+            );
+
+        return response()->json(['success' => true, 'message' => 'Field updated successfully']);
+    }
+
+    public function saveFieldsAjaxData(Request $request){
+        $validated = $request->validate([
+            'label' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:employee_fields,name',
+            'region' => 'nullable|array',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            // Create field
+            $field = EmployeeFields::create([
+                'label' => $validated['label'],
+                'name' => $validated['name'],
+            ]);
+
+            // Step 2: Get all regions
+            $regions = Region::all();
+
+            // Step 3: Attach each region with checkbox state (or default to 0)
+            foreach ($regions as $region) {
+                $regionInput = $request->input("region.{$region->id}", []);
+
+                $isVisible = isset($regionInput['is_visible']) ? 1 : 0;
+                $isRequired = isset($regionInput['is_required']) ? 1 : 0;
+
+                $field->regions()->attach($region->id, [
+                    'is_visible' => $isVisible,
+                    'is_required' => $isRequired,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            DB::commit();
+
+            if ($request->ajax()) {
+                return response()->json(['success' => true, 'message' => 'Field updated successfully']);
+            }
+            return redirect()->back()->with('success', 'Field created successfully.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            if ($request->ajax()) {
+                return response()->json(['error' => true, 'message' => 'Failed to create field']);
+            }
+            return redirect()->back()->with('error', 'Failed to create field: ' . $e->getMessage());
+        }
+    }
+
+
 }
