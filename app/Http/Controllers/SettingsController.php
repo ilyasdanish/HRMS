@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\SettingServices;
 use App\Models\Region;
 use Auth;
 
@@ -18,7 +19,12 @@ class SettingsController extends Controller
     const NOTIFICATION_PERMISSION = self::PERMISSION_NAME . '-notifications';
     const USERS_PERMISSION = self::PERMISSION_NAME . '-users-roles';
 
-    function __construct()
+    /**
+     * @var SettingServices
+     */
+    protected SettingServices $settingServices;
+
+    function __construct(SettingServices $settingServices)
     {
        $this->middleware('auth');
        $this->middleware('permission:' .
@@ -31,35 +37,8 @@ class SettingsController extends Controller
            ['only' => ['index']]);
 
         $this->middleware('permission:' . self::USERS_PERMISSION, ['only' => ['usersAndRoles']]);
-    }
 
-    protected function settingNav($activeNav = ''){
-        $nav = [];
-        $user = auth()->user();
-        if($user->can(self::PAYROLL_PERMISSION)){
-            $nav[] = ['link' => route('payroll.list'), 'name' => 'Payroll', 'icon' => 'money-bill', 'active' => $activeNav == 'payroll'];
-        }
-        if($user->can(self::RECRUITMENT_PERMISSION)){
-            $nav[] = ['link' => '#', 'name' => 'Recruitment', 'icon' => 'search', 'active' => $activeNav == 'recruitment'];
-        }
-
-        if($user->can(self::GENERAL_PERMISSION)){
-            $nav[] = ['link' => '#', 'name' => 'General', 'icon' => 'gear', 'active' => $activeNav == 'general'];
-        }
-
-        if($user->can(self::TEMPLATES_PERMISSION)){
-            $nav[] = ['link' => route('template.list'), 'name' => 'Templates', 'icon' => 'folder-plus', 'active' => $activeNav == 'templates'];
-        }
-
-        if($user->can(self::NOTIFICATION_PERMISSION)){
-            $nav[] = ['link' => '#', 'name' => 'Notifications', 'icon' => 'bell', 'active' => $activeNav == 'notifications'];
-        }
-
-        if($user->can(self::USERS_PERMISSION)){
-            $nav[] = ['link' => route('settings.users.roles'), 'name' => 'Users and roles', 'icon' => 'users-gear', 'active' => $activeNav == 'users'];
-        }
-
-        return $nav;
+        $this->settingServices = $settingServices;
     }
 
     public function index()
@@ -80,7 +59,24 @@ class SettingsController extends Controller
         $pageTitle = "Users & Roles";
         $pageDescription = "Page description...";
         $regions = Region::all();
-        $nav = $this->settingNav('users');
+        $nav = $this->settingServices->settingNav('users');
+        return view("pages.settings.user-roles",
+            compact(
+
+                'pageTitle',
+                'pageDescription',
+                'regions',
+                'nav'
+            )
+        );
+    }
+
+    public function general()
+    {
+        $pageTitle = "General";
+        $pageDescription = "Page description...";
+        $regions = Region::all();
+        $nav = $this->settingServices->settingNav('general');
         return view("pages.settings.user-roles",
             compact(
 

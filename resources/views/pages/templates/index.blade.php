@@ -6,6 +6,10 @@
             <h2 class="fs-17 fw-semi-bold">{{ $pageTitle }}</h2>
             <h3 class="fs-14 fw-normal mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
         </div>
+        <div class="buttons">
+            <a href="{{ route('settings.home') }}" class="btn btn-primary-soft"><i class="fa fa-house-chimney"></i> </a>
+            @include('pages.settings.partials.nav', ['selectedText' => 'Templates'])
+        </div>
     </div>
     <nav>
         <div class="nav nav-tabs mb-3" id="nav-tab" role="tablist">

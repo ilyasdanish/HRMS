@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Services\EmployeeServices;
+use App\Http\Services\SettingServices;
 use App\Models\Attachments;
 use App\Models\Categories;
 use App\Models\Department;
@@ -64,7 +65,13 @@ class TemplatesController extends Controller
      */
     protected PublicFunctions $publicFunctions;
 
-    function __construct(Templates $templates, EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
+    protected SettingServices $settingServices;
+
+    function __construct(
+        Templates $templates,
+        EmployeeServices $employeeServices,
+        PublicFunctions $publicFunctions,
+        SettingServices $settingServices)
     {
         $this->middleware('auth');
         $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
@@ -74,6 +81,7 @@ class TemplatesController extends Controller
         $this->_dbModel = $templates;
         $this->employeeServices = $employeeServices;
         $this->publicFunctions = $publicFunctions;
+        $this->settingServices = $settingServices;
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
 
@@ -113,6 +121,8 @@ class TemplatesController extends Controller
 
         $regions = Region::all();
 
+        $nav = $this->settingServices->settingNav('templates');
+
         return view($viewPage,
             compact(
                 'permissionCreate',
@@ -127,6 +137,7 @@ class TemplatesController extends Controller
                 'isAdmin',
                 'canEdit',
                 'row',
+                'nav',
                 'regions',
                 'isUpdate',
                 'fileTypes',
