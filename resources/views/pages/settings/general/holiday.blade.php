@@ -232,8 +232,17 @@
                     })
                     .fail((xhr, status, error) => {
                         $('html').removeClass('loader');
-                        console.error('Error:', error);
-                        showToast('Something went wrong!', 'error');
+                        if (xhr.status === 422) {
+                            // Validation error
+                            var errors = xhr.responseJSON.errors;
+                            for (var field in errors) {
+                                console.error('Error: ', errors[field].join(", "));
+                                showToast('Error: ' + errors[field].join(", "), 'error');
+                            }
+                        } else {
+                            console.error('Error: ', error);
+                            showToast('Something went wrong!', 'error');
+                        }
                         submitButton.disabled = false;
                     });
             }); // form closed
