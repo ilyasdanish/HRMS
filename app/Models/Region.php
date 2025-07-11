@@ -63,6 +63,10 @@ class Region extends Model
         return $this->belongsToMany(Holiday::class, 'holidays_region');
     }
 
+    public function classifications(): BelongsToMany
+    {
+        return $this->belongsToMany(Classifications::class, 'classifications_region');
+    }
 
     protected static function boot(): void
     {

@@ -100,6 +100,27 @@ class SettingsController extends Controller
         );
     }
 
+    public function payroll()
+    {
+        $pageTitle = "Payroll";
+        $pageDescription = "Page description...";
+        $regions = Region::all();
+        $nav = $this->settingServices->settingNav('payroll');
+
+        $departments = Department::orderBy('name')->get();
+        $groupedDepartments = $this->publicFunctions->formatValuesForSelect($departments);
+
+        return view("pages.settings.payroll",
+            compact(
+                'pageTitle',
+                'pageDescription',
+                'regions',
+                'groupedDepartments',
+                'nav'
+            )
+        );
+    }
+
     public function templates()
     {
        return view('pages.settings.templates');

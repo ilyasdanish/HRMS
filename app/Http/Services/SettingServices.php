@@ -34,7 +34,7 @@ class SettingServices
         $nav = [];
         $user = auth()->user();
         if($user->can(self::PAYROLL_PERMISSION)){
-            $nav[] = ['link' => route('payroll.list'), 'name' => 'Payroll', 'icon' => 'money-bill', 'active' => $activeNav == 'payroll'];
+            $nav[] = ['link' => route('settings.payroll'), 'name' => 'Payroll', 'icon' => 'money-bill', 'active' => $activeNav == 'payroll'];
         }
         if($user->can(self::RECRUITMENT_PERMISSION)){
             $nav[] = ['link' => '#', 'name' => 'Recruitment', 'icon' => 'search', 'active' => $activeNav == 'recruitment'];

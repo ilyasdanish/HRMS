@@ -237,6 +237,11 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'settings-templates', 'title' => 'Templates', 'group_name' => 'Settings'],
             ['name' => 'settings-notifications', 'title' => 'Notifications', 'group_name' => 'Settings'],
             ['name' => 'settings-users-roles', 'title' => 'Users & Roles', 'group_name' => 'Settings'],
+            // Classifications
+            ['name' => 'classification-list', 'title' => 'View List ', 'group_name' => 'Classifications'],
+            ['name' => 'classification-create', 'title' => 'Create', 'group_name' => 'Classifications'],
+            ['name' => 'classification-edit', 'title' => 'Edit', 'group_name' => 'Classifications'],
+            ['name' => 'classification-delete', 'title' => 'Delete', 'group_name' => 'Classifications'],
         ];
 
         foreach ($permissions as $permission) {

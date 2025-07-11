@@ -5,6 +5,7 @@ use App\Http\Controllers\AdvanceSalaryController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BankController;
+use App\Http\Controllers\ClassificationController;
 use App\Http\Controllers\CompanySurveyController;
 use App\Http\Controllers\CompanyValuesController;
 use App\Http\Controllers\DashboardController;
@@ -279,6 +280,7 @@ Route::group([
     Route::get('/', [SettingsController::class , 'index'])->name('settings.home');
     Route::get('/users-roles', [SettingsController::class , 'usersAndRoles'])->name('settings.users.roles');
     Route::get('/general', [SettingsController::class , 'general'])->name('settings.general');
+    Route::get('/payroll', [SettingsController::class , 'payroll'])->name('settings.payroll');
 });
 
 Route::group([
@@ -326,6 +328,20 @@ Route::group([
     Route::post('/save-data', [HolidayController::class , 'saveAjaxData'])->name('holiday.save.data');
 });
 
+Route::group([
+    'prefix' => 'settings/classifications',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::get('/', [ClassificationController::class , 'index'])->name('classification.list');
+    Route::get('/create', [ClassificationController::class , 'create'])->name('classification.create');
+    Route::post('/store', [ClassificationController::class , 'store'])->name('classification.store');
+    Route::get('/{id}/edit', [ClassificationController::class , 'edit'])->name('classification.edit');
+    Route::put('/{id}', [ClassificationController::class, 'update'])->name('classification.update');
+    Route::delete('/delete/{id}', [ClassificationController::class, 'destroy'])->name('classification.destroy');
+
+    Route::get('/data', [ClassificationController::class , 'getAjaxData'])->name('classification.data');
+    Route::post('/save-data', [ClassificationController::class , 'saveAjaxData'])->name('classification.save.data');
+});
 
 Route::group([
     'prefix' => 'settings/banks',

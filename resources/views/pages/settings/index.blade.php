@@ -8,7 +8,7 @@
     </div>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         @can('settings-payroll')
-            <a href="#" class="col">
+            <a href="{{ route('settings.payroll') }}" class="col">
                 <div class="card shadow">
                     <div class="card-body">
                         <span class="fa fa-money-bill  mt-3 p-3 border border-primary bg-primary fs-20 text-primary" style="--bs-bg-opacity: .1; --bs-border-opacity: .3;"></span>
