@@ -30,7 +30,7 @@
             </a>
         @endcan
         @can('settings-general')
-           <a href="#" class="col">
+           <a href="{{ route('settings.general') }}" class="col">
                 <div class="card shadow">
                     <div class="card-body">
                         <span class="fa fa-gear  mt-3 p-3 border border-primary bg-primary fs-20 text-primary" style="--bs-bg-opacity: .1; --bs-border-opacity: .3;"></span>

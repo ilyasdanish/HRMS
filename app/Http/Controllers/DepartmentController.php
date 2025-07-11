@@ -74,6 +74,8 @@ class DepartmentController extends Controller
         $routeGetSelect2Route = route("{$this->routeName}.select2.data");
         $departments = $this->_dbModel::orderBy('name')->get();
         $groupedDepartments = $this->formatDepartmentsForSelect($departments);
+        $pageTitle = "General";
+        $pageDescription = "Page description...";
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -83,7 +85,9 @@ class DepartmentController extends Controller
                 'routeSave',
                 'routeGetData',
                 'groupedDepartments',
-                'routeGetSelect2Route'
+                'routeGetSelect2Route',
+                'pageTitle',
+                'pageDescription',
             )
         );
     }
@@ -116,7 +120,7 @@ class DepartmentController extends Controller
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormDepartmentModal"
                         data-bs-row-id="' . $row->id . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-parent="' . e($row->parent_id) . '">
@@ -206,58 +210,61 @@ class DepartmentController extends Controller
      */
     public function saveAjaxData(Request $request): mixed
     {
-        if ($request->ajax()) {
-            // Improved validation: added a specific rule for id and 'name' as a string.
-            $validatedData = $request->validate([
-                'name' => 'required|string|max:255',
-                'row_id' => 'nullable|exists:departments,id', // Optional: validate that id exists in the database
-                'parent_id' => 'nullable|exists:departments,id', // Validate parent_id, assuming it can be null but must exist if provided
-            ]);
+        // Improved validation: added a specific rule for id and 'name' as a string.
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'row_id' => 'nullable|exists:departments,id', // Optional: validate that id exists in the database
+            'parent_id' => 'nullable|exists:departments,id', // Validate parent_id, assuming it can be null but must exist if provided
+        ]);
 
-            // Extract region_id (this is handled by validation already)
-            $rowId = $validatedData['row_id'] ?? null;
-            $parentId = $validatedData['parent_id'] ?? null;
+        // Extract region_id (this is handled by validation already)
+        $rowId = $validatedData['row_id'] ?? null;
+        $parentId = $validatedData['parent_id'] ?? null;
 
-            $data = Arr::except($validatedData, ['row_id', 'parent_id']); // Remove
+        $data = Arr::except($validatedData, ['row_id', 'parent_id']); // Remove
 
-            if($rowId != $parentId)
-                $data['parent_id'] = $parentId; // Add parent_id to data
+        if($rowId != $parentId)
+            $data['parent_id'] = $parentId; // Add parent_id to data
 
-            try {
-                if ($rowId) {
-                    // Find and update existing row, handle the case if row does not exist
-                    $row = $this->_dbModel::findOrFail($rowId);
-                    $row->update($data);
-                } else {
-                    // Create a new row if id is not provided
-                    $this->_dbModel::create($data);
-                }
+        try {
+            if ($rowId) {
+                // Find and update existing row, handle the case if row does not exist
+                $row = $this->_dbModel::findOrFail($rowId);
+                $row->update($data);
+            } else {
+                // Create a new row if id is not provided
+                $this->_dbModel::create($data);
+            }
 
-                // Return a success response with a custom message
+            // Return a success response with a custom message
+            if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
                     'html' => $this->getDepartmentSelectBox(true),
                     'message' => $rowId ? "Record updated successfully" : 'Record created successfully',
                 ]);
+            }else{
+                return redirect()->back()
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
 
-            } catch (\Exception $exception) {
-                // Log the exception to the log file
-                \Log::error('Error saving record: ' . $exception->getMessage(), [
-                    'request_data' => $request->all(),
-                    'exception' => $exception,
-                ]);
-
-                // Return error response with a message
+        } catch (\Exception $e) {
+            Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $e,
+            ]);
+            if ($request->ajax()) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.',
+                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
                 ], 500);
+            }else{
+                return redirect()->back()
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
             }
         }
 
-        // Fallback for non-AJAX requests
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success', 'Record updated successfully');
+
     }
 
 
@@ -266,34 +273,45 @@ class DepartmentController extends Controller
      *
      * @return Response
      */
-    public function create(): View
+    public function create(Request $request): View
     {
 
-        $routeStore = route("{$this->routeName}.store");
-        $isUpdate = false;
+        $routeStore = route("{$this->routeName}.save.data");
         $routeBackToList = route("{$this->routeName}.list");
         $routeGetSelect2Route = route("{$this->routeName}.select2.data");
         $departments = $this->_dbModel::orderBy('name')->get();
-        $groupedDepartments = $this->formatDepartmentsForSelect($departments);
-        return view("pages.{$this->viewName}.create", compact('routeStore', 'routeBackToList', 'isUpdate', 'routeGetSelect2Route', 'groupedDepartments'));
+        $pageTitle = $request['pageTitle'] ?? "Create new Department";
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->_dbModel::where('id', $request['row_id'])->first();
+            $groupedDepartments = $this->formatDepartmentsForSelect($departments, null, 0, $row->parent_id);
+        }else{
+            $groupedDepartments = $this->formatDepartmentsForSelect($departments);
+        }
+
+        return view("pages.{$this->viewName}.create",
+            compact('routeStore',
+                'routeBackToList',
+                'isUpdate',
+                'routeGetSelect2Route',
+                'groupedDepartments',
+                'pageTitle',
+                'row',
+            )
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return Response
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        $this->_dbModel::create($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record created successfully.');
+        return $this->saveAjaxData($request);
     }
 
     /**
@@ -313,17 +331,14 @@ class DepartmentController extends Controller
      * @param $id
      * @return View
      */
-    public function edit($id): View
+    public function edit($id, Request $request): View
     {
 
-        $row = $this->_dbModel::find(trim($id));
-        $isUpdate = true;
-        $routeStore = route("{$this->routeName}.update", $row->id);
-        $routeBackToList = route("{$this->routeName}.list");
-        $routeGetSelect2Route = route("{$this->routeName}.select2.data");
-        $departments = $this->_dbModel::orderBy('name')->get();
-        $groupedDepartments = $this->formatDepartmentsForSelect($departments, null, 0, $row->parent_id);
-        return view("pages.{$this->viewName}.create",compact('row', 'routeStore', 'routeBackToList', 'isUpdate', 'routeGetSelect2Route', 'groupedDepartments'));
+
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = 'Edit Department';
+        $request['row_id'] = $id;
+        return $this->create($request);
     }
 
     /**
@@ -335,16 +350,7 @@ class DepartmentController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        $row = $this->_dbModel::findOrFail($id);
-
-        $row->update($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record updated successfully');
+        return $this->saveAjaxData($request);
     }
 
     /**

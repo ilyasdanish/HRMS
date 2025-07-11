@@ -24,6 +24,9 @@ class Region extends Model
     protected $fillable = [
         'name',
         'short_name',
+        'phone',
+        'email',
+        'address',
         'timezone'
     ];
 
@@ -53,6 +56,11 @@ class Region extends Model
         return $this->belongsToMany(EmployeeFields::class)
             ->withPivot('is_visible', 'is_required')
             ->withTimestamps();
+    }
+
+    public function holidays(): BelongsToMany
+    {
+        return $this->belongsToMany(Holiday::class, 'holidays_region');
     }
 
 

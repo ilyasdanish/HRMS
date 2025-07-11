@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Holiday;
+use App\Models\Region;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class HolidayController extends Controller
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
         $pageTitle = "Holidays Management";
+        $regions = Region::all();
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -83,6 +85,7 @@ class HolidayController extends Controller
                 'routeSave',
                 'routeGetData',
                 'pageTitle',
+                'regions',
             )
         );
     }
@@ -115,6 +118,10 @@ class HolidayController extends Controller
                             ->diffInDays(Carbon::createFromFormat('Y-m-d', $row->end_date)) + 1;
                     return $requestedDays > 1 ? $requestedDays . ' Days' : $requestedDays . ' Day';
                 })
+                ->addColumn('region', function ($row) {
+                    $names = $row->regions->pluck('name')->toArray();
+                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                })
                 ->addColumn('action', function ($row) {
                     $actions = '';
                     // Convert to Carbon dates
@@ -123,13 +130,20 @@ class HolidayController extends Controller
 
                     // Calculate days difference
                     $daysDifference = $startDate->diffInDays($endDate) + 1;
+
+                    $regions = '';
+                    $regionIds = $row->regions->pluck('id')->toArray();
+                    if(!empty($regionIds))
+                        $regions = implode(',', $regionIds);
+
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormHolidayModal"
                         data-bs-row-id="' . $row->id . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-from="' . e($row->start_date) . '"
+                        data-bs-region="'.$regions.'"
                         data-bs-to="' . e($row->end_date) . '"
                         data-bs-days="' . $daysDifference . '"
                         data-bs-description="' . e($row->description) . '"
@@ -168,73 +182,75 @@ class HolidayController extends Controller
      */
     public function saveAjaxData(Request $request): mixed
     {
-        if ($request->ajax()) {
-            // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
-            $validatedData = $request->validate([
-                'name' => 'required|string|max:255|unique:holidays,name,' . $request->row_id, // Ensure 'name' is unique, but exclude current row if updating
-                'description' => 'nullable|string|max:500',
-                'start_date' => 'required|date',
-                'end_date' => 'required|date|after_or_equal:start_date',
-                'row_id' => 'nullable|exists:holidays,id', // Validate if exists in the database
-            ], [
-                // Custom error messages
-                'name.required' => 'The name field is required.',
-                'name.unique' => 'The name has already been taken.',
-                'description.required' => 'The details field is required.',
-                'start_date.required' => 'The start date field is required.',
-                'start_date.date' => 'The start date must be date format.',
-                'end_date.required' => 'The end date field is required.',
-                'end_date.date' => 'The start date must be date format.',
-                'end_date.after_or_equal' => 'The end date must be equal or greater then start date.',
-                'row_id.exists' => 'The selected holiday ID does not exist.',
-            ]);
+        // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255|unique:holidays,name,' . $request->row_id, // Ensure 'name' is unique, but exclude current row if updating
+            'description' => 'nullable|string|max:500',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'row_id' => 'nullable|exists:holidays,id', // Validate if exists in the database
+        ], [
+            // Custom error messages
+            'name.required' => 'The name field is required.',
+            'name.unique' => 'The name has already been taken.',
+            'description.required' => 'The details field is required.',
+            'start_date.required' => 'The start date field is required.',
+            'start_date.date' => 'The start date must be date format.',
+            'end_date.required' => 'The end date field is required.',
+            'end_date.date' => 'The start date must be date format.',
+            'end_date.after_or_equal' => 'The end date must be equal or greater then start date.',
+            'row_id.exists' => 'The selected holiday ID does not exist.',
+        ]);
 
-            // Extract row_id from validated data (nullable)
-            $rowId = $validatedData['row_id'] ?? null;
+        // Extract row_id from validated data (nullable)
+        $rowId = $validatedData['row_id'] ?? null;
 
-            // Remove 'row_id' from the data array (we don't want to store this in the database)
-            $data = Arr::except($validatedData, ['row_id']);
+        // Remove 'row_id' from the data array (we don't want to store this in the database)
+        $data = Arr::except($validatedData, ['row_id']);
 
-            DB::beginTransaction(); // Start the transaction
+        DB::beginTransaction(); // Start the transaction
 
-            try {
-                if ($rowId) {
-                    // Find and update existing row if 'row_id' is provided
-                    $row = $this->_dbModel::findOrFail($rowId);
-                    $row->update($data); // Update the record with the provided data
-                } else {
-                    // Create a new row if 'row_id' is not provided
-                    $this->_dbModel::create($data); // Create new record
-                }
+        try {
+            if ($rowId) {
+                // Find and update existing row if 'row_id' is provided
+                $row = $this->_dbModel::findOrFail($rowId);
+                $row->update($data); // Update the record with the provided data
+            } else {
+                // Create a new row if 'row_id' is not provided
+                $row = $this->_dbModel::create($data); // Create new record
+            }
 
-                DB::commit(); // Commit the transaction if everything is successful
+            $row->regions()->sync($request->input('region_id', []));
 
-                // Return a success response
+            DB::commit(); // Commit the transaction if everything is successful
+
+            // Return a success response
+            if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => $rowId ? "Record updated successfully" : "Record created successfully",
+                    'message' => $rowId ? "{$this->viewName} updated successfully" : "{$this->viewName} created successfully",
                 ]);
-            } catch (\Exception $exception) {
-                DB::rollBack(); // Rollback the transaction if there is any error
+            }else{
+                return redirect()->back()
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
+        } catch (\Exception $e) {
+            DB::rollBack(); // Rollback the transaction if there is any error
 
-                // Log the exception with request data and other relevant details for debugging
-                \Log::error('Error saving record: ' . $exception->getMessage(), [
-                    'request_data' => $request->all(),
-                    'exception' => $exception,
-                ]);
-
-                // Return an error response with a message and a 500 status code
+            Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $e,
+            ]);
+            if ($request->ajax()) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.',
+                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
                 ], 500);
+            }else{
+                return redirect()->back()
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
             }
         }
-
-        // Fallback for non-AJAX requests
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success', 'Record updated successfully');
-
 
     }
 
@@ -242,15 +258,33 @@ class HolidayController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return Response
+     * @param Request $request
+     * @return View
      */
-    public function create(): View
+    public function create( Request $request): View
     {
-        $pageTitle = "Create New Holiday";
-        $routeStore = route("{$this->routeName}.store");
-        $isUpdate = false;
+        $routeStore = route("{$this->routeName}.save.data");
         $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create", compact('pageTitle', 'routeStore', 'routeBackToList', 'isUpdate'));
+        $pageTitle = $request['pageTitle'] ?? "Create new holiday";
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->_dbModel::where('id', $request['row_id'])->first();
+        }
+
+        $regions = Region::all();
+
+        return view("pages.{$this->viewName}.create",
+            compact('routeStore',
+                'routeBackToList',
+                'isUpdate',
+                'regions',
+                'pageTitle',
+                'row',
+            )
+        );
     }
 
     /**
@@ -261,27 +295,18 @@ class HolidayController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'details' => 'required|string|max:255',
-            'status' => 'required',
-        ]);
-
-        $this->_dbModel::create($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record created successfully.');
+        return $this->saveAjaxData($request);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param Position $position
+     * @param Holiday $position
      * @return View
      */
-    public function show(Position $position): View
+    public function show(Holiday $row): View
     {
-        return view("pages.{$this->viewName}.show",compact('position'));
+        return view("pages.{$this->viewName}.show",compact('row'));
     }
 
     /**
@@ -290,14 +315,14 @@ class HolidayController extends Controller
      * @param $id
      * @return View
      */
-    public function edit($id): View
+    public function edit($id, Request $request): View
     {
-        $pageTitle = "Edit Position";
-        $row = $this->_dbModel::find(trim($id));
-        $isUpdate = true;
-        $routeStore = route("{$this->routeName}.update", $row->id);
-        $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create",compact('pageTitle', 'row', 'routeStore', 'routeBackToList', 'isUpdate'));
+
+
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = 'Edit Public Holiday';
+        $request['row_id'] = $id;
+        return $this->create($request);
     }
 
     /**
@@ -309,18 +334,7 @@ class HolidayController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'details' => 'required|string|max:255',
-            'status' => 'required',
-        ]);
-
-        $row = $this->_dbModel::findOrFail($id);
-
-        $row->update($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record updated successfully');
+        return $this->saveAjaxData($request);
     }
 
     /**

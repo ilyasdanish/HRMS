@@ -262,20 +262,6 @@ Route::group([
     Route::post('/check/balance', [LeaveController::class , 'checkBalance'])->name('leave.check.balance');
 });
 
-Route::group([
-    'prefix' => 'leave/holiday',
-], function ($router) {
-    Route::get('/', [HolidayController::class , 'index'])->name('holidays');
-    Route::get('/list', [HolidayController::class , 'index'])->name('holiday.list');
-    Route::get('/list/view/{id}', [HolidayController::class , 'index'])->name('holiday.view');
-    Route::get('/create', [HolidayController::class , 'create'])->name('holiday.create');
-    Route::post('/store', [HolidayController::class , 'store'])->name('holiday.store');
-    Route::get('/{id}/edit', [HolidayController::class , 'edit'])->name('holiday.edit');
-    Route::put('/{id}', [HolidayController::class, 'update'])->name('holiday.update');
-    Route::delete('/delete/{id}', [HolidayController::class, 'destroy'])->name('holiday.destroy');
-    Route::get('/data', [HolidayController::class , 'getAjaxData'])->name('holiday.data');
-    Route::post('/save-data', [HolidayController::class , 'saveAjaxData'])->name('holiday.save.data');
-});
 
 Route::group([
     'prefix' => 'reports',
@@ -292,6 +278,7 @@ Route::group([
 ], function ($router) {
     Route::get('/', [SettingsController::class , 'index'])->name('settings.home');
     Route::get('/users-roles', [SettingsController::class , 'usersAndRoles'])->name('settings.users.roles');
+    Route::get('/general', [SettingsController::class , 'general'])->name('settings.general');
 });
 
 Route::group([
@@ -323,6 +310,22 @@ Route::group([
     Route::get('/refresh-select2-dropdown-data', [DepartmentController::class , 'getDepartmentSelectBox'])->name('department.select2.data');
     Route::post('/save-data', [DepartmentController::class , 'saveAjaxData'])->name('department.save.data');
 });
+
+Route::group([
+    'prefix' => 'settings/holiday',
+], function ($router) {
+    Route::get('/', [HolidayController::class , 'index'])->name('holidays');
+    Route::get('/list', [HolidayController::class , 'index'])->name('holiday.list');
+    Route::get('/list/view/{id}', [HolidayController::class , 'index'])->name('holiday.view');
+    Route::get('/create', [HolidayController::class , 'create'])->name('holiday.create');
+    Route::post('/store', [HolidayController::class , 'store'])->name('holiday.store');
+    Route::get('/{id}/edit', [HolidayController::class , 'edit'])->name('holiday.edit');
+    Route::put('/{id}', [HolidayController::class, 'update'])->name('holiday.update');
+    Route::delete('/delete/{id}', [HolidayController::class, 'destroy'])->name('holiday.destroy');
+    Route::get('/data', [HolidayController::class , 'getAjaxData'])->name('holiday.data');
+    Route::post('/save-data', [HolidayController::class , 'saveAjaxData'])->name('holiday.save.data');
+});
+
 
 Route::group([
     'prefix' => 'settings/banks',

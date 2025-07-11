@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\PublicFunctions;
 use App\Http\Services\SettingServices;
+use App\Models\Department;
 use App\Models\Region;
 use Auth;
 
@@ -24,7 +26,9 @@ class SettingsController extends Controller
      */
     protected SettingServices $settingServices;
 
-    function __construct(SettingServices $settingServices)
+    protected PublicFunctions $publicFunctions;
+
+    function __construct(SettingServices $settingServices, PublicFunctions $publicFunctions)
     {
        $this->middleware('auth');
        $this->middleware('permission:' .
@@ -39,6 +43,7 @@ class SettingsController extends Controller
         $this->middleware('permission:' . self::USERS_PERMISSION, ['only' => ['usersAndRoles']]);
 
         $this->settingServices = $settingServices;
+        $this->publicFunctions = $publicFunctions;
     }
 
     public function index()
@@ -77,12 +82,19 @@ class SettingsController extends Controller
         $pageDescription = "Page description...";
         $regions = Region::all();
         $nav = $this->settingServices->settingNav('general');
-        return view("pages.settings.user-roles",
+        $timezones = $this->publicFunctions->getTimeZones();
+
+        $departments = Department::orderBy('name')->get();
+        $groupedDepartments = $this->publicFunctions->formatValuesForSelect($departments);
+
+        return view("pages.settings.general",
             compact(
 
                 'pageTitle',
                 'pageDescription',
                 'regions',
+                'timezones',
+                'groupedDepartments',
                 'nav'
             )
         );

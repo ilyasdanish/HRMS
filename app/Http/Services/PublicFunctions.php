@@ -427,4 +427,34 @@ class PublicFunctions
     public function getFileTypes(){
         return $this->fileTypes;
     }
+
+    public function getTimeZones(){
+        $timezones = [];
+        foreach (timezone_identifiers_list() as $tz) {
+            $offset = now()->setTimezone($tz)->format('P'); // UTC offset
+            $timezones[$tz] = "$tz (UTC$offset)";
+        }
+        asort($timezones);
+
+        return $timezones;
+    }
+
+    public function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
+    {
+        $formatted = [];
+
+        // Filter by parent_id
+        $childValues = $values->where('parent_id', $parentId);
+
+        foreach ($childValues as $child) {
+            $formatted[] = [
+                'id' => $child->id,
+                'selected' => $selected == $child->id,
+                'name' => str_repeat('-- ', $level) . $child->name, // Add indentation based on the level
+                'children' => $this->formatValuesForSelect($values, $child->id, $level + 1, $selected)
+            ];
+        }
+
+        return $formatted;
+    }
 }

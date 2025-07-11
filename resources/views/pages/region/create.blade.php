@@ -5,28 +5,23 @@
     <div class="card-header py-3">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h6 class="fs-17 fw-semi-bold mb-0"><?php echo e(isset($region) && $region->id ? "Edit Region" : "Create New Region"); ?></h6>
+                <h6 class="fs-17 fw-semi-bold mb-0"><?php echo e(isset($row) && $row->id ? "Edit Region" : "Create New Region"); ?></h6>
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-outline-secondary btn-sm mb-2" href="<?php echo e($routeBackToList ?? 'javascript:history.go(-1);'); ?>"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-outline-secondary btn-sm mb-2" href="{{ route('settings.general') }}"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>
     </div>
-    <form method="POST" action="<?php echo e($routeStore); ?>" class="needs-validation">
+    <form method="POST" action="{{ route('region.save.data') }}" class="needs-validation">
         <div class="card-body">
-            <?php echo csrf_field(); ?>
-            <?php if( $isUpdate ): ?>
-                <?php echo method_field('PUT'); ?>
-            <?php endif; ?>
+            @csrf
+            @if( $isUpdate )
+                <input name="region_id" type="hidden" value="{{ $row->id ?? '' }}">
+            @endif
             <div class="row">
-                <div class="col-xs-12 col-sm-12 col-md-12">
-                    <div class="form-group">
-                        <label for="name">Name:</label>
-                        <input type="text" name="name" id="name" placeholder="Name" value="<?php echo e($region->name ?? ""); ?>" class="form-control" required>
-                    </div>
-                </div>
+                @include('pages.region.form')
             </div>
 
         </div>
