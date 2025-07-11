@@ -207,16 +207,16 @@
                 // Serialize the form data to an object
                 const formDataArray = $($thisForm).serializeArray();
 
-                // Convert formDataArray to an object (if needed)
-                const data = {};
-                formDataArray.forEach(function (field) {
-                    data[field.name] = field.value;
-                });
+                // // Convert formDataArray to an object (if needed)
+                // const data = {};
+                // formDataArray.forEach(function (field) {
+                //     data[field.name] = field.value;
+                // });
 
                 const method = 'POST';
 
                 // Call the ajaxCall function with the data object
-                ajaxCall(data, method, url)
+                ajaxCall(formDataArray, method, url)
                     .done((response) => {
                         $('html').removeClass('loader');
                         if (response.success) {
