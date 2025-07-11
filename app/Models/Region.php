@@ -68,6 +68,11 @@ class Region extends Model
         return $this->belongsToMany(Classifications::class, 'classifications_region');
     }
 
+    public function costCenters(): BelongsToMany
+    {
+        return $this->belongsToMany(CostCenters::class, 'cost_centers_region');
+    }
+
     protected static function boot(): void
     {
         parent::boot();

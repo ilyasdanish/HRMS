@@ -8,6 +8,7 @@ use App\Http\Controllers\BankController;
 use App\Http\Controllers\ClassificationController;
 use App\Http\Controllers\CompanySurveyController;
 use App\Http\Controllers\CompanyValuesController;
+use App\Http\Controllers\CostCentersController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemotionController;
 use App\Http\Controllers\DepartmentController;
@@ -341,6 +342,21 @@ Route::group([
 
     Route::get('/data', [ClassificationController::class , 'getAjaxData'])->name('classification.data');
     Route::post('/save-data', [ClassificationController::class , 'saveAjaxData'])->name('classification.save.data');
+});
+
+Route::group([
+    'prefix' => 'settings/cost-center',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::get('/', [CostCentersController::class , 'index'])->name('cost.center.list');
+    Route::get('/create', [CostCentersController::class , 'create'])->name('cost.center.create');
+    Route::post('/store', [CostCentersController::class , 'store'])->name('cost.center.store');
+    Route::get('/{id}/edit', [CostCentersController::class , 'edit'])->name('cost.center.edit');
+    Route::put('/{id}', [CostCentersController::class, 'update'])->name('cost.center.update');
+    Route::delete('/delete/{id}', [CostCentersController::class, 'destroy'])->name('cost.center.destroy');
+
+    Route::get('/data', [CostCentersController::class , 'getAjaxData'])->name('cost.center.data');
+    Route::post('/save-data', [CostCentersController::class , 'saveAjaxData'])->name('cost.center.save.data');
 });
 
 Route::group([

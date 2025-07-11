@@ -19,12 +19,27 @@
                 @endphp
                 <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
             @endcan
+            @can( 'cost-center-list' )
+                @php
+                    $tab = 'cost-center';
+                    $tabTitle = 'Cost centers';
+                @endphp
+                <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
+            @endcan
         </div>
     </nav>
     <div class="tab-content settings" id="nav-tabContent">
         @can( 'classification-list' )
             @php
                 $tab = 'classifications';
+            @endphp
+            <div class="tab-pane fade" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
+                @include("pages.settings.payroll.{$tab}")
+            </div>
+        @endcan
+        @can( 'cost-center-list' )
+            @php
+                $tab = 'cost-center';
             @endphp
             <div class="tab-pane fade" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
                 @include("pages.settings.payroll.{$tab}")

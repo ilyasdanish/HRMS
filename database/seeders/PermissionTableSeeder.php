@@ -242,6 +242,11 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'classification-create', 'title' => 'Create', 'group_name' => 'Classifications'],
             ['name' => 'classification-edit', 'title' => 'Edit', 'group_name' => 'Classifications'],
             ['name' => 'classification-delete', 'title' => 'Delete', 'group_name' => 'Classifications'],
+            // Cost centers
+            ['name' => 'cost-center-list', 'title' => 'View List ', 'group_name' => 'Cost centers'],
+            ['name' => 'cost-center-create', 'title' => 'Create', 'group_name' => 'Cost centers'],
+            ['name' => 'cost-center-edit', 'title' => 'Edit', 'group_name' => 'Cost centers'],
+            ['name' => 'cost-center-delete', 'title' => 'Delete', 'group_name' => 'Cost centers'],
         ];
 
         foreach ($permissions as $permission) {
