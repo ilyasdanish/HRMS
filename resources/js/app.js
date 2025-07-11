@@ -588,6 +588,8 @@ function refreshSelect2(){
         var ajaxData = select2El.getAttribute('data-bs-ajax-data') ?? {};
         var ajaxMethod = select2El.getAttribute('data-bs-ajax-method') ?? "POST";
 
+        if(!ajaxUrl) return;
+
         ajaxCall(ajaxData, ajaxMethod, ajaxUrl)
             .done((response) => {
                 select2El.innerHTML = response.html;
