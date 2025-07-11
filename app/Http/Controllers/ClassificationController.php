@@ -136,7 +136,7 @@ class ClassificationController extends Controller
                         </a>';
                     }
                     if ($user->can(self::DELETE_PERMISSION)) {
-                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->id) . '"
+                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-danger-soft btn-sm me-1 delete-confirm"
                         data-bs-toggle="tooltip"
