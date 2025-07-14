@@ -41,7 +41,7 @@ class SettingServices
         }
 
         if($user->can(self::GENERAL_PERMISSION)){
-            $nav[] = ['link' => '#', 'name' => 'General', 'icon' => 'gear', 'active' => $activeNav == 'general'];
+            $nav[] = ['link' => route('settings.general'), 'name' => 'General', 'icon' => 'gear', 'active' => $activeNav == 'general'];
         }
 
         if($user->can(self::TEMPLATES_PERMISSION)){
