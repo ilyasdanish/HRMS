@@ -64,6 +64,10 @@ class LeaveCondition extends Model
         return $this->belongsToMany(Employee::class, 'leave_condition_employee');
     }
 
+    public function regions()
+    {
+        return $this->belongsToMany(Region::class, 'leave_condition_region');
+    }
 
     protected static function boot()
     {

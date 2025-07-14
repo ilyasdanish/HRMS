@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\LeaveTypes;
 use App\Models\Position;
+use App\Models\Region;
 use App\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class LeaveTypesController extends Controller
     protected PublicFunctions $publicFunctions;
 
     protected EmployeeServices $employeeServices;
-
+    protected array $regionNameCache = [];
 
     /**
      * Display a listing of the resource.
@@ -103,6 +104,8 @@ class LeaveTypesController extends Controller
 //            $row->setAttribute('meta_fields', $metaFields);
 //        });
 
+        $regions = Region::all();
+
         $pageTitle = "Leaves Type Management";
         return view("pages.{$this->viewName}.index",
             compact(
@@ -119,7 +122,8 @@ class LeaveTypesController extends Controller
                 'roles',
                 'employees',
                 'routeName',
-                'religions'
+                'religions',
+                'regions'
 
             )
         );
@@ -157,7 +161,8 @@ class LeaveTypesController extends Controller
     {
         if ($request->ajax()) {
 
-            $rows = $this->_dbModel::with('conditions')->get();
+
+            $rows = $this->_dbModel::with(['conditions', 'conditions.regions'])->get();
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('name', function ($row){
@@ -181,6 +186,23 @@ class LeaveTypesController extends Controller
                 ->addColumn('carryover_allowed', function ($row) {
                     return $row->carryover_allowed == 1 ? "<span class='badge bg-success p-2'>Yes</span>" : "<span class='badge bg-danger p-2'>No</span>";
                 })
+                ->addColumn('region', function ($row) {
+                    $cacheKey = $row->id;
+
+                    if (!isset($this->regionNameCache[$cacheKey])) {
+                        $regionNames = [];
+
+                        foreach ($row->conditions as $condition) {
+                            $names = $condition->regions->pluck('name')->toArray();
+                            $regionNames = array_merge($regionNames, $names);
+                        }
+
+                        $this->regionNameCache[$cacheKey] = implode(', ', array_map('e', array_unique($regionNames)));
+                    }
+
+                    return $this->regionNameCache[$cacheKey];
+                })
+
                 ->addColumn('action', function ($row) {
                     $actions = '';
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
@@ -245,6 +267,7 @@ class LeaveTypesController extends Controller
         $positions = Position::all();
         $roles = Role::all();
         $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+        $regions = Region::all();
 
         $pageTitle = "Create New Type";
         return view("pages.{$this->viewName}.create",
@@ -263,6 +286,7 @@ class LeaveTypesController extends Controller
                 'employees',
                 'routeName',
                 'religions',
+                'regions',
                 'routeStore',
                 'routeBackToList',
                 'isUpdate'
@@ -312,6 +336,7 @@ class LeaveTypesController extends Controller
             'positions' => 'nullable|array',
             'roles' => 'nullable|array',
             'employees' => 'nullable|array',
+            'regions' => 'nullable|array',
         ]);
 
         $leaveType = $this->_dbModel::create($data);
@@ -339,9 +364,10 @@ class LeaveTypesController extends Controller
         $condition->positions()->sync($request->input('position_id', []));
         $condition->roles()->sync($request->input('role_id', []));
         $condition->employees()->sync($request->input('employee_id', []));
+        $condition->regions()->sync($request->input('region_id', []));
 
 
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->back()
             ->with('success','Record created successfully.');
     }
 
@@ -386,23 +412,27 @@ class LeaveTypesController extends Controller
         $positionIds = $conditions->positions->pluck('id')->toArray();
 
         $roleIds = $conditions->roles->pluck('id')->toArray();
+
+        $regionIds = $conditions->regions->pluck('id')->toArray();
+
         $employeeIds = $conditions->employees->pluck('id')->toArray();
 
         // Departments
-        $departments = Department::orderBy('name')->get();
-        $groupedDepartments = $this->formatValuesForSelect($departments, null, 0, $departmentIds);
+        $groupedDepartments = [];//Department::orderBy('name')->get();
+        //$groupedDepartments = $this->formatValuesForSelect($groupedDepartments, null, 0, $departmentIds);
         // Religions
         $religions = $this->publicFunctions->getReligions();
 
-        $positions = Position::where('status', 1)->get();
-        $positions = $this->formatValuesForSelect($positions, null, 0, $positionIds);
+        $positions = [];//Position::where('status', 1)->get();
+        //$positions = $this->formatValuesForSelect($positions, null, 0, $positionIds);
 
-        $roles = Role::all();
-        $roles = $this->formatValuesForSelect($roles, null, 0, $roleIds);
+        $roles = [];//Role::all();
+        //$roles = $this->formatValuesForSelect($roles, null, 0, $roleIds);
 
-        $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+        $employees = [];//Employee::where('status', 1)->orderBy('employment_id')->get();
 
-
+        $regions = Region::all();
+        $regions = $this->formatValuesForSelect($regions, null, 0, $regionIds);
         $pageTitle = "Edit Type";
         return view("pages.{$this->viewName}.create",
             compact(
@@ -418,6 +448,7 @@ class LeaveTypesController extends Controller
                 'positions',
                 'roles',
                 'employees',
+                'regions',
                 'routeName',
                 'religions',
                 'routeStore',
@@ -426,6 +457,8 @@ class LeaveTypesController extends Controller
                 'row',
                 'positionIds',
                 'roleIds',
+                'regionIds',
+                'regions',
                 'employeeIds',
                 'conditions'
 
@@ -473,6 +506,7 @@ class LeaveTypesController extends Controller
             'positions' => 'nullable|array',
             'roles' => 'nullable|array',
             'employees' => 'nullable|array',
+            'regions' => 'nullable|array',
             'row_id' => 'nullable|exists:leave_types,id', // Validate that 'row_id' exists if provided
         ]);
 
@@ -505,8 +539,9 @@ class LeaveTypesController extends Controller
             $condition->positions()->sync($request->input('position_id', []));
             $condition->roles()->sync($request->input('role_id', []));
             $condition->employees()->sync($request->input('employee_id', []));
+            $condition->regions()->sync($request->input('region_id', []));
         }
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->back()
             ->with('success','Record updated successfully');
     }
 
@@ -528,7 +563,7 @@ class LeaveTypesController extends Controller
 
 
         if($row) $row->delete();
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->route("settings.payroll")
             ->with('success','Record deleted successfully');
     }
 }
