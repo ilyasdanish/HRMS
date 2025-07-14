@@ -224,7 +224,7 @@ class BankController extends Controller
         $row = null;
         if($formAction == 'edit' && $request['row_id']){
             $isUpdate = true;
-            $row = $this->_dbModel::where('uuid', $request['row_id'])->first();
+            $row = $this->_dbModel::where('id', $request['row_id'])->first();
         }
 
         $regions = Region::all();
@@ -251,16 +251,7 @@ class BankController extends Controller
         return $this->saveAjaxData($request);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param Department $department
-     * @return View
-     */
-    public function show(Department $department): View
-    {
-        return view("pages.{$this->viewName}.show",compact('department'));
-    }
+
 
     /**
      * Show the form for editing the specified resource.
