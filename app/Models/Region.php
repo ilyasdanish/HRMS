@@ -41,9 +41,9 @@ class Region extends Model
         return $this->belongsToMany(Payroll::class, 'payroll');
     }
 
-    public function shifts(): HasMany
+    public function shifts(): BelongsToMany
     {
-        return $this->hasMany(Shift::class, 'region_id');
+        return $this->belongsToMany(Shift::class, 'shifts_region');
     }
 
     public function documents(): BelongsToMany

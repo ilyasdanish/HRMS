@@ -18,6 +18,9 @@
             @can( 'department-list' )
                 <button class="nav-link" id="nav-department-tab" data-bs-toggle="tab" data-bs-target="#department" type="button" role="tab" aria-controls="nav-department" aria-selected="true">Departments</button>
             @endcan
+            @can( 'shift-list' )
+                <button class="nav-link" id="nav-shift-tab" data-bs-toggle="tab" data-bs-target="#shift" type="button" role="tab" aria-controls="nav-shift" aria-selected="true">Times & Shifts</button>
+            @endcan
             @can( 'leave-holiday-list' )
                 <button class="nav-link" id="nav-holiday-tab" data-bs-toggle="tab" data-bs-target="#holiday" type="button" role="tab" aria-controls="nav-holiday" aria-selected="true">Public holidays</button>
             @endcan
@@ -32,6 +35,11 @@
         @can( 'department-list' )
             <div class="tab-pane fade" id="department" role="tabpanel" aria-labelledby="nav-department-tab">
                 @include('pages.settings.general.department')
+            </div>
+        @endcan
+        @can( 'shift-list' )
+            <div class="tab-pane fade" id="shift" role="tabpanel" aria-labelledby="nav-shift-tab">
+                @include('pages.settings.general.shift')
             </div>
         @endcan
         @can( 'leave-holiday-list' )

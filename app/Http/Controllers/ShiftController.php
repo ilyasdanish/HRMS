@@ -107,22 +107,29 @@ class ShiftController extends Controller
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('region', function ($row) {
-                    return $row->region->name;
+                    $names = $row->regions->pluck('name')->toArray();
+                    return implode(', ', array_map('e', $names)); // Escape for HTML
                 })
                 ->addColumn('status', function ($row) {
                     return $row->status == 1 ? "<span class='badge bg-success p-2'>Active</span>" : "<span class='badge bg-danger p-2'>In-Active</span>";
                 })
                 ->addColumn('action', function ($row) {
                     $actions = '';
+                    $regions = '';
+                    $regionIds = $row->regions->pluck('id')->toArray();
+                    if(!empty($regionIds))
+                        $regions = implode(',', $regionIds);
+
+
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormShiftModal"
                         data-bs-row-id="' . $row->id . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-start_time="' . e($row->start_time) . '"
                         data-bs-end_time="' . e($row->end_time) . '"
-                        data-bs-region_id="' . e($row->region_id) . '"
+                        data-bs-region="' . $regions . '"
                         data-bs-status="' . e($row->status) . '">
                             <i class="fa fa-edit"
                                 data-bs-toggle="tooltip"
@@ -158,81 +165,77 @@ class ShiftController extends Controller
      */
     public function saveAjaxData(Request $request): mixed
     {
-        if ($request->ajax()) {
-            // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
-            $validatedData = $request->validate([
-                'name' => [
-                    'required',
-                    'string',
-                    'max:255',
-                    Rule::unique('shifts', 'name')
-                        ->where(function ($query) use ($request) {
-                            return $query->where('region_id', $request->region_id);
-                        })
-                        ->ignore($request->row_id), // Ignore the current row if updating
-                ],
-                'start_time' => 'required',
-                'end_time' => 'required',
-                'region_id' => 'required|exists:regions,id', // Ensure region exists
-                'status' => 'required',
-                'row_id' => 'nullable|exists:shifts,id', // Validate that 'row_id' exists if provided
-            ], [
-                // Custom error messages
-                'name.required' => 'The name field is required.',
-                'name.unique' => 'The name has already been taken for the selected region.',
-                'start_time.required' => 'The start time field is required.',
-                'end_time.required' => 'The end time field is required.',
-                'region_id.required' => 'The region field is required.',
-                'region_id.exists' => 'The selected region does not exist.',
-                'status.required' => 'The status field is required.',
-                'row_id.exists' => 'The selected position ID does not exist.',
-            ]);
+        // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
+        $validatedData = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
 
-            // Extract row_id from validated data (nullable)
-            $rowId = $validatedData['row_id'] ?? null;
+            ],
+            'start_time' => 'required',
+            'end_time' => 'required',
+            'status' => 'required',
+            'row_id' => 'nullable|exists:shifts,id', // Validate that 'row_id' exists if provided
+        ], [
+            // Custom error messages
+            'name.required' => 'The name field is required.',
+            'name.unique' => 'The name has already been taken for the selected region.',
+            'start_time.required' => 'The start time field is required.',
+            'end_time.required' => 'The end time field is required.',
+            'status.required' => 'The status field is required.',
+            'row_id.exists' => 'The selected position ID does not exist.',
+        ]);
 
-            // Remove 'row_id' from the data array (we don't want to store this in the database)
-            $data = Arr::except($validatedData, ['row_id']);
+        // Extract row_id from validated data (nullable)
+        $rowId = $validatedData['row_id'] ?? null;
 
-            DB::beginTransaction(); // Start the transaction
+        // Remove 'row_id' from the data array (we don't want to store this in the database)
+        $data = Arr::except($validatedData, ['row_id']);
 
-            try {
-                if ($rowId) {
-                    // Find and update existing row if 'row_id' is provided
-                    $row = $this->_dbModel::findOrFail($rowId);
-                    $row->update($data); // Update the record with the provided data
-                } else {
-                    // Create a new row if 'row_id' is not provided
-                    $this->_dbModel::create($data); // Create new record
-                }
+        DB::beginTransaction(); // Start the transaction
 
-                DB::commit(); // Commit the transaction if everything is successful
+        try {
+            if ($rowId) {
+                // Find and update existing row if 'row_id' is provided
+                $row = $this->_dbModel::findOrFail($rowId);
+                $row->update($data); // Update the record with the provided data
+            } else {
+                // Create a new row if 'row_id' is not provided
+                $row = $this->_dbModel::create($data); // Create new record
+            }
 
-                // Return a success response
+            $row->regions()->sync($request->input('region_id', []));
+
+            DB::commit(); // Commit the transaction if everything is successful
+
+            // Return a success response
+            if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => $rowId ? "Record updated successfully" : "Record created successfully",
+                    'message' => $rowId ? "{$this->viewName} updated successfully" : "{$this->viewName} created successfully",
                 ]);
-            } catch (\Exception $exception) {
-                DB::rollBack(); // Rollback the transaction if there is any error
+            }else{
+                return redirect()->back()
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
+        } catch (\Exception $e) {
+            DB::rollBack(); // Rollback the transaction if there is any error
 
-                // Log the exception with request data and other relevant details for debugging
-                \Log::error('Error saving record: ' . $exception->getMessage(), [
-                    'request_data' => $request->all(),
-                    'exception' => $exception,
-                ]);
-
-                // Return an error response with a message and a 500 status code
+            Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $e,
+            ]);
+            if ($request->ajax()) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.',
+                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
                 ], 500);
+            }else{
+                return redirect()->back()
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
             }
         }
-
-        // Fallback for non-AJAX requests
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success', 'Record updated successfully');
 
 
     }
@@ -243,13 +246,30 @@ class ShiftController extends Controller
      *
      * @return Response
      */
-    public function create(): View
+    public function create( Request $request): View
     {
-        $pageTitle = "Create New Shift";
-        $routeStore = route("{$this->routeName}.store");
-        $isUpdate = false;
+        $routeStore = route("{$this->routeName}.save.data");
         $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create", compact('pageTitle', 'routeStore', 'routeBackToList', 'isUpdate'));
+        $pageTitle = $request['pageTitle'] ?? "Create new {$this->viewName}";
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->_dbModel::where('id', $request['row_id'])->first();
+        }
+
+        $regions = Region::all();
+
+        return view("pages.{$this->viewName}.create",
+            compact('routeStore',
+                'routeBackToList',
+                'isUpdate',
+                'regions',
+                'pageTitle',
+                'row',
+            )
+        );
     }
 
     /**
@@ -260,17 +280,7 @@ class ShiftController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'start_time' => 'required',
-            'end_time' => 'required',
-            'status' => 'required',
-        ]);
-
-        $this->_dbModel::create($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record created successfully.');
+        return $this->saveAjaxData($request);
     }
 
     /**
@@ -290,14 +300,12 @@ class ShiftController extends Controller
      * @param $id
      * @return View
      */
-    public function edit($id): View
+    public function edit($id, Request $request): View
     {
-        $pageTitle = "Edit Shift";
-        $row = $this->_dbModel::find(trim($id));
-        $isUpdate = true;
-        $routeStore = route("{$this->routeName}.update", $row->id);
-        $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create",compact('pageTitle', 'row', 'routeStore', 'routeBackToList', 'isUpdate'));
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = "Edit Public {$this->viewName}";
+        $request['row_id'] = $id;
+        return $this->create($request);
     }
 
     /**
@@ -309,19 +317,7 @@ class ShiftController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'start_time' => 'required',
-            'end_time' => 'required',
-            'status' => 'required',
-        ]);
-
-        $row = $this->_dbModel::findOrFail($id);
-
-        $row->update($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record updated successfully');
+        return $this->saveAjaxData($request);
     }
 
     /**

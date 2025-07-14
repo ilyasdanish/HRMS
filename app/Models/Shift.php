@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,11 +28,10 @@ class Shift extends Model
         'status'
     ];
 
-    public function region()
+    public function regions(): BelongsToMany
     {
-        return $this->belongsTo(Region::class, 'region_id', 'id');
+        return $this->belongsToMany(Region::class, 'shifts_region');
     }
-
 
     protected static function boot()
     {

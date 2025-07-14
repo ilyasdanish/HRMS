@@ -46,69 +46,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="col-xs-12 col-sm-12 col-md-12 mb-3">
-                        <div class="form-group row">
-                            <label for="name" class="col-sm-3 col-form-label">Shift: <span class="text-danger">*</span></label>
-                            <div class="col-sm-9">
-                                <input type="text" class="form-control" id="name" name="name" placeholder="Normal Shift" required>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xs-12 col-sm-12 col-md-12 mb-3">
-                        <div class="form-group row">
-                            <label for="start_time" class="col-sm-3 col-form-label">Start time: <span class="text-danger">*</span></label>
-                            <div class="col-sm-9">
-                                <input type="time" class="form-control" id="start_time" name="start_time" required>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xs-12 col-sm-12 col-md-12 mb-3">
-                        <div class="form-group row">
-                            <label for="end_time" class="col-sm-3 col-form-label">End time: <span class="text-danger">*</span></label>
-                            <div class="col-sm-9">
-                                <input type="time" class="form-control" id="end_time" name="end_time" required>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xs-12 col-sm-12 col-md-12 mb-3">
-                        <div class="form-group row">
-                            <label for="end_time" class="col-sm-3 col-form-label">Region: <span class="text-danger">*</span></label>
-                            <div class="col-sm-9">
-                                <select class="form-select " id="region_id_<?php echo e(rand(100,10000)); ?>" name="region_id" >
-                                    <option value="">Select as option</option>
-                                    <?php $__currentLoopData = $regions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $region): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($region->id); ?>">
-                                            <?php echo e($region->name); ?>
 
-                                    </option>
-                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xs-12 col-sm-12 col-md-12 mb-3">
-                        <div class="form-group row">
-                            <label for="status" class="col-sm-3 col-form-label">Status:</label>
-                            <div class="col-sm-9">
-                                <div class="toggle-status">
-                                    <input type="checkbox"
-                                           name="status"
-                                           id="status"
-                                           data-height="35"
-                                           data-width="75"
-                                           data-toggle="toggle"
-                                           data-onvalue="1"
-                                           data-offvalue="0"
-                                           data-onlabel="Enable"
-                                           data-offlabel="Disable"
-                                           data-onstyle="success"
-                                           data-offstyle="danger"
-                                           data-size="sm"
-                                    >
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
