@@ -35,9 +35,17 @@ class EmployeeServices
         return Region::orderBy('name')->get();
     }
 
-    public function getShiftsByRegionId($region_id){
-        return Shift::where('region_id', $region_id)->where('status', 1)->orderBy('name')->get();
+    public function getShiftsByRegionId($region_id)
+    {
+        return Shift::whereHas('regions', function ($query) use ($region_id) {
+            $query->where('regions.id', $region_id);
+        })
+            ->with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
     }
+
 
     public function getEmployeesByRegion($region_id): Collection
     {
