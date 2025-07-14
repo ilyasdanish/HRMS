@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,6 +24,11 @@ class Bank extends Model
         'name',
         'status'
     ];
+
+    public function regions(): BelongsToMany
+    {
+        return $this->belongsToMany(Region::class, 'banks_region');
+    }
 
 
     protected static function boot()
