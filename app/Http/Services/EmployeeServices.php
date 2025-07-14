@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Models\Attendance;
+use App\Models\Bank;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
 use App\Models\Leave;
@@ -38,6 +39,17 @@ class EmployeeServices
     public function getShiftsByRegionId($region_id)
     {
         return Shift::whereHas('regions', function ($query) use ($region_id) {
+            $query->where('regions.id', $region_id);
+        })
+            ->with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function getBanksByRegionId($region_id)
+    {
+        return Bank::whereHas('regions', function ($query) use ($region_id) {
             $query->where('regions.id', $region_id);
         })
             ->with('regions')
