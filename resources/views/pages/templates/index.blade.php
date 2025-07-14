@@ -12,13 +12,13 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs mb-3" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs mb-3 dataTableTabs" id="nav-tab" role="tablist">
             <button class="nav-link active" id="nav-overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="nav-overview" aria-selected="true">Overview</button>
             <button class="nav-link" id="nav-employee-tab" data-bs-toggle="tab" data-bs-target="#employee" type="button" role="tab" aria-controls="nav-employee" aria-selected="true">Create Employee Settings</button>
         </div>
 
     </nav>
-    <div class="tab-content" id="nav-tabContent">
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
         <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="nav-overview-tab">
             @can( $permissionCreate )
                 <a class="btn btn-primary text-white btn-sm create-new"
