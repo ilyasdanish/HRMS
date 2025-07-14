@@ -7,6 +7,7 @@ use App\Http\Services\SettingServices;
 use App\Models\Department;
 use App\Models\Region;
 use Auth;
+use Illuminate\Http\Request;
 
 
 class SettingsController extends Controller
@@ -46,37 +47,41 @@ class SettingsController extends Controller
         $this->publicFunctions = $publicFunctions;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $pageTitle = "Settings";
         $pageDescription = "Page description...";
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.settings.index",
             compact(
 
                 'pageTitle',
+                'isAdmin',
                 'pageDescription',
             )
         );
     }
 
-    public function usersAndRoles()
+    public function usersAndRoles(Request $request)
     {
         $pageTitle = "Users & Roles";
         $pageDescription = "Page description...";
         $regions = Region::all();
         $nav = $this->settingServices->settingNav('users');
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.settings.user-roles",
             compact(
 
                 'pageTitle',
                 'pageDescription',
                 'regions',
+                'isAdmin',
                 'nav'
             )
         );
     }
 
-    public function general()
+    public function general(Request $request)
     {
         $pageTitle = "General";
         $pageDescription = "Page description...";
@@ -86,7 +91,7 @@ class SettingsController extends Controller
 
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->publicFunctions->formatValuesForSelect($departments);
-
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.settings.general",
             compact(
 
@@ -94,13 +99,14 @@ class SettingsController extends Controller
                 'pageDescription',
                 'regions',
                 'timezones',
+                'isAdmin',
                 'groupedDepartments',
                 'nav'
             )
         );
     }
 
-    public function payroll()
+    public function payroll(Request $request)
     {
         $pageTitle = "Payroll";
         $pageDescription = "Page description...";
@@ -109,12 +115,13 @@ class SettingsController extends Controller
 
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->publicFunctions->formatValuesForSelect($departments);
-
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.settings.payroll",
             compact(
                 'pageTitle',
                 'pageDescription',
                 'regions',
+                'isAdmin',
                 'groupedDepartments',
                 'nav'
             )

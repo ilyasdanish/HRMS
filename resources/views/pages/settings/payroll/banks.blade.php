@@ -8,7 +8,7 @@
         <i class="fa-sharp fa-solid fa-plus-circle"></i> Add New
     </a>
 @endcan
-@if( $regions )
+@if( $regions && $isAdmin )
     <div class="bank-filters d-flex align-items-center" style="display: none;">
         <label for="filter_by_region_bank" class="form-label mb-0 pb-0 me-2">Filter by </label>
         <select id="filter_by_region_bank" class="form-select select2 basic-select2" placeholder="Region" style="max-width: 150px;" data-column="2">
