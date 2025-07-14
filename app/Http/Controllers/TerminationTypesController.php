@@ -110,7 +110,7 @@ class TerminationTypesController extends Controller
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormTerminationTypeModal"
                         data-bs-row-id="' . $row->id . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-details="' . e($row->details) . '"
