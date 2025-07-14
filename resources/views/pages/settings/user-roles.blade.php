@@ -11,7 +11,7 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs mb-3 settings" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs mb-3 dataTableTabs" id="nav-tab" role="tablist">
             @can( 'user-list' )
                 <button class="nav-link" id="nav-user-tab" data-bs-toggle="tab" data-bs-target="#user" type="button" role="tab" aria-controls="nav-user" aria-selected="true">User Management</button>
             @endcan
@@ -20,7 +20,7 @@
             @endcan
         </div>
     </nav>
-    <div class="tab-content settings" id="nav-tabContent">
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
         @can( 'user-list' )
             <div class="tab-pane fade" id="user" role="tabpanel" aria-labelledby="nav-user-tab">
                 @include('pages.settings.users.user')
@@ -263,18 +263,7 @@
                     dataTableRole.draw();
                 });
 
-
-
-
-                 // Remove 'active' class from all tabs and tab panes
-                $('.settings .nav-link').removeClass('active');
-                $('.settings .tab-pane').removeClass('show active');
-
-                // Add 'active' class to the first tab and its corresponding tab-pane
-                $('.settings .nav-link').first().addClass('active');
-                $('.settings .tab-pane').first().addClass('show active');
             });
-
         });
     </script>
 @endsection

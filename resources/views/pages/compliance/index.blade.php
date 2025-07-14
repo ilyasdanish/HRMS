@@ -7,7 +7,7 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs mb-3 compliance" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs mb-3 dataTableTabs" id="nav-tab" role="tablist">
             @can( 'document-onboarding-list' )
                 <button class="nav-link" id="nav-onboarding-tab" data-bs-toggle="tab" data-bs-target="#onboarding" type="button" role="tab" aria-controls="nav-onboarding" aria-selected="true">Onboarding Documents</button>
             @endcan
@@ -19,7 +19,7 @@
             @endcan
         </div>
     </nav>
-    <div class="tab-content compliance" id="nav-tabContent">
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
         @can( 'document-onboarding-list' )
             <div class="tab-pane fade" id="onboarding" role="tabpanel" aria-labelledby="nav-onboarding-tab">
                 @include('pages.compliance.documents.partials.onboarding')
@@ -985,17 +985,6 @@
                 }
             }
         });
-
-        $(document).ready(function() {
-            // Remove 'active' class from all tabs and tab panes
-            $('.compliance .nav-link').removeClass('active');
-            $('.compliance .tab-pane').removeClass('show active');
-
-            // Add 'active' class to the first tab and its corresponding tab-pane
-            $('.compliance .nav-link').first().addClass('active');
-            $('.compliance .tab-pane').first().addClass('show active');
-        });
-
     });
 </script>
 @endsection
