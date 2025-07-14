@@ -15,6 +15,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EngagementController;
+use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LeaveController;
@@ -357,6 +358,21 @@ Route::group([
 
     Route::get('/data', [CostCentersController::class , 'getAjaxData'])->name('cost.center.data');
     Route::post('/save-data', [CostCentersController::class , 'saveAjaxData'])->name('cost.center.save.data');
+});
+
+Route::group([
+    'prefix' => 'settings/expense-category',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::get('/', [ExpenseCategoryController::class , 'index'])->name('expense.category.list');
+    Route::get('/create', [ExpenseCategoryController::class , 'create'])->name('expense.category.create');
+    Route::post('/store', [ExpenseCategoryController::class , 'store'])->name('expense.category.store');
+    Route::get('/{id}/edit', [ExpenseCategoryController::class , 'edit'])->name('expense.category.edit');
+    Route::put('/{id}', [ExpenseCategoryController::class, 'update'])->name('expense.category.update');
+    Route::delete('/delete/{id}', [ExpenseCategoryController::class, 'destroy'])->name('expense.category.destroy');
+
+    Route::get('/data', [ExpenseCategoryController::class , 'getAjaxData'])->name('expense.category.data');
+    Route::post('/save-data', [ExpenseCategoryController::class , 'saveAjaxData'])->name('expense.category.save.data');
 });
 
 Route::group([

@@ -33,6 +33,13 @@
                 @endphp
                 <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
             @endcan
+            @can( 'expense-category-list' )
+                @php
+                    $tab = 'expense-category';
+                    $tabTitle = 'Expense Categories';
+                @endphp
+                <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
+            @endcan
         </div>
     </nav>
     <div class="tab-content dataTableTabs" id="nav-tabContent">
@@ -55,6 +62,14 @@
         @can( 'leave-type-list' )
             @php
                 $tab = 'leave';
+            @endphp
+            <div class="tab-pane fade" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
+                @include("pages.settings.payroll.{$tab}")
+            </div>
+        @endcan
+        @can( 'expense-category-list' )
+            @php
+                $tab = 'expense-category';
             @endphp
             <div class="tab-pane fade" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
                 @include("pages.settings.payroll.{$tab}")
