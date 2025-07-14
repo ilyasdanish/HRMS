@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\EmployeeServices;
+use App\Http\Services\PublicFunctions;
 use App\Models\Bank;
 use App\Models\Region;
 use Illuminate\Http\JsonResponse;
@@ -40,13 +42,17 @@ class BankController extends Controller
      */
     protected string $routeName;
 
+    protected EmployeeServices $employeeServices;
+
+    protected PublicFunctions $publicFunctions;
+
 
     /**
      * Display a listing of the resource.
      *
      * @return Response
      */
-    function __construct(Bank $bank)
+    function __construct(Bank $bank, EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
     {
         $this->middleware('auth');
         $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
@@ -56,6 +62,8 @@ class BankController extends Controller
         $this->_dbModel = $bank;
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
+        $this->employeeServices = $employeeServices;
+        $this->publicFunctions = $publicFunctions;
     }
 
 
@@ -64,7 +72,7 @@ class BankController extends Controller
      *
      * @return Response
      */
-    public function index(): View
+    public function index( Request $request): View
     {
         $permissionCreate = self::ADD_PERMISSION;
         $permissionEdit = self::EDIT_PERMISSION;
@@ -74,6 +82,7 @@ class BankController extends Controller
         $routeSave = route("{$this->routeName}.save.data");
         $pageTitle = "Bank Management";
         $regions = Region::all();
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -83,6 +92,7 @@ class BankController extends Controller
                 'routeSave',
                 'routeGetData',
                 'regions',
+                'isAdmin',
                 'pageTitle',
             )
         );
@@ -101,7 +111,16 @@ class BankController extends Controller
     {
         if ($request->ajax()) {
 
-            $rows = $this->_dbModel::orderBy('name')->get();
+            $currentRegionId = $this->employeeServices->getCurrentUserRegionId();
+            $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+            $user = auth()->user();
+
+            if($isAdmin) {
+                $rows = $this->_dbModel::orderBy('name')->get();
+            }else{
+                $rows = $this->getBanksByRegionId($currentRegionId);
+            }
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('status', function ($row) {
@@ -111,13 +130,13 @@ class BankController extends Controller
                     $names = $row->regions->pluck('name')->toArray();
                     return implode(', ', array_map('e', $names)); // Escape for HTML
                 })
-                ->addColumn('action', function ($row) {
+                ->addColumn('action', function ($row) use($user, $isAdmin) {
                     $actions = '';
                     $regions = '';
                     $regionIds = $row->regions->pluck('id')->toArray();
                     if(!empty($regionIds))
                         $regions = implode(',', $regionIds);
-                    if (auth()->user()->can(self::EDIT_PERMISSION)) {
+                    if ($user->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
                         data-bs-toggle="modal" data-bs-target="#addEditFormBankModal"
@@ -133,7 +152,7 @@ class BankController extends Controller
                             </i>
                         </a>';
                     }
-                    if (auth()->user()->can(self::DELETE_PERMISSION)) {
+                    if ($user->can(self::DELETE_PERMISSION)) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->id) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-danger-soft btn-sm me-1 delete-confirm"
@@ -150,6 +169,19 @@ class BankController extends Controller
                 ->make(true);
         }
     }
+
+
+    private function getBanksByRegionId($region_id)
+    {
+        return Bank::whereHas('regions', function ($query) use ($region_id) {
+            $query->where('regions.id', $region_id);
+        })
+            ->with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
+    }
+
 
     /**
      * Save or update region data for DataTable via AJAX.
