@@ -94,6 +94,8 @@
     <script>
 
         document.addEventListener('DOMContentLoaded', function () {
+
+
             function scroll_to_class(element_class, removed_height) {
                 var scroll_to = $(element_class).offset().top - removed_height;
                 if ($(window).scrollTop() !== scroll_to) {
@@ -115,8 +117,57 @@
                     .data("now-value", new_value);
             }
 
+            const fieldSettings = @json($fieldsJson); // loaded from controller
+
+            function applyRegionSettings(regionId) {
+                regionId = regionId.toString(); // <-- ensure string key
+                const settings = fieldSettings[regionId] || {};
+
+                console.log(regionId);
+
+                $('.show_hide_field').each(function () {
+                    const $wrapper = $(this);
+                    const fieldName = $wrapper.data('field');
+
+                    const config = settings[fieldName] || {visibility: 0, required: 0};
+
+                    console.log(fieldName, config)
+
+                    const input = $wrapper.find('input, select, textarea');
+                    const requiredStar = $wrapper.find('.required-star');
+
+                    // Show/hide whole wrapper
+                    if (config.visibility == 1) {
+                        $wrapper.show();
+                    } else {
+                        $wrapper.hide();
+                    }
+
+                    // Toggle required class and star
+                    if (config.required == 1) {
+                        input.addClass('required-field');
+                        input.prop('required', true);
+                        requiredStar.show();
+                    } else {
+                        input.removeClass('required-field');
+                        input.prop('required', false);
+                        requiredStar.hide();
+                    }
+                });
+
+                toolTipReInitialize();
+                select2Initialize();
+            }
 
             jQuery(document).ready(function () {
+
+                const regionModal = document.getElementById('regionModal'); // relatedTarget
+                if(regionModal) {
+                    hideBootstrapModel(regionModal, 'show');
+                }
+
+                applyRegionSettings($('#region_id').val() || '{{ isset($row) && $row->region_id ? $row->region_id : $currentRegion }}');
+
                 // calculate basic + transport_allowance = gross
                 $(".calculate-salary").on("keyup change", function () {
                     var gross = parseFloat($("#field_gross_salary").val()) || 0;
@@ -447,6 +498,20 @@
                     var data = {
                         'region_id': $('select[name="region_id"]', $thisForm).val()
                     };
+
+                    const selectedRegion = $(this).val();
+                    applyRegionSettings(selectedRegion);
+
+                    if(regionModal) {
+                        hideBootstrapModel(regionModal, 'hide');
+                    }
+
+                    var regionInput = $('[id="region_value"]', $thisForm);
+
+                    if(regionInput){
+                        const selectedText = $(this).find(':selected').text();
+                        regionInput.val(selectedText.trim());
+                    }
 
                     // Get the select element
                     var shiftSelect = $('select[name="shift_id"]', $thisForm);

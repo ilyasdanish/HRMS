@@ -9,6 +9,7 @@ use App\Http\Services\PublicFunctions;
 use App\Models\Checklists;
 use App\Models\Employee;
 use App\Models\EmployeeChangesApproval;
+use App\Models\EmployeeFields;
 use App\Models\EmployeeMeta;
 use App\Models\Position;
 use App\Models\Bank;
@@ -249,6 +250,23 @@ use Yajra\DataTables\Facades\DataTables;
 
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
 
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
+        $fieldsVisibility = [];
+
+        $regions = Region::with('fields')->get();
+
+        foreach ($regions as $region) {
+            foreach ($region->fields as $field) {
+                $fieldsVisibility[(string)$region->id][$field->name] = [
+                    'visibility' => $field->pivot->is_visible,
+                    'required' => $field->pivot->is_required,
+                ];
+            }
+        }
+
+        $fieldsJson =   $fieldsVisibility;
+
         $pageTitle = "Create New Employee";
         return view("pages.{$this->viewName}.create",
             compact(
@@ -268,7 +286,9 @@ use Yajra\DataTables\Facades\DataTables;
                 'currencies',
                 'dutyTypes',
                 'employees',
+                'fieldsJson',
                 'roles',
+                'currentRegion',
                 'row'
             )
         );
@@ -548,6 +568,23 @@ use Yajra\DataTables\Facades\DataTables;
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
         $userRole = $row->user->roles->pluck('name','name')->all();
 
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
+        $fieldsVisibility = [];
+
+        $regions = Region::with('fields')->get();
+
+        foreach ($regions as $region) {
+            foreach ($region->fields as $field) {
+                $fieldsVisibility[(string)$region->id][$field->name] = [
+                    'visibility' => $field->pivot->is_visible,
+                    'required' => $field->pivot->is_required,
+                ];
+            }
+        }
+
+        $fieldsJson =   $fieldsVisibility;
+
         $pageTitle = "Edit Employee";
 
         return view("pages.{$this->viewName}.create", compact(
@@ -569,6 +606,8 @@ use Yajra\DataTables\Facades\DataTables;
             'employees',
             'dutyTypes',
             'userRole',
+            'currentRegion',
+            'fieldsJson',
             'roles'
         ));
     }

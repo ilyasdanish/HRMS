@@ -8,7 +8,7 @@
 </div>
 <div class="mb-2">
     <label for="phone" class="col-form-label">Phone:</label>
-    <input type="tel" class="form-control" id="phone" name="phone" value="{{ $row->phone ?? '' }}">
+    <input type="text" class="form-control" id="phone" name="phone" value="{{ $row->phone ?? '' }}">
 </div>
 <div class="mb-2">
     <label for="email" class="col-form-label">Email:</label>

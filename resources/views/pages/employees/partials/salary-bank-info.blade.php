@@ -16,10 +16,10 @@
     </div>
     <div class="card-body">
         <div class="row mb-2">
-            <div class="col-md-5">
+            <div class="col-md-5 show_hide_field" data-field="shift_id">
                 <div class="mb-3">
-                    <label for="field_shift_id" class="form-label">Working Shift<span class="text-danger"> *</span></label>
-                    <select name="shift_id" id="field_shift_id" class="form-select required-field"
+                    <label for="field_shift_id" class="form-label">Working Shift<span class="text-danger required-star"> *</span></label>
+                    <select name="shift_id" id="field_shift_id" class="form-select"
                             required="" {{ !$row ? 'disabled' : '' }}>
                         @foreach( $shifts as $shift)
                             <option
@@ -29,9 +29,9 @@
 
                 </div>
             </div>
-            <div class="col-md-5">
+            <div class="col-md-5 show_hide_field" data-field="working_days">
                 <div class="mb-3">
-                    <label for="field_working_days" class="form-label">Working Days<span class="text-danger"> *</span></label>
+                    <label for="field_working_days" class="form-label">Working Days<span class="text-danger required-star"> *</span></label>
                     <select name="working_days[]" id="field_working_days" class="form-select required-field select2 basic-select2" multiple required >
                         @php
                             $days = [
@@ -54,9 +54,9 @@
                     </select>
                 </div>
             </div>
-            <div class="col-md-2 text-center">
+            <div class="col-md-2 text-center show_hide_field" data-field="overtime_calculated">
                 <div class="mb-3">
-                    <label for="field_overtime_calculated" class="form-label">Calculate Overtime?</label>
+                    <label for="field_overtime_calculated" class="form-label">Calculate Overtime? <span class="text-danger required-star"> *</span></label>
                     <div class="toggle-status">
                         <input type="checkbox"
                                name="overtime_calculated"
@@ -79,18 +79,18 @@
             </div>
         </div>
         <div class="row mb-2">
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-3 show_hide_field" data-field="gross_salary">
                 <label for="field_gross_salary" class="col-form-label ps-0 label_gross_salary">
                     Gross salary
 
-                    <span class="text-danger">*</span>
+                    <span class="text-danger required-star">*</span>
                 </label>
                 <input type="number" name="gross_salary" id="field_gross_salary" min="0" step="0.01"
                        value="{{ $row->gross_salary ??  old('gross_salary') }}" placeholder="Gross salary "
                        class="form-control  required-field gross_salary calculate-salary" aria-describedby="emailHelp"
                        autocomplete="off">
             </div>
-            <div class="order-5 order-md-1 col-md-6 mb-3">
+            <div class="order-5 order-md-1 col-md-6 mb-3 show_hide_field" data-field="paid_currency">
                 <label for="paid_currency" class="col-sm-3 col-form-label ps-0">Currency?</label>
                 <select name="paid_currency" id="paid_currency" class="form-select">
                     @foreach( $currencies as $key => $pCurrency )
@@ -99,33 +99,33 @@
                 </select>
             </div>
 
-            <div class="order-2 col-md-4 mb-3 sr-only">
+            <div class="order-2 col-md-4 mb-3 show_hide_field" data-field="basic_salary">
                 <label for="field_basic_salary" class="col-form-label ps-0 label_basic_salary">
                     Basic salary
 
-                    <span class="text-danger">*</span>
+                    <span class="text-danger required-star">*</span>
                 </label>
                 <input type="number" name="basic_salary" id="field_basic_salary" min="0" step="0.01"
                        value="{{ old('basic_salary', $row->basic_salary ??  '') }}" placeholder="Basic salary "
-                       class="form-control  required-field basic_salary calculate-salary"
+                       class="form-control  basic_salary calculate-salary"
                        aria-describedby="emailHelp" autocomplete="off" readonly>
             </div>
-            <div class="order-3 col-md-4 mb-3 sr-only">
+            <div class="order-3 col-md-4 mb-3 show_hide_field" data-field="housing_allowance">
                 <label for="field_housing_allowance" class="col-form-label ps-0 label_housing_allowance">
                     Housing allowance
 
-                    <span class="text-danger">*</span>
+                    <span class="text-danger required-star">*</span>
                 </label>
                 <input type="number" name="housing_allowance" id="field_housing_allowance" min="0" step="0.01"
                        value="{{ old('housing_allowance', $row->housing_allowance ??  '') }}"
                        placeholder="Housing allowance "
-                       class="form-control  required-field housing_allowance calculate-salary"
+                       class="form-control  housing_allowance calculate-salary"
                        aria-describedby="emailHelp" autocomplete="off" readonly>
             </div>
-            <div class="order-4 col-md-4 mb-3 sr-only">
+            <div class="order-4 col-md-4 mb-3 show_hide_field" data-field="other_allowance">
                 <label for="field_other_allowance" class="col-form-label ps-0 label_other_allowance">
                     Other allowance
-                    <span class="text-danger">*</span>
+                    <span class="text-danger required-star">*</span>
                 </label>
                 <input type="number" name="other_allowance" id="field_other_allowance" min="0" step="0.01"
                        value="{{ old('other_allowance', $row->other_allowance ??  '') }}"
@@ -134,11 +134,11 @@
                        autocomplete="off" readonly>
             </div>
         </div>
-        <div class="row mb-2">
+        <div class="row mb-2 show_hide_field" data-field="superannuation_rate">
             <h5 class="mb-3 text-primary fs-16">Compensations (specific per region)</h5>
             <div class="col-md-6 mb-3">
                 <label for="superannuation_rate" class="col-form-label ps-0 label_superannuation_rate">
-                    Superannuation Rate
+                    Superannuation Rate <span class="text-danger required-star">*</span>
                 </label>
                 <input type="number" name="superannuation_rate" id="superannuation_rate" min="0" step="0.01"
                        value="{{ old('superannuation_rate', $row->superannuation_rate ??  '') }}"
@@ -149,9 +149,9 @@
         </div>
         <div class="row">
             <h5 class="mb-3 text-primary fs-16">Bank Details</h5>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-3 show_hide_field" data-field="bank_id">
                 <label for="bank_id" class="col-form-label ps-0 label_bank_name">
-                    Bank name
+                    Bank name <span class="text-danger required-star">*</span>
 
                 </label>
                 <div class="selectBoxDropdown" data-bs-ajax-url="{{ $routeGetSelect2Route ?? "" }}"
@@ -159,9 +159,9 @@
                     @include('partials.selectbox', ['values' => $groupedBanks, 'select_name' => 'bank_id'])
                 </div>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-3 show_hide_field" data-field="account_number">
                 <label for="account_number" class="col-form-label ps-0 label_account_number">
-                    Account number
+                    Account number <span class="text-danger required-star">*</span>
 
                 </label>
                 <input type="text" name="account_number" id="field_account_number"
@@ -169,9 +169,9 @@
                        placeholder="Account number " class="form-control  " aria-describedby="emailHelp"
                        autocomplete="off">
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-3 show_hide_field" data-field="branch_address">
                 <label for="branch_address" class="col-form-label ps-0 label_branch_address">
-                    Branch address
+                    Branch address <span class="text-danger required-star">*</span>
 
                 </label>
                 <input type="text" name="branch_address" id="field_branch_address"
@@ -179,18 +179,18 @@
                        placeholder="Branch address " class="form-control  " aria-describedby="emailHelp"
                        autocomplete="off">
             </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-4 mb-3 show_hide_field" data-field="iban_num">
                 <label for="field_iban_num" class="col-form-label ps-0 label_iban_num">
-                    IBAN
+                    IBAN <span class="text-danger required-star">*</span>
 
                 </label>
                 <input type="text" name="iban_num" id="field_iban_num"
                        value="{{ $row->iban_num ??  old('iban_num') }}" placeholder="AE460090000000123456789"
                        class="form-control  " aria-describedby="emailHelp" autocomplete="off">
             </div>
-            <div class="col-md-2 mb-3">
+            <div class="col-md-2 mb-3 show_hide_field" data-field="swift_code">
                 <label for="field_swift_code" class="col-form-label ps-0 label_iban_num">
-                    SWIFT/BIC
+                    SWIFT/BIC <span class="text-danger required-star">*</span>
                 </label>
                 <input type="text" name="swift_code" id="field_iban_num"
                        value="{{ $row->swift_code ??  old('swift_code') }}" placeholder="ADINAEAAXXX"
