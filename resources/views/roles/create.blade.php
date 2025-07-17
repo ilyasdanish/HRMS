@@ -8,7 +8,7 @@
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-primary btn-sm mb-2" href="{{ e(route('settings.users.roles')) }}"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-primary-soft btn-sm mb-2" href="{{ e(route('settings.users.roles')) }}"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>
@@ -31,7 +31,11 @@
 
                         <div class="form-group mb-3 col-3" >
                             <label for="color" class=" form-label">Color Scheme <span class="text-danger">*</span></label>
-                            <input type="color" class="form-control form-control-color" id="color" name="color" value="{{ e($role->color ?? "") }}">
+                            <select name="color" id="color" class="form-control">
+                                @foreach(['default' => 'Default (Logo Blue)', 'admin' => 'Indigo (Purple)'] as $key => $color)
+                                    <option value="{{ $key }}" {{ isset($role) && $role->color ==  $key ? 'selected' : '' }}>{{ $color }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
 
@@ -83,7 +87,7 @@
                 </div>
                 <hr>
                 <div class="col-xs-12 col-sm-12 col-md-12 text-end">
-                    <button type="submit" class="btn btn-success btn-lg mb-3"><i class="fa-solid fa-floppy-disk"></i> {{ isset($role) && $role->id ? "Update" : "Submit" }}</button>
+                    <button type="submit" class="btn btn-primary  mb-3">{{ isset($role) && $role->id ? "Update" : "Submit" }}</button>
                 </div>
             </div>
         </form>
