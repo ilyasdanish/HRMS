@@ -77,7 +77,22 @@
                         topStart: employeeTitle,
                         topEnd: {
                             buttons: [
-                                'excelHtml5', 'csvHtml5', 'pdfHtml5']
+                                {
+                                    extend: 'excelHtml5',
+                                    text: 'Excel',
+                                    className: 'btn btn-primary-soft'  // Custom class for Excel button
+                                },
+                                {
+                                    extend: 'csvHtml5',
+                                    text: 'CSV',
+                                    className: 'btn btn-primary-soft'  // Custom class for CSV button
+                                },
+                                {
+                                    extend: 'pdfHtml5',
+                                    text: 'PDF',
+                                    className: 'btn btn-primary-soft'  // Custom class for PDF button
+                                }
+                            ],
                         },
                     },
                     paging: true,
@@ -215,7 +230,7 @@
 
                         const input = document.createElement('input');
                         input.type = 'checkbox';
-                        input.className = 'toggle-column';
+                        input.className = 'toggle-column form-check-input';
                         input.dataset.columnIndex = index; // Set column index
                         input.checked = isVisible; // Set checked state based on visibility
 

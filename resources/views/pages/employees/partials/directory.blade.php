@@ -26,13 +26,13 @@
     </div>
 </div>
 <div class="column-dropdown">
-    <button class="btn btn-secondary" type="button" id="columnVisibilityDropdown" data-bs-toggle="dropdown"
+    <button class="btn btn-primary-soft" type="button" id="columnVisibilityDropdown" data-bs-toggle="dropdown"
             aria-expanded="false">
         <span class="fa fa-list-check"></span>
     </button>
     <ul class="dropdown-menu" aria-labelledby="columnVisibilityDropdown">
     </ul>
-    <button type="button" class="btn btn-secondary collapsed" data-bs-toggle="collapse"
+    <button type="button" class="btn btn-primary-soft collapsed" data-bs-toggle="collapse"
             data-bs-target="#flush-collapseOne" aria-expanded="false"
             aria-controls="flush-collapseOne"><i class="fas fa-filter"></i>
     </button>
@@ -116,7 +116,8 @@
             <td data-search="{{ $row->duty_type }}">{{ $row->duty_type }}</td>
             {{--                    <td>{{ $row->meta_fields['religion'] }}</td>--}}
             {{--                    <td>{{ $row->meta_fields['marital_status'] }}</td>--}}
-            <td data-search="{{ $row->shift->name }}">{{ $row->shift->name ?? 'N/A' }}</td>
+{{--            <td data-search="{{ $row->shift->name }}">{{ $row->shift->name ?? 'N/A' }}</td>--}}
+            <td></td>
             <td data-search="{{ match($row->status) {1 => 'Active',2 => 'Onboarding',default => 'Offboarding',} }}">
                 {{ match($row->status) {1 => 'Active',2 => 'Onboarding',default => 'Offboarding',} }}
             </td>

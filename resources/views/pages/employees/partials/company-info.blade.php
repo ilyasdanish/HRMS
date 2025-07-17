@@ -7,8 +7,8 @@
         <div class="employee-form-buttons">
             <button type="button" class="btn btn-primary btn-next float-end">Next</button>
             @if( $isUpdate )
-                <button type="submit" class="me-2 btn btn-secondary btn-update-next float-end" data-section="2">
-                    <i class="fa fa-save"></i> Update & Next
+                <button type="submit" class="me-2 btn btn-primary-soft btn-update-next float-end" data-section="2">
+                    Update & Next
                 </button>
             @endif
             <button type="button" class="me-2 btn btn-previous float-end btn-primary-soft">Back</button>
