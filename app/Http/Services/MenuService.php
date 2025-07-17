@@ -68,8 +68,13 @@ class MenuService
                         [
                         'icon' => 'fa-credit-card',
                         'title' => 'Payroll',
-                        'link_route' => 'payroll.list',
-                        'capability' => 'payroll-generate-salary-list',
+                        'link_route' => 'payroll.home',
+                        'capability' => [
+                            'payroll-salary-advance-list-other',
+                            'payroll-items-list',
+                            'expenses-list-other',
+                            'payroll-generate-salary-list'
+                        ],
                         'children' => [
                             [
                                 'title' => 'Salary advance',
@@ -82,14 +87,14 @@ class MenuService
                                 'capability' => 'payroll-generate-salary-list',
                             ],
                             [
-                                'title' => 'My Salaries',
-                                'link_route' => 'payroll.view.salaries',
-                                'capability' => 'payroll-employee-salary-list',
-                            ],
-                            [
                                 'title' => 'Payroll Items',
                                 'link_route' => 'payroll.items.list',
                                 'capability' => 'payroll-items-list',
+                            ],
+                            [
+                                'title' => 'Payroll Expenses',
+                                'link_route' => 'expenses.list',
+                                'capability' => 'expenses-list',
                             ],
                             // Add other child items here...
                         ],
@@ -150,6 +155,13 @@ class MenuService
                         'icon' => 'fa-gear',
                         'title' => 'Settings',
                         'link_route' => 'settings.home',
+                        'capability' => [
+                            'settings-payroll',
+                            'settings-users-roles',
+                            'settings-recruitment',
+                            'settings-general',
+                            'settings-templates',
+                        ],
                         'children' => [
                             [
                                 'title' => 'Banks',

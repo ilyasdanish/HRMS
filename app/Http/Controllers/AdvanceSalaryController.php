@@ -123,7 +123,7 @@ class AdvanceSalaryController extends Controller
         $isSelfCreate = !(($isAdmin === true || $user->can($permissionOtherCreate) === true) );
 
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
@@ -227,7 +227,7 @@ class AdvanceSalaryController extends Controller
             }elseif($user->can($permissionOtherList)){
                 $currentRegion = $this->employeeServices->getCurrentUserRegionId();
                 $currentRegionEmployees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                    ->where('status', 1)
+                    ->whereNotIn('status', [0])
                     ->pluck('id')
                     ->toArray();
                 $rows = $this->_dbModel::with(['employee', 'attachments', 'approvals'])->whereIn('employee_id', $currentRegionEmployees)->orderBy('month', 'DESC')->get();
@@ -351,7 +351,7 @@ class AdvanceSalaryController extends Controller
                     $canReject = $user->can($permissionReject) ?: 0;
 
 
-                    if ($userHasPermission && $userCanApprove && $row->status === 'pending' && $row->employee_id !== $currentEmployeeId) {
+                    if ($userHasPermission && $userCanApprove && $row->status === 'pending' ) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.change.status", $row->uuid) . '"
                             data-csrf="' . csrf_token() . '"
                             class="btn btn-success-soft btn-sm me-1 mb-1 approval-confirm"
@@ -387,7 +387,7 @@ class AdvanceSalaryController extends Controller
                     ) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->uuid) . '"
                             class="btn btn-primary-soft btn-sm me-1 mb-1"
-                            data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                            data-bs-toggle="modal" data-bs-target="#addEditAdvanceFormModal"
                             data-bs-row-id="' . $row->uuid . '"
                             data-bs-month="' . $row->month . '"
                             data-bs-amount="' . $row->amount . '"

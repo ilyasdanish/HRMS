@@ -67,6 +67,11 @@ class Payroll extends Model
         return $this->hasMany(AdvanceSalary::class, 'pay_id');
     }
 
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expenses::class, 'pay_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

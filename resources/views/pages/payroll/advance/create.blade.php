@@ -19,7 +19,7 @@
             @include('pages.payroll.advance.form')
         </div>
         <div class="card-footer">
-            <button type="submit" class="btn btn-outline-success mt-2 mb-3"><i class="fa-solid fa-floppy-disk"></i>{{ $isUpdate ? "Update" : "Submit" }}</button>
+            <button type="submit" class="btn btn-outline-success mt-2 mb-3"><i class="fa-solid fa-floppy-disk me-2"></i>{{ $isUpdate ? "Update" : "Submit" }}</button>
         </div>
     </form>
 </div>

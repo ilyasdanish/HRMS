@@ -16,6 +16,7 @@ use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LeaveController;
@@ -194,6 +195,8 @@ Route::group([
 Route::group([
     'prefix' => 'payroll',
 ], function ($router) {
+    // Payroll Home
+    Route::get('/', [PayrollController::class , 'index'])->name('payroll.home');
     // Advance
     Route::get('/salary/advance', [AdvanceSalaryController::class , 'index'])->name('payroll.salary.advance.list');
     Route::get('/salary/advance/create', [AdvanceSalaryController::class , 'create'])->name('payroll.salary.advance.create');
@@ -215,7 +218,7 @@ Route::group([
     Route::get('/salary/create', [PayrollController::class , 'create'])->name('payroll.create');
     Route::post('/salary/store', [PayrollController::class , 'store'])->name('payroll.store');
    // Route::get('/salary/{id}/edit', [PayrollController::class , 'edit'])->name('payroll.edit');
-    Route::get('/salary/{id}/approval', [PayrollController::class , 'details'])->name('payroll.details');
+    Route::get('/salary/{id}/approval', [PayrollController::class , 'approve'])->name('payroll.details');
     Route::get('/salary/{id}/approve', [PayrollController::class , 'approve'])->name('payroll.approve');
     Route::put('/salary/{id}', [PayrollController::class, 'update'])->name('payroll.update');
     Route::delete('/salary/delete/{uuid}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
@@ -238,11 +241,30 @@ Route::group([
     Route::get('/item/{id}/edit', [PayrollItemsController::class , 'edit'])->name('payroll.items.edit');
     Route::put('/item/{id}', [PayrollItemsController::class, 'update'])->name('payroll.items.update');
     Route::delete('/item/delete/{id}', [PayrollItemsController::class, 'destroy'])->name('payroll.items.destroy');
-
+    Route::put('/archive/{id}', [PayrollItemsController::class, 'archive'])->name('payroll.items.archive');
     Route::get('/items/data', [PayrollItemsController::class , 'getAjaxData'])->name('payroll.items.data');
     Route::post('/item/save-data', [PayrollItemsController::class , 'saveAjaxData'])->name('payroll.items.save.data');
 
     Route::delete('/item/delete/attachment/{attachment_id}', [PayrollItemsController::class, 'attachmentDestroy'])->name('payroll.items.attachment.destroy');
+
+    Route::group([
+        'prefix' => 'expenses',
+    ], function ($router) {
+        Route::get('/', [ExpensesController::class , 'index'])->name('expenses');
+        Route::get('/list', [ExpensesController::class , 'index'])->name('expenses.list');
+        Route::get('/list/view/{id}', [ExpensesController::class , 'index'])->name('expenses.view');
+        Route::get('/types', [ExpensesController::class , 'types'])->name('expenses.type');
+        Route::get('/create', [ExpensesController::class , 'create'])->name('expenses.create');
+        Route::post('/store', [ExpensesController::class , 'store'])->name('expenses.store');
+        Route::get('/{id}/edit', [ExpensesController::class , 'edit'])->name('expenses.edit');
+        Route::put('/{id}', [ExpensesController::class, 'update'])->name('expenses.update');
+        Route::put('/request/{id}', [ExpensesController::class, 'approvedOrReject'])->name('expenses.change.status');
+        Route::post('/request/{id}/cancel', [ExpensesController::class, 'cancel'])->name('expenses.cancel');
+        Route::delete('/delete/{id}', [ExpensesController::class, 'destroy'])->name('expenses.destroy');
+        Route::get('/data', [ExpensesController::class , 'getAjaxData'])->name('expenses.data');
+        Route::post('/save-data', [ExpensesController::class , 'saveAjaxData'])->name('expenses.save.data');
+        Route::put('/archive/{id}', [ExpensesController::class, 'archive'])->name('expenses.archive');
+    });
 });
 
 Route::group([

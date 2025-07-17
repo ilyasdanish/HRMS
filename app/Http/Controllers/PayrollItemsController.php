@@ -31,6 +31,7 @@ class PayrollItemsController extends Controller
     const VIEW_PERMISSION = self::PERMISSION_NAME . '-view';
     const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
     const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
+    const ARCHIVE_PERMISSION = self::PERMISSION_NAME . '-archive';
 
     /**
      * @var PayrollItems
@@ -94,7 +95,7 @@ class PayrollItemsController extends Controller
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
 
-        $routeDeleteAttachment = route("{$this->routeName}.attachment.destroy", ["attachment_id"]);
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
         $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
@@ -121,11 +122,11 @@ class PayrollItemsController extends Controller
         $fileTypes = $this->publicFunctions->getFileTypes();
 
         if($isAdmin){
-            $employees = Employee::where('status', 1);
+            $employees = Employee::whereNotIn('status', [0]);
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                ->where('status', 1);
+                ->whereNotIn('status', [0]);
         }
 
         // Include the specific employee (e.g., for editing a record)
@@ -169,17 +170,32 @@ class PayrollItemsController extends Controller
     {
         if ($request->ajax()) {
 
+            $user =  auth()->user();
             // Check if the user has the required permission
-            $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
-            $canEditEmployee =  auth()->user()->can('employee-edit');
+            $canEdit =  $user->can(self::EDIT_PERMISSION);
+            $canEditEmployee =  $user->can('employee-edit');
             $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
-            if($isAdmin){
-                $rows = $this->_dbModel::orderBy('id')->get();
-            }else{
+            $archived = $request->input('archived') == 1;
+
+            $query = $this->_dbModel::query();
+
+            // Filter by archived status
+            $query->when($archived, function ($q) {
+                $q->where('archived', 1);
+            }, function ($q) {
+                $q->where('archived', 0);
+            });
+
+            if (!$isAdmin) {
                 $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-                $currentRegionEmployees = $this->employeeServices->getEmployeesByRegion($currentRegion)->pluck('id')->toArray();
-                $rows = $this->_dbModel::whereIn('employee_id', $currentRegionEmployees)->orderBy('id')->get();
+                $employeeIds = $this->employeeServices->getEmployeesByRegion($currentRegion)->pluck('id')->toArray();
+                $query->whereIn('employee_id', $employeeIds);
             }
+
+            $rows = $query->orderBy('id')->get();
+
+
+
             return DataTables::of($rows)
 
                 ->addColumn('employee', function ($row) use($canEdit, $canEditEmployee){
@@ -257,7 +273,7 @@ class PayrollItemsController extends Controller
                         return $actions;
                     }
                 })
-                ->addColumn('action', function ($row) use($canEdit){
+                ->addColumn('action', function ($row) use($canEdit, $user){
                     $actions = '';
                     $files = [];
                     if(!empty($row->attachments)){
@@ -273,7 +289,7 @@ class PayrollItemsController extends Controller
                     if ($canEdit && $row->status === 'Pending') {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->uuid) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditItemsFormModal"
                         data-bs-row-id="'. $row->uuid .'"
                         data-bs-month="'. $row->month .'"
                         data-bs-reason="'. $row->reason .'"
@@ -290,7 +306,17 @@ class PayrollItemsController extends Controller
                             </i>
                         </a>';
                     }
-                    if (auth()->user()->can(self::DELETE_PERMISSION) && $row->status === 'Pending') {
+                    if ($user->can(self::ARCHIVE_PERMISSION) && !$row->archived && $row->status !== 'Pending') {
+                        $actions .= '<button data-route="' . route("{$this->routeName}.archive", $row->uuid) . '"
+                        data-csrf="' . csrf_token() . '"
+                        class="btn btn-warning-soft btn-sm me-1 archive-confirm"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Archive Item">
+                            <i class="fa fa-box-archive"></i>
+                        </button>';
+                    }
+                    if ($user->can(self::DELETE_PERMISSION) && $row->status === 'Pending') {
                         $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-danger-soft btn-sm me-1 delete-confirm"
@@ -383,7 +409,7 @@ class PayrollItemsController extends Controller
                     'message' => $rowId ? 'Record updated successfully' : 'Record created successfully',
                 ]);
             }else{
-                return redirect()->route("{$this->routeName}.list")
+                return redirect()->back()
                     ->with('success', $rowId ? 'Record updated successfully' : 'Record created successfully');
             }
         } catch (\Exception $e) {
@@ -397,7 +423,7 @@ class PayrollItemsController extends Controller
                     'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
                 ], 500);
             }else{
-                return redirect()->route("{$this->routeName}.list")
+                return redirect()->back()
                     ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
             }
         }
@@ -430,7 +456,7 @@ class PayrollItemsController extends Controller
 
         $this->_dbModel::create($request->all());
 
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->back()
             ->with('success','Record created successfully.');
     }
 
@@ -476,7 +502,7 @@ class PayrollItemsController extends Controller
 
         $row->update($request->all());
 
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->back()
             ->with('success','Record updated successfully');
     }
 
@@ -498,88 +524,22 @@ class PayrollItemsController extends Controller
 
 
         if($row) $row->delete();
-        return redirect()->route("{$this->routeName}.list")
+        return redirect()->back()
             ->with('success','Record deleted successfully');
     }
-
-    public function attachmentDestroy($attachment_id, Request $request)
+    public function archive($uuid, Request $request)
     {
-        $row = Attachments::find($attachment_id);
+        $row = $this->_dbModel::where('uuid', $uuid)->first();
 
-        if ($row) {
-            // Delete file from storage
-            $relativePath = str_replace('public/', '', $row->path); // Remove the 'public/' prefix from path
-            if (Storage::disk('public')->exists($relativePath)) {
-                Storage::disk('public')->delete($relativePath);
-            }
-
-            // Delete the record from the database
-            $row->delete();
-
-            if ($request->ajax()) {
-                return response()->json(['success' => true, 'message' => 'File deleted successfully']);
-            }
-
-            return redirect()->route("{$this->routeName}.list")
-                ->with('success', 'File deleted successfully');
+        if($row){
+            $row->archived = 1; // See the statuses
+            $row->save();
         }
 
-        return response()->json(['error' => true, 'message' => 'File not found'], 404);
-    }
-
-    protected function sendNotificationToEmployee($row){
-        $employee = $row->employee;
-        $notifiers = [];
-        if($employee->user)  {
-            $notifiers[] = $employee->user;
+        if ($row && $request->ajax()) {
+            return response()->json(['success' => 'Record archived successfully']);
         }
-
-        // Send Notification
-        /**
-         * send notification to Employee after status changed
-         */
-
-        if (!empty($notifiers)) {
-
-            foreach ($notifiers as $receiver) {
-                $approver = auth()->user()->employee->position->name;
-                $notificationData = [];
-                $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
-                $notificationData[] = "<h2 class=\"card-text\" style=\"color: #dc3545;\">Update on Your Role</h2>";
-                $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">A change to your position has been <span style='color: #dc3545;'>updated</span> by {$approver}.</h4>";
-                $notificationData[] = "<p class=\"card-text\"><strong>Updated on:</strong> " . date('D, d M Y') . "</p>";
-
-                if (!empty($row->from_department_id) && !empty($row->to_department_id)) {
-                    $notificationData[] = "<p class=\"card-text\"><strong>Department changed from:</strong> " . $row->fromDepartment->name . "</p>";
-                    $notificationData[] = "<p class=\"card-text\"><strong>To:</strong> " . $row->toDepartment->name . "</p>";
-                }
-
-                if (!empty($row->from_position_id) && !empty($row->to_position_id)) {
-                    $notificationData[] = "<p class=\"card-text\"><strong>Position changed from:</strong> " . $row->fromPosition->name . "</p>";
-                    $notificationData[] = "<p class=\"card-text\"><strong>To:</strong> " . $row->toPosition->name . "</p>";
-                }
-
-                if (!empty($row->salary_decrement)) {
-                    $notificationData[] = "<p class=\"card-text\"><strong>Salary Adjustment:</strong> -" . $row->salary_decrement . "</p>";
-                }
-
-                $notificationData[] = "<p class=\"card-text\"><strong>Effective from:</strong> " . date('D, d M Y', $row->demotion_date) . "</p>";
-
-                $notificationData[] = "<p class=\"card-text\">If you have any questions or need further clarification, please feel free to contact HR.</p>";
-
-                $this->publicFunctions->createNotification([
-                    'title' => "A change to your position has been added by {$approver}",
-                    'type' => 'alert',
-                    'content' => implode('', $notificationData),
-                    'timestamp' => now(),
-                    'user' => $receiver->name,
-                    'user_email' => $receiver->email,
-                    'actions' => []
-                ]);
-
-                $notificationData = ['content' => implode('', $notificationData)];
-                $this->publicFunctions->sendNotification($receiver->email, "A change to your position has been added by {$approver}", $notificationData);
-            }
-        }
+        return redirect()->back()
+            ->with('success','Record archived successfully');
     }
 }

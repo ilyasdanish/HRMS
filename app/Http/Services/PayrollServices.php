@@ -4,6 +4,7 @@ namespace App\Http\Services;
 
 use App\Models\AdvanceSalary;
 use App\Models\Employee;
+use App\Models\Expenses;
 use App\Models\PayrollMeta;
 use App\Models\Leave;
 use App\Models\LeaveTypes;
@@ -23,6 +24,14 @@ class PayrollServices
     protected Payroll $payroll;
     protected Payslips $payslips;
     protected PayslipMeta $payslipMeta;
+
+    protected array $expenseStatuses = [
+        '0' => ['warning', 'Pending'],
+        '1' => ['success', 'Approved'],
+        '2' => ['danger', 'Rejected'],
+        '3' => ['secondary', 'Canceled'],
+        '4' => ['primary', 'Paid']
+    ];
 
 
     public function __construct(
@@ -56,7 +65,7 @@ class PayrollServices
     {
         $currentRegion = $this->payroll->region_id ?? $this->employeeServices->getCurrentUserRegionId();
         $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-            ->where('status', 1)
+            ->whereNotIn('status', [0])
             ->get();
 
         $totalGross = collect();
@@ -65,6 +74,9 @@ class PayrollServices
         $totalDeduct = collect();
         $totalItemIds = collect();
         $totalAdvanceSalaryIds = collect();
+
+        // Expenses
+        $totalExpenseIds = collect();
 
         foreach ($employees as $employee) {
             $fields = $employee->meta_fields;
@@ -75,13 +87,22 @@ class PayrollServices
             $items = $this->payrollItems($employee);
             $advanceSalary = $this->advanceSalary($employee);
 
+            // Expenses
+            $expenses = $this->expenses($employee);
+
+
+
             $totalEmployeeDeductions = $items['deductions'] + $unpaid['totalUnpaidLeavesAmount'] + $advanceSalary['advance_salary'];
 
-            $net = $salary + $items['additions'] - $totalEmployeeDeductions;
+            $net = $salary + $items['additions'] + $expenses['expenses'] - $totalEmployeeDeductions;
             $totalNet->push($net);
             $totalAdd->push($items['additions']);
             $totalItemIds->push($items['item_ids']);
             $totalAdvanceSalaryIds->push($advanceSalary['advance_salary_ids']);
+
+            // Expenses
+            $totalExpenseIds->push($expenses['expense_ids']);
+            $totalAdd->push($expenses['expenses']);
 
             $totalDeduct->push($totalEmployeeDeductions);
 
@@ -98,6 +119,9 @@ class PayrollServices
                 'total_deductions' => $totalEmployeeDeductions ? '-' . $totalEmployeeDeductions : null,
                 'item_ids' => $items['item_ids'] ?? null,
                 'advance_salary_ids' => $advanceSalary['advance_salary_ids'] ?? null,
+                'advance_salary' => $advanceSalary['advance_salary'] ?? null,
+                'expense_ids' => $expenses['expense_ids'] ?? null,
+                'expense' => $expenses['expenses'] ?? null,
                 'net_salary' => $net
             ]);
 
@@ -117,7 +141,8 @@ class PayrollServices
             'deduction_salary' => $totalDeduct->sum(),
             'net_salary' => $totalNet->sum(),
             'item_ids' => json_encode($totalItemIds),
-            'advance_salary_ids' => json_encode($totalAdvanceSalaryIds)
+            'advance_salary_ids' => json_encode($totalAdvanceSalaryIds),
+            'expense_ids' => json_encode($totalExpenseIds)
         ];
     }
 
@@ -214,6 +239,25 @@ class PayrollServices
         ];
     }
 
+    public function expenses(Employee $employee): array
+    {
+        $startOfMonth = Carbon::parse($this->payroll->name)->startOfMonth(); // e.g. 2025-06-01
+        $endOfMonth = Carbon::parse($this->payroll->name)->endOfMonth();     // e.g. 2025-06-30
+
+        $expenses = Expenses::where('employee_id', $employee->id)
+            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->where('status', 1)
+            ->get();
+
+        $totalAmount = $expenses->pluck('amount')->sum();
+        $itemIds = $expenses->pluck('id')->toArray();
+
+        return [
+            'expenses' => $totalAmount,
+            'expense_ids' => $itemIds
+        ];
+    }
+
 
     public function payrollItems(Employee $employee): array
     {
@@ -260,6 +304,18 @@ class PayrollServices
         $advanceSalary->save();
     }
 
+    /**
+     * @param Expenses $expenses
+     * @return void
+     */
+    public function changeExpenseStatusById(Expenses $expenses): void
+    {
+        $expenses->pay_id = $this->payroll->id;
+        $expenses->status = 4;
+        $expenses->save();
+    }
+
+
 
     /**
      * @param PayrollItems $item
@@ -278,9 +334,20 @@ class PayrollServices
      */
     public function reverseAdvanceSalaryStatusById(AdvanceSalary $advanceSalary): void
     {
-        $advanceSalary->pay_id = '';
+        $advanceSalary->pay_id = null;
         $advanceSalary->status = 'approved';
         $advanceSalary->save();
+    }
+
+    /**
+     * @param Expenses $expenses
+     * @return void
+     */
+    public function reverseExpenseStatusById(Expenses $expenses): void
+    {
+        $expenses->pay_id = null;
+        $expenses->status = 1;
+        $expenses->save();
     }
 
 
@@ -314,6 +381,17 @@ class PayrollServices
                 }
             }
 
+            // Change status for expenses
+            $payslipExpenses = json_decode($payslipMeta['expense_ids'] ?? '[]');
+            foreach ($payslipExpenses as $itemId) {
+                if (!empty($itemId)) {
+                    $item = Expenses::find($itemId);
+                    if ($item) {
+                        $this->changeExpenseStatusById($item);
+                    }
+                }
+            }
+
             $payslip->status = 1;
             $payslip->save();
         }
@@ -342,6 +420,17 @@ class PayrollServices
                     $item = AdvanceSalary::find($itemId);
                     if ($item) {
                         $this->reverseAdvanceSalaryStatusById($item);
+                    }
+                }
+            }
+
+            // Change status for expenses
+            $payslipExpenses = json_decode($payslipMeta['expense_ids'] ?? '[]');
+            foreach ($payslipExpenses as $itemId) {
+                if (!empty($itemId)) {
+                    $item = Expenses::find($itemId);
+                    if ($item) {
+                        $this->reverseExpenseStatusById($item);
                     }
                 }
             }
@@ -395,5 +484,11 @@ class PayrollServices
             Log::error("Payroll approval failed for ID {$payroll->id}: " . $exception->getMessage());
             return false;
         }
+    }
+
+
+    public function getExpenseStatuses(): array
+    {
+        return $this->expenseStatuses;
     }
 }

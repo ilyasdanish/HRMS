@@ -1,59 +1,69 @@
 @section('title', "Payslip")
 @extends('layouts.app')
 @section('main-content')
-
-<div class="card mb-4 border-print-none">
+<div class="d-flex justify-content-between text-end d-print-none">
+    <a class="btn btn-primary-soft mt-2 mb-3" href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}"><i class="fa fa-arrow-left me-2"></i> Back</a>
+    <a class="btn btn-primary mt-2 mb-3" href="javascript:window.print();"><i class="fa-solid fa-print me-2"></i> Print</a>
+</div>
+<div class="card mb-4 mx-auto border-print-none" style="max-width: 900px;">
 
     <div class="card-body">
         <div id="viewData">
-            <div class="px-5">
+            <div class="p-5 padding-print-none">
                 <table width="99%">
                     <tbody>
                     <tr>
-                        <td width="30%"></td>
-                        <td width="40%" class="text-center">
+                        <td class="text-left border-bottom pb-3" colspan="2">
                             <img style="max-width: 200px;" src="{{ Vite::image('logo.png') }}">
-                            <h4 class="mt-3"> <span class="text-uppercase">Payslip ({{ date('F, Y', strtotime($payslip->payroll->name)) }})</span> </h4>
+
                         </td>
-                        <td width="30%"></td>
+                    </tr>
+                    <tr>
+                        <td width="50%" class="py-3 pe-2">ENTTEC Pty Ltd.<br>Tel: {{ $payslip->payroll->region->phone }}<br>Email: {{ $payslip->payroll->region->email }}</td>
+                        <td width="50%" class="py-3 pe-2">{{ date('d F Y', strtotime($endOfMonth)) }}<br>Address: {{ $payslip->payroll->region->address }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="text-center"><h5 class="mt-3 fs-14"> <span >Payslip for the Month of {{ date('F, Y', strtotime($payslip->payroll->name)) }}</span> </h5></td>
                     </tr>
                     </tbody>
                 </table>
                 <br>
-
-                <div class="row">
+                <h5 class="fs-14">Employee Details</h5>
                     <table width="99%" class="payrollDatatableReport table table-bordered">
                         <tbody>
                         <tr class="text-start">
-                            <th width="150px">Employee name</th>
+                            <th width="150px" class="table-light">Employee name</th>
                             <td>{{ $payslip->employee->full_name }}</td>
                         </tr>
                         <tr class="text-start">
-                            <th>Position</th>
+                            <th class="table-light">Position</th>
                             <td>
                                 {{ $payslip->employee->position->name }}
                             </td>
                         </tr>
                         <tr class="text-start">
-                            <th>Recruitment date</th>
+                            <th class="table-light">Department</th>
+                            <td>
+                                {{ $payslip->employee->department->name ?? 'N/A' }}
+                            </td>
+                        </tr>
+                        <tr class="text-start">
+                            <th class="table-light">Recruitment date</th>
                             <td>{{ !empty($employeeFields['joining_date']) ? date('jS F, Y', strtotime($employeeFields['joining_date'])) : date('jS F, Y') }}</td>
                         </tr>
+{{--                        <tr class="text-start">--}}
+{{--                            <th class="table-light">Payslip for</th>--}}
+{{--                            <td>{{ date('F, Y', strtotime($payslip->payroll->name)) }}</td>--}}
+{{--                        </tr>--}}
                         <tr class="text-start">
-                            <th>Payslip for</th>
-                            <td>{{ date('F, Y', strtotime($payslip->payroll->name)) }}</td>
-                        </tr>
-                        <tr class="text-start">
-                            <th>Status</th>
+                            <th class="table-light">Status</th>
                             <td class="{{ $payslip->payroll->status ? 'text-success' : 'text-warning'}}">{{ $payslip->payroll->status ? 'Approved/Sent' : 'Pending'}}</td>
                         </tr>
                         </tbody>
                     </table>
-                </div>
 
-
-                <div class="row">
-                    <table width="95%" class="payrollDatatableReport table table-striped table-bordered table-hover">
-                        <thead>
+                    <table width="95%" class="payrollDatatableReport table table-bordered">
+                        <thead class="table-light">
                         <tr class="alert-warning text-start">
                             <th>Description</th>
                             <th class="text-end">Amount ({{ $employeeFields['paid_currency'] ?? '' }})</th>
@@ -86,6 +96,20 @@
                                 </tr>
                             @endif
                         @endforeach
+                        @if( $expenses->isNotEmpty() )
+                            <tr class="text-start fw-bold">
+                                <td colspan="3">Expenses</td>
+                            </tr>
+                            @foreach( $expenses as $expense)
+                                @if(!empty($expense->amount))
+                                    <tr class="text-start">
+                                        <td>{{ $expense->details ?? 'Other Expense' }}</td>
+                                        <td class="text-end text-success">+{{ $expense->amount }}</td>
+                                        <td></td>
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endif
                         @php
                             $totalBenefits = collect();
                             if(!empty($payslipMeta['basic_salary']))
@@ -95,6 +119,10 @@
                                 $totalBenefits->push($payslipMeta['housing_allowance']);
                             if(!empty($payslipMeta['other_allowance']))
                                 $totalBenefits->push($payslipMeta['other_allowance']);
+
+
+                            if(!empty($payslipMeta['expense']))
+                                $totalBenefits->push($payslipMeta['expense']);
 
                             if(!empty($totalAdditions))
                                 $totalBenefits->push($totalAdditions);
@@ -126,6 +154,17 @@
                                 </tr>
                             @endif
                         @endforeach
+                        @foreach( $advanceSalaries as $deduction)
+                            @if(!empty($deduction->amount))
+                                <tr class="text-start">
+                                    <td>{{ $deduction->reason ?? 'Advance Salary' }}</td>
+                                    <td></td>
+                                    <td class="text-end text-danger">-{{ round($deduction->amount, 2) }}</td>
+
+                                </tr>
+                            @endif
+                        @endforeach
+
 
                         @if(!empty($totalDeductions))
                             <tr class="text-start fw-bold">
@@ -149,30 +188,41 @@
                         <tbody>
                         <tr>
                             <td class="border-0" width="50%">
-                                <div class="border-top mx-5 text-center">Prepared by:
-                                    <b>{{ $payslip->payroll->user->name }}</b>
-                                </div></td>
-
-                            <td width="50%">
-                                <div class="border-top mx-5 text-center">Authorized by
-                                    @if( isset($payslip->payroll->approver) && $payslip->payroll->approver->name)
-                                        : <b>{{ $payslip->payroll->approver->name ?? '' }}</b>
-                                    @endif
-                                </div>
+                                @if( isset($payslip->payroll->approver) && $payslip->payroll->approver->name)
+                                    <div ><b>Issued by:</b><br>
+                                        {{ $payslip->payroll->approver->employee->full_name }}<br>
+                                        {{ $payslip->payroll->approver->employee->position->name }}<br>
+                                        ENTTEC Pty Ltd.
+                                    </div>
+                                @else
+                                    <div ><b>Prepared by:</b><br>
+                                        {{ $payslip->payroll->user->employee->full_name }}<br>
+                                        {{ $payslip->payroll->user->employee->position->name }}<br>
+                                        ENTTEC Pty Ltd.
+                                    </div>
+                                @endif
                             </td>
+{{--                            <td class="border-0" width="50%">--}}
+{{--                                <div class="border-top mx-5 text-center">Prepared by:--}}
+{{--                                    <b>{{ $payslip->payroll->user->name }}</b>--}}
+{{--                                </div></td>--}}
+
+{{--                            <td width="50%">--}}
+{{--                                <div class="border-top mx-5 text-center">Authorized by--}}
+{{--                                    @if( isset($payslip->payroll->approver) && $payslip->payroll->approver->name)--}}
+{{--                                        : <b>{{ $payslip->payroll->approver->name ?? '' }}</b>--}}
+{{--                                    @endif--}}
+{{--                                </div>--}}
+{{--                            </td>--}}
                         </tr>
                         </tbody>
                     </table>
-                </div>
 
+                <p class="text-center mt-5 fs-14 margin-top-print-none"><b>Note:</b> This is a computer generated document and does not require a signature.</p>
             </div>
 
         </div>
 
-    </div>
-    <div class="card-footer text-end d-print-none">
-        <a class="btn btn-outline-secondary mt-2 mb-3" href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}"><i class="fa fa-arrow-left"></i> Back</a>
-        <a class="btn btn-outline-success mt-2 mb-3" href="javascript:window.print();"><i class="fa-solid fa-print"></i> Print</a>
     </div>
 </div>
 @endsection

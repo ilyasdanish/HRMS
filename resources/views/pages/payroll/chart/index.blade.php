@@ -9,7 +9,7 @@
                 </div>
                 <div class="text-end">
                     <div class="actions">
-                        <a class="btn btn-secondary btn-sm" href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}">
+                        <a class="btn btn-primary-soft btn-sm" href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}">
                             <i class="fa-sharp fa-solid fa-arrow-left"></i> Back
                         </a>
                     </div>
@@ -50,13 +50,13 @@
                             <td class="text-end">{{ $payslipMeta['basic_salary'] ?? '0' }}</td>
                             <td class="text-end">{{ $totalBenefits->sum()}}</td>
                             <td class="text-end">{{ $payslipMeta['gross_salary'] ?? '0' }}</td>
-                            <td class="text-end">{{ $payslipMeta['total_items_additions'] ?? '' }}</td>
+                            <td class="text-end">{{ $payslipMeta['total_items_additions'] ?? '' }} {{ $payslipMeta['expense'] ?? '' }}</td>
                             <td class="text-end">{{ $payslipMeta['total_deductions'] ?? '' }}</td>
                             <td class="text-end">{{ $payslipMeta['net_salary'] ?? '' }}</td>
                             <td class="text-center"><span class="badge px-3 py-2 bg-{{ $salary->status ? 'success' : 'warning'  }}">{{ $salary->status ? 'Paid' : 'Pending' }}</span></td>
                             <th class="text-center">
                                 <a href="{{ route('payroll.salary.payslip', [$salary->uuid]) }}"
-                                                                    class="btn btn-success-soft btn-sm me-1"
+                                                                    class="btn btn-primary-soft btn-sm me-1"
                                                                     data-bs-toggle="tooltip"
                                                                     data-bs-placement="top"
                                                                     title="View Payslip">
@@ -120,7 +120,7 @@
         </div>
         @if( !$row->status && $canApprove )
             <div class="card-footer text-end">
-                <a href="{{ $routeApprove }}" class="btn btn-success">Approved?</a>
+                <a href="{{ $routeApprove }}" class="btn btn-primary">Approved?</a>
             </div>
         @endif
 
@@ -154,11 +154,25 @@
                 layout: {
                     topStart: {
                         buttons: [
-                            'excelHtml5',
-                            'csvHtml5',
-                            'pdfHtml5',
+                            {
+                                extend: 'excelHtml5',
+                                text: 'Excel',
+                                className: 'btn btn-primary-soft'  // Custom class for Excel button
+                            },
+                            {
+                                extend: 'csvHtml5',
+                                text: 'CSV',
+                                className: 'btn btn-primary-soft'  // Custom class for CSV button
+                            },
+                            {
+                                extend: 'pdfHtml5',
+                                text: 'PDF',
+                                className: 'btn btn-primary-soft'  // Custom class for PDF button
+                            },
                             {
                                 extend: 'print',
+                                text: 'Print',
+                                className: 'btn btn-primary-soft',
                                 exportOptions: {
                                     columns: ':not(.no-print)' // Hide columns with class "no-print"
                                 }

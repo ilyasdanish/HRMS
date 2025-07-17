@@ -12,8 +12,8 @@
             <input type="month" name="month" id="month" value="{{ old('month',  $row->month ?? '') }}" placeholder="Apply on Month" class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off" required>
         </div>
     </div>
-    @if( empty($isSelf ))
-        @can( $permissionOtherCreate )
+    @if( empty(!(($isAdmin === true || auth()->user()->can('payroll-salary-advance-list-other') === true)) ))
+        @can( 'payroll-salary-advance-create-other' )
             <div class="col-md-12">
                 <div class="mb-3">
                     <label class="form-label">Apply For</label>

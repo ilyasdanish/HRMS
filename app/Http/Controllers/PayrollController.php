@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Services\EmployeeServices;
 use App\Http\Services\PayrollServices;
 use App\Http\Services\PublicFunctions;
+use App\Models\AdvanceSalary;
 use App\Models\Attachments;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\ExpenseCategory;
+use App\Models\Expenses;
 use App\Models\Payroll;
 use App\Models\PayrollItems;
 use App\Models\Payslips;
@@ -41,6 +44,16 @@ class PayrollController extends Controller
     const APPROVE_PERMISSION = self::PERMISSION_NAME . '-approval';
     const SALARY_CHART_PERMISSION = 'payroll-salary-chart';
 
+
+    // Items
+    const PAYROLL_ITEMS_LIST_PERMISSION = 'payroll-items-list';
+
+    // Expenses
+
+    const PAYROLL_EXPENSES_LIST_PERMISSION = 'expenses-list-other';
+
+    // Advance
+    const PAYROLL_ADVANCE_LIST_PERMISSION = 'payroll-salary-advance-list-other';
     /**
      * @var Department
      */
@@ -101,7 +114,16 @@ class PayrollController extends Controller
     function __construct(Payroll $payroll, Department $department, Position $position, EmployeeServices $employeeServices, PublicFunctions $publicFunctions, PayrollServices $payrollServices)
     {
         $this->middleware('auth');
-        $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
+        $this->middleware('permission:' .
+            self::LIST_PERMISSION . '|' .
+            self::PAYROLL_ITEMS_LIST_PERMISSION . '|' .
+            self::PAYROLL_EXPENSES_LIST_PERMISSION . '|' .
+            self::PAYROLL_ADVANCE_LIST_PERMISSION . '|' .
+            self::ADD_PERMISSION . '|' .
+            self::EDIT_PERMISSION . '|' .
+            self::DELETE_PERMISSION,
+            ['only' => ['index', 'show']]
+        );
         $this->middleware('permission:' . self::ADD_PERMISSION, ['only' => ['create', 'store']]);
         $this->middleware('permission:' . self::EDIT_PERMISSION, ['only' => ['edit', 'update']]);
         $this->middleware('permission:' . self::DELETE_PERMISSION, ['only' => ['destroy']]);
@@ -127,6 +149,8 @@ class PayrollController extends Controller
      */
     public function index(Request $request): View
     {
+        $user  = auth()->user();
+        $currentEmployee  = $user->employee;
         $permissionCreate = self::ADD_PERMISSION;
         $permissionEdit = self::EDIT_PERMISSION;
         $permissionDelete = self::DELETE_PERMISSION;
@@ -135,12 +159,15 @@ class PayrollController extends Controller
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
 
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
+
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
         $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
 
         $routeName = $this->routeName;
-        $pageTitle = "Payroll Management";
+        $pageTitle = "Payroll";
+        $pageDescription = "Page description goes here...";
 
         $formAction = $request['formAction'];
 
@@ -148,8 +175,27 @@ class PayrollController extends Controller
         $regions = $this->employeeServices->getRegions();
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 
+
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0]);
+        }else{
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+            $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                ->whereNotIn('status', [0]);
+        }
+
+        // Include the specific employee (e.g., for editing a record)
+        if (!empty($row)) {
+            $employees->orWhere('id', $row->employee_id);
+        }
+
+        $employees = $employees->orderBy('employment_id')->get();
+
+
         $isUpdate = false;
         $row = null;
+
+
         if($formAction == 'create_new' || $formAction == 'edit'){
             $viewPage = "pages.{$this->viewName}.create";
             $pageTitle = "Generate Salary";
@@ -160,6 +206,10 @@ class PayrollController extends Controller
             }
         }
 
+        $fileTypes = $this->publicFunctions->getFileTypes();
+
+        $expenseStatuses = $this->payrollServices->getExpenseStatuses();
+        $expenseCategories = ExpenseCategory::all();
         return view($viewPage,
             compact(
                 'permissionCreate',
@@ -171,12 +221,19 @@ class PayrollController extends Controller
                 'routeGetData',
                 'routeName',
                 'pageTitle',
+                'pageDescription',
                 'isAdmin',
                 'canEdit',
                 'row',
                 'currentRegion',
+                'currentEmployee',
                 'regions',
+                'employees',
                 'isUpdate',
+                'fileTypes',
+                'expenseStatuses',
+                'routeDeleteAttachment',
+                'expenseCategories',
             )
         );
     }
@@ -473,7 +530,7 @@ class PayrollController extends Controller
      */
     public function destroy(string $uuid, Request $request)
     {
-        $row = $this->_dbModel::with(['payrollMetas', 'region', 'user', 'payslips.meta', 'payslips.employee'])->where('uuid', $uuid);
+        $row = $this->_dbModel::with(['payrollMetas', 'region', 'user', 'payslips.meta', 'payslips.employee'])->where('uuid', $uuid)->firstOrFail();
 
         // First need to change related items for payroll_items and advance_salary
 
@@ -587,7 +644,7 @@ class PayrollController extends Controller
 
         $canApprove =  $isAdmin || $user->can($permissionApprove);
 
-        $payslip = Payslips::with(['payroll', 'meta', 'employee'])
+        $payslip = Payslips::with(['payroll', 'payroll.region', 'meta', 'employee'])
             ->where('uuid', trim($uuid))
             ->firstOrFail();
 
@@ -597,6 +654,26 @@ class PayrollController extends Controller
         $payrollItems = collect();
         if (!empty($itemIds)) {
             $payrollItems = PayrollItems::whereIn('id', $itemIds)->get();
+        }
+
+        // Advance Salary
+        $advanceSalaryMeta = $payslip->meta->firstWhere('meta_key', 'advance_salary_ids');
+        $advanceSalaryIds = $advanceSalaryMeta ? json_decode($advanceSalaryMeta->meta_value, true) : [];
+
+        $advanceSalaries = collect();
+        $advanceSalariesAmount = 0;
+        if (!empty($advanceSalaryIds)) {
+            $advanceSalaries = AdvanceSalary::whereIn('id', $advanceSalaryIds)->get();
+            $advanceSalariesAmount = $advanceSalaries->pluck('amount')->sum();
+        }
+
+        // Expenses
+        $expensesMeta = $payslip->meta->firstWhere('meta_key', 'expense_ids');
+        $expenseIds = $expensesMeta ? json_decode($expensesMeta->meta_value, true) : [];
+
+        $expenses = collect();
+        if (!empty($expenseIds)) {
+            $expenses = Expenses::whereIn('id', $expenseIds)->get();
         }
 
 
@@ -614,6 +691,11 @@ class PayrollController extends Controller
 
         if($totalItemsDeductions > 0){
             $totalDeductions->push($totalItemsDeductions);
+        }
+
+        // Advance Salaries
+        if($advanceSalariesAmount > 0){
+            $totalDeductions->push($advanceSalariesAmount);
         }
 
         $totalUnPaidLeaves = collect();
@@ -640,6 +722,10 @@ class PayrollController extends Controller
         $routeName = $this->routeName;
         $pageTitle = "Employee salary chart for " . date('F, Y', strtotime($payslip->payroll->name));
         $viewPage = "pages.{$this->viewName}.payslip";
+
+
+        // Date
+        $endOfMonth = Carbon::parse($payslip->payroll->approved_date ?? $payslip->payroll->generated_date)->endOfMonth();
         return view($viewPage,
             compact(
 
@@ -657,7 +743,10 @@ class PayrollController extends Controller
                 'totalAdditions',
                 'employeeFields',
                 'netSalaryInWords',
-                'totalUnPaidLeaves'
+                'totalUnPaidLeaves',
+                'endOfMonth',
+                'advanceSalaries',
+                'expenses',
             )
         );
     }

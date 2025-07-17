@@ -8,7 +8,7 @@
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-outline-secondary btn-sm mb-2" href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-outline-secondary btn-sm mb-2" href="{{ route('payroll.home') }}"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>
