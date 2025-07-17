@@ -21,6 +21,10 @@ class ExpenseCategory extends Model
         'name'
     ];
 
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expenses::class, 'category_id');
+    }
 
     protected static function boot()
     {
