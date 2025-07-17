@@ -44,11 +44,11 @@
                 @foreach ( $menuItems as $item )
                     @php
                         $visibleChildren = collect($item['children'] ?? [])->filter(function ($child) {
-                            return !isset($child['capability']) || auth()->user()->can($child['capability']);
+                            return !isset($child['capability']) || auth()->user()->canAny($child['capability']);
                         });
 
                         $hasVisibleChildren = isset($item['children']) && $visibleChildren->isNotEmpty();
-                        $showParent = $hasVisibleChildren || (!isset($item['children']) && (!isset($item['capability']) || auth()->user()->can($item['capability'])));
+                        $showParent = $hasVisibleChildren || (!isset($item['children']) && (!isset($item['capability']) || auth()->user()->canAny($item['capability'])));
 
                         $parentLink = !empty($item['link_route']) ? route($item['link_route']) : '#';
                         $isActive = menuHasActiveLink([$item], $currentUrl) ? 'mm-active' : '';

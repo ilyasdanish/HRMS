@@ -25,7 +25,16 @@
     @yield('custom-scripts-head')
 </head>
 @auth
-    <body class="fixed sidebar-mini user-loggedIn">
+    @php
+        $user = auth()->user();
+        $roleClass = '';
+
+        if ($user && $user->roles->contains('color', 'admin')) {
+            $roleClass = 'supper-admin';
+        }
+    @endphp
+
+    <body class="fixed sidebar-mini user-loggedIn {{ $roleClass }}">
 @endauth
 @guest
     <body class="fixed sidebar-mini">
