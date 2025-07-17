@@ -414,22 +414,25 @@ function showToast(message, type){
     }
 }
 
-function hideBootstrapModel( modelEl, state='show' ){
-    if( modelEl ) {
-        var modal = bootstrap.Modal.getInstance( modelEl ) // Returns a Bootstrap modal instance
-        if( state == 'show' ){
-            //console.log('Show popup model');
-            modal.show()
-        }else if( state == 'hide' ){
-            //console.log('Hide popup model');
-            modal.hide()
-        }else{
-            //console.log('Toggle popup model');
-            modal.toggle()
+function hideBootstrapModel(modelEl, state = 'show') {
+    if (modelEl) {
+        let modal = bootstrap.Modal.getInstance(modelEl);
+
+        // If modal instance doesn't exist, create it
+        if (!modal) {
+            modal = new bootstrap.Modal(modelEl);
         }
 
+        if (state === 'show') {
+            modal.show();
+        } else if (state === 'hide') {
+            modal.hide();
+        } else {
+            modal.toggle();
+        }
     }
 }
+
 
 // AJAX call as a Promise
 function ajaxCall(data, method, url, processData = true, contentType = 'application/x-www-form-urlencoded') {
