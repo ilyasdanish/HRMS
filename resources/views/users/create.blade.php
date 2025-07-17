@@ -9,7 +9,7 @@
             </div>
             <div class="text-end">
                 <div class="actions">
-                    <a class="btn btn-outline-secondary btn-sm mb-2" href="<?php echo e(route('settings.users.roles')); ?>"><i class="fa fa-arrow-left"></i> Back</a>
+                    <a class="btn btn-primary-soft btn-sm mb-2" href="<?php echo e(route('settings.users.roles')); ?>"><i class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@
 
         </div>
         <div class="card-footer">
-            <button type="submit" class="btn btn-outline-success mt-2 mb-3"><i class="fa-solid fa-floppy-disk"></i> <?php echo e(isset($user) && $user->id ? "Update" : "Submit"); ?></button>
+            <button type="submit" class="btn btn-primary mt-2 mb-3"><?php echo e(isset($user) && $user->id ? "Update" : "Submit"); ?></button>
         </div>
     </form>
 </div>
