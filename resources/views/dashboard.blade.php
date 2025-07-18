@@ -165,6 +165,71 @@
                         }
                     });
                 }
+
+                // Upcoming holidays
+                let holidayDataTable = $('#holidayDataTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    paging: false,
+                    info: false,
+                    ordering: false,
+                    searching: false,
+                    ajax: {
+                        url: '{{ route('holiday.latest') }}',
+                        data: function (d) {
+                            d.region_id = $('#holiday_region_filter').val(); // assume you have a select dropdown
+                        }
+                    },
+                    columns: [
+                        { data: 'name', name: 'name', className: "fs-13" },
+                        { data: 'date_range', name: 'date_range', className: "fs-10 text-end text-right" },
+                        // add more columns as needed
+                    ]
+                });
+
+                // reload DataTable when region filter changes
+                $('#holiday_region_filter').on('change', function () {
+                    holidayDataTable.ajax.reload();
+                });
+
+                // Upcoming birthdays
+                $('#birthdayDataTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    paging: false,
+                    info: false,
+                    ordering: false,
+                    searching: false,
+                    ajax: {
+                        url: '{{ route("dashboard.birthdays") }}',
+                    },
+                    columns: [
+                        { data: 'employee', name: 'employee' },
+                    ],
+                    language: {
+                        emptyTable: "No birthdays found"
+                    }
+                });
+
+                // Team Members
+                $('#teamMembersDataTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    paging: false,
+                    info: false,
+                    ordering: false,
+                    searching: false,
+                    ajax: {
+                        url: '{{ route("dashboard.teams") }}',
+                    },
+                    columns: [
+                        { data: 'employee', name: 'employee' },
+                    ],
+                    language: {
+                        emptyTable: "No member found"
+                    }
+                });
+
             });
         });
     </script>

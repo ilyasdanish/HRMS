@@ -146,11 +146,11 @@
                     // Toggle required class and star
                     if (config.required == 1) {
                         input.addClass('required-field');
-                        input.prop('required', true);
+                        //input.prop('required', true);
                         requiredStar.show();
                     } else {
                         input.removeClass('required-field');
-                        input.prop('required', false);
+                        //input.prop('required', false);
                         requiredStar.hide();
                     }
                 });

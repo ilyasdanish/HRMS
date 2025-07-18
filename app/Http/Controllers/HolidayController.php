@@ -174,6 +174,62 @@ class HolidayController extends Controller
         }
     }
 
+    public function getLatest(Request $request)
+    {
+        $regionId = $request->input('region_id');
+        $today = Carbon::today();
+
+        $holidaysQuery = Holiday::where(function ($query) use ($regionId) {
+            $query->whereHas('regions', function ($q) use ($regionId) {
+                $q->where('regions.id', $regionId);
+            })
+                ->orWhereDoesntHave('regions'); // holidays with no region
+        });
+
+        // Upcoming or ongoing
+        $upcoming = (clone $holidaysQuery)
+            ->where(function ($query) use ($today) {
+                $query->where('start_date', '>=', $today)
+                    ->orWhere(function ($q) use ($today) {
+                        $q->where('start_date', '<=', $today)
+                            ->where('end_date', '>=', $today);
+                    });
+            })
+            ->orderBy('start_date', 'asc')
+            ->limit(5)
+            ->get();
+
+        // Fallback: latest 5 past holidays
+        if ($upcoming->isEmpty()) {
+            $upcoming = (clone $holidaysQuery)
+                ->where('end_date', '<', $today)
+                ->orderBy('start_date', 'desc')
+                ->limit(5)
+                ->get();
+        }
+
+        return DataTables::of($upcoming)
+            ->addColumn('date_range', function ($holiday) {
+                // Calculate requested leave days
+                $requestedDays = Carbon::createFromFormat('Y-m-d', $holiday->start_date)
+                        ->diffInDays(Carbon::createFromFormat('Y-m-d', $holiday->end_date)) + 1;
+                //return $requestedDays > 1 ? $requestedDays . ' Days' : $requestedDays . ' Day';
+                if($requestedDays > 1) {
+                    return Carbon::parse($holiday->start_date)->format('d M') .
+                        ' - ' .
+                        Carbon::parse($holiday->end_date)->format('d M') .
+                        ' - ' .
+                        Carbon::parse($holiday->start_date)->format('D') .
+                        ' - ' .
+                        $requestedDays . ' Days';
+                }
+                return Carbon::parse($holiday->start_date)->format('d M - D') .
+                    ' - ' .
+                    $requestedDays . ' Day';
+            })
+            ->make(true);
+    }
+
     /**
      * Save or update region data for DataTable via AJAX.
      *

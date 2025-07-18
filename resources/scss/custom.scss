@@ -3380,7 +3380,7 @@ table.dataTable {
     }
 }
 
-.nav-tabs {
+.nav-tabs:not(.old-style) {
     .nav-link{
         border-radius: 0;
         border-width: 0;
@@ -3484,4 +3484,20 @@ transition: width 0.3s ease;
     z-index: 9999 !important;
 }
 
+}
+
+
+.bottom-overlay{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    content: '';
+    height: 100%;
+    width: 100%;
+    --bs-bg-opacity: .65;
+    --bs-secondary-rgb: 0,0,0;
+    background: linear-gradient(to bottom,  rgba(0,0,0,0) 0%,rgba(var(--bs-secondary-rgb), var(--bs-bg-opacity)) 100%);
+    z-index: 1;
 }

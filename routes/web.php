@@ -22,6 +22,7 @@ use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\LeaveTypesController;
 use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollItemsController;
 use App\Http\Controllers\PolicyController;
@@ -342,6 +343,7 @@ Route::group([
 ], function ($router) {
     Route::get('/', [HolidayController::class , 'index'])->name('holidays');
     Route::get('/list', [HolidayController::class , 'index'])->name('holiday.list');
+    Route::get('/latest', [HolidayController::class , 'getLatest'])->name('holiday.latest');
     Route::get('/list/view/{id}', [HolidayController::class , 'index'])->name('holiday.view');
     Route::get('/create', [HolidayController::class , 'create'])->name('holiday.create');
     Route::post('/store', [HolidayController::class , 'store'])->name('holiday.store');
@@ -626,7 +628,10 @@ Route::group([
     'prefix' => 'dashboard',
 ], function ($router) {
     Route::get('/', [DashboardController::class , 'index'])->name('dashboard.home');
+    Route::get('/upcoming-birthdays', [DashboardController::class , 'getUpcomingBirthdays'])->name('dashboard.birthdays');
+    Route::get('/team-members', [DashboardController::class , 'getTeamMembers'])->name('dashboard.teams');
 });
+
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
