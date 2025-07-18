@@ -632,6 +632,13 @@ Route::group([
     Route::get('/team-members', [DashboardController::class , 'getTeamMembers'])->name('dashboard.teams');
 });
 
+Route::group([
+    'prefix' => 'onboarding',
+], function ($router) {
+    Route::get('/', [OnboardingController::class , 'index'])->name('onboarding.home');
+
+});
+
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 

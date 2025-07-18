@@ -294,7 +294,7 @@ use Yajra\DataTables\Facades\DataTables;
         );
     }
 
-    public function profile(Request $request, $id = null):view
+    public function profileInfo(Request $request, $id = null): array
     {
         if(!$id)
             $id = auth()->user()->employee_id;
@@ -371,7 +371,7 @@ use Yajra\DataTables\Facades\DataTables;
 
         $pageTitle = "Edit Employee";
 
-        return view("pages.{$this->viewName}.profile", compact(
+        return compact(
             'row',
             'pageTitle',
             'routeStore',
@@ -393,7 +393,14 @@ use Yajra\DataTables\Facades\DataTables;
             'permissionCreate',
             'permissionEdit',
             'permissionDelete'
-        ));
+        );
+    }
+
+    public function profile(Request $request, $id = null):view
+    {
+        $allFields = $this->profileInfo($request, $id);
+
+        return view("pages.{$this->viewName}.profile", $allFields);
     }
 
     /**

@@ -97,7 +97,7 @@ class DashboardController extends Controller
 
         if (! $section) {
             $checklist->sections()->create([
-                'name' => $user->name . '--' . 'dashboard--section',
+                'name' => 'To-do list',
                 'user_id' => $user->id,
                 'is_employee' => 1,
                 'uuid' => Str::uuid(),

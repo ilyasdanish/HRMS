@@ -248,6 +248,7 @@ class MenuService
                     [
                         'icon' => 'fa-hand-holding-heart',
                         'title' => 'My onboarding',
+                        'link_route' => 'onboarding.home',
                     ],
                     [
                         'icon' => 'fa-clock',
