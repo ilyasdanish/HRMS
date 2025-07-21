@@ -81,7 +81,7 @@
                                 <div class="selectBoxDropdown"
                                      data-bs-ajax-url="{{ $routeGetSelect2Route ?? "" }}"
                                      data-bs-ajax-method="GET">
-                                    @include('partials.selectbox', ['values' => $banks, 'select_name' => 'bank_id', 'selected_value' => $currentEmployee->region_id])
+                                    @include('partials.selectbox', ['values' => $banks, 'select_name' => 'bank_id', 'selected_value' => $currentEmployee->bank_id])
                                 </div>
                             </div>
                         </div>

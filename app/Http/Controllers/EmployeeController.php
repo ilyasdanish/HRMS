@@ -744,6 +744,7 @@ use Yajra\DataTables\Facades\DataTables;
             'account_number' => 'nullable|string|max:255',
             'iban_num' => 'nullable|string|max:255',
             'branch_address' => 'nullable|string|max:255',
+            'swift_code' => 'nullable|string|max:255',
         ]);
 
         // Check eligibility
@@ -999,14 +1000,48 @@ use Yajra\DataTables\Facades\DataTables;
         $banks = Bank::orderBy('name')->get()->pluck('name', 'id')->toArray();
         $pageTitle = 'Employee Changes List';
         $routeName = $this->routeName;
-        return view("pages.{$this->viewName}.changes", compact(
-            'rows',
-            'pageTitle',
-            'banks',
-            'userHasPermission',
-            'routeName',
-            'canEdit'
-        ));
+        return DataTables::of($rows)
+            ->addIndexColumn() // Automatically adds a serial number column
+            ->addColumn('employee', function ($row) {
+                return $row->employee?->full_name ?? 'N/A';
+            })
+            ->addColumn('user', function ($row) {
+                return $row->user->employee->full_name ?? "N/A";
+            })
+            ->addColumn('approver', function ($row) {
+                return $row->approver->employee->full_name ?? 'N/A'; // Escape for HTML
+            })
+            ->addColumn('created_on', function ($row) {
+                return date('jS M, Y', strtotime($row->created_at));
+            })
+            ->addColumn('status', function ($row) {
+                $status = '<span class="badge bg-warning">Pending</span>';
+                if($row->status == 'approved') {
+                    $status = '<span class="badge bg-success">'.ucfirst($row->status).'</span>';
+                }else if($row->status == 'rejected' || $row->status == 'canceled') {
+                    $status = '<span class="badge bg-danger">'.ucfirst($row->status).'</span>';
+                }
+
+                return $status;
+            })
+            ->addColumn('action', function ($row) use($userHasPermission) {
+                $actions = '';
+                if ($userHasPermission) {
+                    $actions .= '<a href="' . route("{$this->routeName}.approval.view", $row->id) . '"
+                        class="btn btn-primary-soft btn-sm me-1"
+                        >
+                            <i class="fa fa-eye"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="View Requested Changes">
+
+                            </i>
+                        </a>';
+                }
+                return $actions;
+            })
+            ->rawColumns(['status', 'action']) // Allow raw HTML in action column
+            ->make(true);
     }
 
     public function approveChanges ($id, Request $request): RedirectResponse
@@ -1078,7 +1113,7 @@ use Yajra\DataTables\Facades\DataTables;
             $routeBackToList = "dashboard.home";
         }
 
-        return redirect()->route($routeBackToList)
+        return redirect()->back()
             ->with('success','Record updated successfully');
     }
 

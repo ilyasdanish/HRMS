@@ -10,7 +10,7 @@
             <div class="text-end">
                 <div class="actions">
                     <a class="btn btn-outline-secondary btn-sm mb-2"
-                       href="{{ $routeBackToList ?? 'javascript:history.go(-1);' }}"><i
+                       href="{{ route('employee.list') }}"><i
                             class="fa fa-arrow-left"></i> Back</a>
                 </div>
             </div>
@@ -39,7 +39,7 @@
                         $fieldNewValue = $value;
                         if($field === 'bank_id'){
                             $fieldName = 'Bank';
-                            $fieldOldValue = $row->employee->bank->name;
+                            $fieldOldValue = $row->employee->bank?->name;
                             $fieldNewValue = $banks[$value];
                         }
                     @endphp
