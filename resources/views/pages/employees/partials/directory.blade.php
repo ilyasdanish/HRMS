@@ -84,7 +84,7 @@
                 <div class="d-flex align-items-center">
                     @if( isset($row->meta_fields['profile_image']) )
                         <a href="{{ $employeeUrl }}" class="avatar avatar-md">
-                            <img src="{{ $row->meta_fields['profile_image'] }}"
+                            <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->meta_fields['profile_image'])]) }}"
                                  class="img-fluid rounded-circle" alt="{{ $row->full_name }}">
                         </a>
                     @else

@@ -70,9 +70,11 @@
 <!-- #END# Page Loader -->
 <div class="wrapper">
     @auth
-        @include('partials.sidebar')
-    @endauth
-    @auth
+        @if( $roleClass ==  'supper-admin' )
+            @include('partials.sidebar')
+        @else
+            @include('partials.employee-sidebar')
+        @endif
         <!-- Page Content  -->
         <div class="content-wrapper">
             <div class="main-content">

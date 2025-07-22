@@ -23,6 +23,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -141,11 +142,11 @@ class AttendanceController extends Controller
         $isSelfCreate = !(($isAdmin === true || $user->can($permissionOtherCreate) === true) );
 
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                ->where('status', 1);
+                ->whereNotIn('status', [0]);
 
             if($currentEmployee && $isSelf && $user->cannot($permissionOtherCreate)){
                 $employeesQuery->where('id', $currentEmployee->id);
@@ -260,15 +261,15 @@ class AttendanceController extends Controller
                 })
                 ->addColumn('employee', function ($row) use ($isSelf){
                     if($isSelf) return '';
-                    if( isset($row->employee->meta_fields['profile_image'] ) ):
-                        $image = $row->employee->meta_fields['profile_image'];
+                    if( !empty($row->employee->meta_fields['profile_image'] ) ):
+                        $image = URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->employee->meta_fields['profile_image'])]);
                         $img =  '<a href="#" class="avatar avatar-md">
                                     <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $row->employee->full_name . '">
                                 </a>';
                     else:
-                        $img = `<div class="d-flex align-items-center justify-content-center avatar avatar-xl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
+                        $img = '<div class="d-flex align-items-center justify-content-center avatar avatar-md rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
                                     <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>`;
+                                </div>';
                     endif;
                     return '<div class="d-flex align-items-center">' . $img . '
                             <div class="ms-2">

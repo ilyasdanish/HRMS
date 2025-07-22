@@ -24,40 +24,23 @@ class AuthController extends Controller
 
 {
 
-    /**
 
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function index()
 
     {
+
+
         if(Auth::check()){
+
+
 
             return redirect(route("dashboard.home"))->withSuccess('Welcome back ' . Auth::user()->name);
 
         }
-
         return view('auth.login');
 
     }
-
-
-
-    /**
-
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function registration()
 
@@ -69,15 +52,6 @@ class AuthController extends Controller
 
 
 
-    /**
-
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function postLogin(Request $request)
 
@@ -111,15 +85,7 @@ class AuthController extends Controller
 
 
 
-    /**
 
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function postRegistration(Request $request)
 
@@ -149,15 +115,7 @@ class AuthController extends Controller
 
 
 
-    /**
 
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function dashboard()
 
@@ -177,15 +135,7 @@ class AuthController extends Controller
 
 
 
-    /**
 
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function create(array $data)
 
@@ -205,15 +155,7 @@ class AuthController extends Controller
 
 
 
-    /**
 
-     * Write code on Method
-
-     *
-
-     * @return response()
-
-     */
 
     public function logout() {
 

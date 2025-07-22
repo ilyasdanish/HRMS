@@ -99,7 +99,7 @@ class CompanySurveyController extends Controller
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
 
-        $routeDeleteAttachment = route("{$this->routeName}.attachment.destroy", ["attachment_id"]);
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
@@ -184,6 +184,10 @@ class CompanySurveyController extends Controller
                             data-bs-title="' . e($row->title) . '"
                             data-bs-start="' . e($row->start) . '"
                             data-bs-end="' . e($row->end) . '"
+                            data-bs-sent_to_employee="' . e($row->sent_to_employee) . '"
+                            data-bs-initial_sent_out_date="' . e($row->initial_sent_out_date) . '"
+                            data-bs-repeat_period="' . e($row->repeat_period) . '"
+                            data-bs-visibility_days="' . e($row->visibility_days) . '"
                             data-bs-template-id="' . e($row->template_id) . '"
                             data-bs-form-data="' . e($row->form_data) . '"
                         >
@@ -232,6 +236,10 @@ class CompanySurveyController extends Controller
             'form_data' => 'nullable|json',
             'start' => 'nullable|date',
             'end' => 'nullable|date|after_or_equal:start',
+            'sent_to_employee' => 'nullable',
+            'initial_sent_out_date' => 'nullable|date',
+            'repeat_period' => 'nullable|string',
+            'visibility_days' => 'nullable|integer',
         ], [
             // Custom error messages
             'title.required' => 'The title field is required.',

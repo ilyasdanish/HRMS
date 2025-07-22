@@ -77,6 +77,39 @@
                             @include('pages.employees.profile-cards.bank-info')
                         </div>
                     </div>
+                    <div class="card mb-4">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <h6 class="fs-14 mb-0">Emergency Contact</h6>
+                            <div class="d-flex">
+                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"
+                                   data-bs-target="#edit_emergency"><i class="ti ti-edit"></i></a>
+                                <a href="#"
+                                   class="d-flex align-items-center collapse-arrow text-dark"
+                                   data-bs-toggle="collapse" data-bs-target="#emergenctContactInfo"
+                                   aria-expanded="true" aria-controls="emergenctContactInfo">
+                                    <i class="ti ti-chevron-down fs-18"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body collapse show" id="emergenctContactInfo">
+                            @include('pages.employees.profile-cards.emergency-contact')
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Onboarding Documents -->
+            <div class="row">
+                <div class="col-12">
+                    <table id="obDataTable" class="table nowrap table-hover  align-middle dataTable no-footer">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Signed Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                    </table>
                 </div>
             </div>
         </div>
@@ -246,69 +279,84 @@
                     });
                 }
 
-                // Upcoming holidays
-                {{--let holidayDataTable = $('#holidayDataTable').DataTable({--}}
-                {{--    processing: true,--}}
-                {{--    serverSide: true,--}}
-                {{--    paging: false,--}}
-                {{--    info: false,--}}
-                {{--    ordering: false,--}}
-                {{--    searching: false,--}}
-                {{--    ajax: {--}}
-                {{--        url: '{{ route('holiday.latest') }}',--}}
-                {{--        data: function (d) {--}}
-                {{--            d.region_id = $('#holiday_region_filter').val(); // assume you have a select dropdown--}}
-                {{--        }--}}
-                {{--    },--}}
-                {{--    columns: [--}}
-                {{--        { data: 'name', name: 'name', className: "fs-13" },--}}
-                {{--        { data: 'date_range', name: 'date_range', className: "fs-10 text-end text-right" },--}}
-                {{--        // add more columns as needed--}}
-                {{--    ]--}}
-                {{--});--}}
+                // Onboarding documents
+                let obDataTable = $('#obDataTable').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    paging: false,
+                    info: false,
+                    ordering: false,
+                    searching: false,
+                    ajax: {
+                        url: '{{ route('onboarding.documents', ['onboarding-document']) }}',
+                    },
+                    columns: [
+                        { data: 'name', name: 'name' },
+                        { data: 'signed_date', name: 'signed_date' },
+                        { data: 'status', name: 'status', orderable: false, searchable: false },
+                        { data: 'action', name: 'action', orderable: false, searchable: false },
+                    ]
+                });
 
-                // reload DataTable when region filter changes
-                // $('#holiday_region_filter').on('change', function () {
-                //     holidayDataTable.ajax.reload();
-                // });
+                $(document).on('change', 'input[type="file"]', function () {
+                    const $el = $(this);
+                    const $maxFileSize = $el.data('max-size') ?? 1;
+                    let file = this.files[0];
+                    if (file) {
+                        // Validate file type
+                        const allowedTypes = [
+                            'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+                            'application/pdf',
+                            'application/msword', // .doc
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+                            'text/plain' // .txt
+                        ];
 
-                // Upcoming birthdays
-                {{--$('#birthdayDataTable').DataTable({--}}
-                {{--    processing: true,--}}
-                {{--    serverSide: true,--}}
-                {{--    paging: false,--}}
-                {{--    info: false,--}}
-                {{--    ordering: false,--}}
-                {{--    searching: false,--}}
-                {{--    ajax: {--}}
-                {{--        url: '{{ route("dashboard.birthdays") }}',--}}
-                {{--    },--}}
-                {{--    columns: [--}}
-                {{--        { data: 'employee', name: 'employee' },--}}
-                {{--    ],--}}
-                {{--    language: {--}}
-                {{--        emptyTable: "No birthdays found"--}}
-                {{--    }--}}
-                {{--});--}}
+                        // Validate file type
+                        if (!allowedTypes.includes(file.type)) {
+                            showToast('Invalid file type. Allowed: PDF, DOC, DOCX, TXT, images.', 'error');
+                            $el.val('');
+                            return;
+                        }
 
-                // Team Members
-                {{--$('#teamMembersDataTable').DataTable({--}}
-                {{--    processing: true,--}}
-                {{--    serverSide: true,--}}
-                {{--    paging: false,--}}
-                {{--    info: false,--}}
-                {{--    ordering: false,--}}
-                {{--    searching: false,--}}
-                {{--    ajax: {--}}
-                {{--        url: '{{ route("dashboard.teams") }}',--}}
-                {{--    },--}}
-                {{--    columns: [--}}
-                {{--        { data: 'employee', name: 'employee' },--}}
-                {{--    ],--}}
-                {{--    language: {--}}
-                {{--        emptyTable: "No member found"--}}
-                {{--    }--}}
-                {{--});--}}
+                        // Validate file size
+                        if (file.size > $maxFileSize * 1024 * 1024) {
+                            showToast('File too large. Max size: ' + $maxFileSize + 'MB.', 'error');
+                            return;
+                        }
+
+                        // Prepare AJAX upload
+                        const formData = new FormData();
+                        formData.append('attachment', file);
+
+                        const uploadUrl = $el.data('url');
+
+                        const method = 'POST';
+
+                        ajaxCall(formData, method, uploadUrl)
+                            .done(function (response) {
+                                if (response.success) {
+                                    showToast(response.message, 'success');
+                                    console.log(obDataTable);
+                                    obDataTable.ajax.reload();
+                                } else {
+                                    showToast(response.message, 'error');
+                                }
+                            }).fail(function (xhr, status, error) {
+                            if (xhr.status === 422) {
+                                // Validation error
+                                var errors = xhr.responseJSON.errors;
+                                for (var field in errors) {
+                                    console.error('Error: ', errors[field].join(", "));
+                                    showToast('Error: ' + errors[field].join(", "), 'error');
+                                }
+                            } else {
+                                console.error('Error: ', error);
+                                showToast('Something went wrong!', 'error');
+                            }
+                        });
+                    }
+                });
 
             });
         });

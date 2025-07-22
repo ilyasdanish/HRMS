@@ -2,27 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\DocumentServices;
 use App\Http\Services\EmployeeServices;
+use App\Models\Attachments;
 use App\Models\Bank;
 use App\Models\Checklists;
+use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
 use App\Models\Region;
+use App\Models\SignedDocuments;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class OnboardingController extends Controller
 {
     protected EmployeeServices $employeeServices;
+    protected DocumentServices $documentServices;
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct(EmployeeServices $employeeServices)
+    public function __construct(EmployeeServices $employeeServices, DocumentServices $documentServices)
     {
         $this->middleware('auth');
         $this->employeeServices = $employeeServices;
+        $this->documentServices = $documentServices;
     }
 
     /**
@@ -58,7 +66,7 @@ class OnboardingController extends Controller
         $employee = array_merge($employee->toArray(), $metaFields);
 
         if (!empty($employee['profile_image'])) {
-            $employee['profile_image'] = Storage::url($employee['profile_image']); // Generates the public URL
+            //$employee['profile_image'] = Storage::url($employee['profile_image']); // Generates the public URL
             // Use $fileUrl in your view or response
         }
 
@@ -116,6 +124,48 @@ class OnboardingController extends Controller
         }
 
         return $checklist;
+    }
+
+    public function getSignedDocuments($type, Request $request){
+        return $this->documentServices->getEmployeeDocumentsData($type, $request);
+    }
+
+    public function uploadSignedDocuments($id, Request $request){
+        $request->validate([
+            // Attachments validation
+            'attachments' => 'nullable|array', // Ensure attachments is an array
+            'attachments.*' => 'file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx|max:5120', // Each file must be a valid type and max 2MB
+        ]);
+
+        $document = Documents::where('uuid', $id)->first();
+
+        $row = SignedDocuments::updateOrCreate([
+            'document_id' => $document->id,
+            'user_id' => auth()->user()->id,
+            'status' => 1,
+            'signed_date' => now()
+        ]);
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
+            $path = $file->storeAs('uploads/documents/attachments', $filename);
+
+            $files= [
+                'record_id' => $row->id,
+                'filename' => $file->getClientOriginalName(),
+                'path' => $path,
+                'type' => 'signed_documents',
+                'filetype' => $file->getClientMimeType(),
+            ];
+            Attachments::create($files);
+        }
+
+        if ($row && $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Uploaded successfully']);
+        }
+        return redirect()->back()
+            ->with('success','Uploaded successfully');
     }
 
 }

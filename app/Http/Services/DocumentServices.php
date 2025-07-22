@@ -6,7 +6,9 @@ namespace App\Http\Services;
 
 use App\Models\Attachments;
 use App\Models\Documents;
+use App\Models\Employee;
 use App\Models\Region;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,7 +163,7 @@ class DocumentServices
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) . '"
                                     target="_blank"
                                     class="btn btn-success-soft btn-sm me-1"
                                     data-bs-toggle="tooltip"
@@ -188,6 +190,9 @@ class DocumentServices
                                 'id' => $file->id,
                                 'filename' => $file->filename,
                                 'path' => $file->path,
+                                'secure_url' => URL::signedRoute('secure.image.preview.direct', [
+                                    'path' => encrypt($file->path),
+                                ]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }
@@ -253,6 +258,62 @@ class DocumentServices
                 ->make(true);
         }
     }
+
+    public function getEmployeeDocumentsData($type, Request $request)
+    {
+        if ($request->ajax()) {
+            $user = auth()->user();
+
+            $documents = $this->employeeServices
+                ->getDocumentsForEmployee($type)
+                ->load(['attachments', 'signedDocuments.attachments']);
+
+            return DataTables::of($documents)
+                ->addIndexColumn()
+                ->addColumn('status', function ($row) {
+                    $signed = $row->signedDocuments->first(); // Might still be null
+                    $statusVal = 'PENDING';
+                    $statusClass = 'warning';
+
+                    foreach ($this->statusesSigned as $key => $status) {
+                        if ($signed && $signed->status == $key) {
+                            $statusClass = $status[0];
+                            $statusVal = $status[1];
+                        }
+                    }
+
+                    return "<span class='px-2 fs-12 py-1 border rounded text-{$statusClass} border-{$statusClass}'>{$statusVal}</span>";
+                })
+                ->addColumn('signed_date', function ($row) {
+                    $signed = $row->signedDocuments->first();
+                    return $signed && $signed->signed_date
+                        ? Carbon::parse($signed->signed_date)->format('d M Y')
+                        : '-';
+                })
+                ->addColumn('action', function ($row) use ($type, $user) {
+                    $actions = '';
+
+                    $signed = $row->signedDocuments->first();
+                    $documentAttachment = $row->attachments->first();
+                    $signedDocumentAttachment = $signed?->attachments?->first();
+
+                    $formAction = route('upload.signed.document', [$row->uuid]);
+
+                    if ($signed && $signed->status === 1 && $signedDocumentAttachment) {
+                        $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $signedDocumentAttachment->uuid]) . '" class="btn btn-sm btn-primary-soft me-2" target="_blank"><i class="fas fa-eye"></i></a> ';
+                        $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $signedDocumentAttachment->uuid]) . '" class="btn btn-sm btn-primary-soft" target="_blank"><i class="fas fa-download"></i></a>';
+                    } elseif ($documentAttachment) {
+                        $actions .= '<a href="' . storage::url($documentAttachment->path) . '" class="btn btn-sm btn-primary-soft me-2" target="_blank"><i class="fas fa-download"></i></a>';
+                        $actions .= '<input type="file" data-url="'.$formAction.'" name="attachment" class="sr-only uploadAttachment" id="upload_' . $row->uuid . '"><label for="upload_' . $row->uuid . '" class="btn btn-primary-soft btn-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top"  title="Upload"><i class="fa fa-upload"></i></label>';
+                    }
+
+                    return $actions;
+                })
+                ->rawColumns(['status', 'action']) // No 'attachments' column in table
+                ->make(true);
+        }
+    }
+
     private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
     {
         $formatted = [];
@@ -319,7 +380,7 @@ class DocumentServices
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
                     $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
-                    $path = $file->storeAs('uploads/documents/attachments', $filename, 'public');
+                    $path = $file->storeAs('uploads/documents/attachments', $filename);
 
                     $files= [
                         'record_id' => $row->id,

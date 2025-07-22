@@ -51,7 +51,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->passport_copy )
-                            <a href="{{ $row->passport_copy}}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->passport_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -106,7 +106,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->national_id_copy )
-                            <a href="{{ $row->national_id_copy}}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->national_id_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -161,7 +161,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->visa_copy )
-                            <a href="{{ $row->visa_copy}}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->visa_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -216,7 +216,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->labour_card_copy )
-                            <a href="{{ $row->labour_card_copy}}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->labour_card_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -279,7 +279,7 @@
                         <div class="copyHistory {!! count($contractCopies) > 1 ? 'mt-2 w-100' : '' !!}">
                             @foreach( $contractCopies as $key => $copy )
                                 <div class="copyRow mb-2" id="copy_id_{{ $key }}">
-                                    <a href="{{ Storage::url($copy) }}" target="_blank"
+                                    <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($copy)]) }}" target="_blank"
                                        class="btn btn-primary-soft btn-sm me-1"
                                        data-bs-toggle="tooltip"
                                        data-bs-placement="top"
@@ -346,7 +346,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->policy_copy )
-                            <a href="{{ Storage::url($row->policy_copy) }}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->policy_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -401,7 +401,7 @@
                         </label>
                         <span class="status" ></span>
                         @if( $row && $row->license_copy )
-                            <a href="{{ $row->license_copy}}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->license_copy)]) }}" target="_blank"
                                class="btn btn-primary-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"
@@ -454,7 +454,7 @@
                                     </label>
                                     <span class="status" ></span>
                                     @if( $doc && !empty($doc['copy']))
-                                        <a href="{{ Storage::url($doc['copy']) }}" target="_blank"
+                                        <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($doc['copy'])]) }}" target="_blank"
                                            class="btn btn-primary-soft btn-sm me-1"
                                            data-bs-toggle="tooltip"
                                            data-bs-placement="top"

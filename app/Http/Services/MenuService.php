@@ -11,17 +11,19 @@ class MenuService
                 'icon' => 'fa-house-chimney',
                 'title' => 'Dashboard',
                 'link_route' => 'dashboard.home',
+                'dashboard' => 'manager',
             ],
-//            [
-//                'icon' => 'fa-bell',
-//                'title' => 'Notifications',
-//                'link_route' => 'notifications',
-//                'capability' => 'notifications-list',
-//            ],
+            [
+                'icon' => 'fa-house-chimney',
+                'title' => 'Dashboard',
+                'link_route' => 'dashboard.employee',
+                'dashboard' => 'employee',
+            ],
 
             [
                 'icon' => 'fa-users',
                 'title' => 'Employee Manager',
+                'dashboard' => 'manager',
                 'children' => [
                     [
                         'icon' => 'fa-heart',
@@ -65,6 +67,34 @@ class MenuService
 //                            // Add other child items here...
 //                        ],
 //                    ],
+                        [
+                            'icon' => 'fa-clock',
+                            'title' => 'Attendance',
+                            'link_route' => 'attendance.list',
+                            'capability' => 'attendance-list',
+                            'children' => [
+                                [
+                                    'title' => 'Monthly attendance',
+                                    'link_route' => 'attendances.monthly.create',
+                                    'capability' => 'attendance-monthly-create',
+                                ],
+                                // Add other child items here...
+                            ],
+                        ],
+                        [
+                            'icon' => 'fa-paper-plane',
+                            'title' => 'Leave',
+                            'link_route' => 'leave.list',
+                            'capability' => 'leave-list',
+                            'children' => [
+                                [
+                                    'title' => 'Holiday',
+                                    'link_route' => 'holiday.list',
+                                    'capability' => 'leave-holiday-list',
+                                ],
+                                // Add other child items here...
+                            ],
+                        ],
                         [
                         'icon' => 'fa-credit-card',
                         'title' => 'Payroll',
@@ -110,11 +140,12 @@ class MenuService
                         'icon' => 'fa-chart-line',
                         'title' => 'Performance',
 //                        'link_route' => 'employee.list',
-//                        'capability' => 'employee-list',
+                        'capability' => 'performance-list',
                     ],
                     [
                         'icon' => 'fa-industry',
                         'title' => 'Reports',
+                        'capability' => 'reports-list',
                         'children' => [
                             [
                                 'title' => 'Attendance report',
@@ -143,13 +174,13 @@ class MenuService
                         'icon' => 'fa-magnifying-glass',
                         'title' => 'Recruitment',
 //                        'link_route' => 'employee.list',
-//                        'capability' => 'employee-list',
+                        'capability' => 'recruitment-list',
                     ],
                     [
                         'icon' => 'fa-user-plus',
                         'title' => 'Development',
 //                        'link_route' => 'employee.list',
-//                        'capability' => 'employee-list',
+                        'capability' => 'development-list',
                     ],
                     [
                         'icon' => 'fa-gear',
@@ -244,6 +275,7 @@ class MenuService
             [
                 'icon' => 'fa-address-book',
                 'title' => 'My HR Hub',
+                'dashboard' => 'employee',
                 'children' => [
                     [
                         'icon' => 'fa-hand-holding-heart',

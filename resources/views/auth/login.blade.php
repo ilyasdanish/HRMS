@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', 'Login')
-
 @section('main-content')
 
     <main class="login-form position-absolute top-50 start-50 translate-middle w-75">

@@ -1,4 +1,4 @@
-<option value="{{ $value['id'] }}" {{ isset($value['selected']) && $value['selected'] ? "selected" : ""  }}>
+<option data-selected="{{$value['selected']}}" value="{{ $value['id'] }}" {{ isset($value['selected']) && $value['selected'] ? "selected" : ""  }}>
     {{ $value['name'] }}
 </option>
 

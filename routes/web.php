@@ -179,19 +179,6 @@ Route::group([
 });
 
 
-Route::group([
-    'prefix' => 'employee/positions',
-    'middleware' => 'auth',
-], function ($router) {
-    Route::get('/', [PositionController::class , 'index'])->name('position.list');
-    Route::get('/create', [PositionController::class , 'create'])->name('position.create');
-    Route::post('/store', [PositionController::class , 'store'])->name('position.store');
-    Route::get('/{id}/edit', [PositionController::class , 'edit'])->name('position.edit');
-    Route::put('/{id}', [PositionController::class, 'update'])->name('position.update');
-    Route::delete('/delete/{id}', [PositionController::class, 'destroy'])->name('position.destroy');
-    Route::get('/position-data', [PositionController::class , 'getAjaxData'])->name('position.data');
-    Route::post('/save-data', [PositionController::class , 'saveAjaxData'])->name('position.save.data');
-});
 
 Route::group([
     'prefix' => 'payroll',
@@ -336,6 +323,21 @@ Route::group([
     Route::get('/department-data', [DepartmentController::class , 'getAjaxData'])->name('department.data');
     Route::get('/refresh-select2-dropdown-data', [DepartmentController::class , 'getDepartmentSelectBox'])->name('department.select2.data');
     Route::post('/save-data', [DepartmentController::class , 'saveAjaxData'])->name('department.save.data');
+});
+
+
+Route::group([
+    'prefix' => 'settings/positions',
+    'middleware' => 'auth',
+], function ($router) {
+    Route::get('/', [PositionController::class , 'index'])->name('position.list');
+    Route::get('/create', [PositionController::class , 'create'])->name('position.create');
+    Route::post('/store', [PositionController::class , 'store'])->name('position.store');
+    Route::get('/{id}/edit', [PositionController::class , 'edit'])->name('position.edit');
+    Route::put('/{id}', [PositionController::class, 'update'])->name('position.update');
+    Route::delete('/delete/{id}', [PositionController::class, 'destroy'])->name('position.destroy');
+    Route::get('/position-data', [PositionController::class , 'getAjaxData'])->name('position.data');
+    Route::post('/save-data', [PositionController::class , 'saveAjaxData'])->name('position.save.data');
 });
 
 Route::group([
@@ -627,7 +629,10 @@ Route::group([
 Route::group([
     'prefix' => 'dashboard',
 ], function ($router) {
+    Route::get('/', [DashboardController::class , 'index'])->name('dashboard');
     Route::get('/', [DashboardController::class , 'index'])->name('dashboard.home');
+    Route::get('/manager', [DashboardController::class , 'index'])->name('dashboard.manager');
+    Route::get('/employee', [DashboardController::class , 'index'])->name('dashboard.employee');
     Route::get('/upcoming-birthdays', [DashboardController::class , 'getUpcomingBirthdays'])->name('dashboard.birthdays');
     Route::get('/team-members', [DashboardController::class , 'getTeamMembers'])->name('dashboard.teams');
 });
@@ -636,6 +641,8 @@ Route::group([
     'prefix' => 'onboarding',
 ], function ($router) {
     Route::get('/', [OnboardingController::class , 'index'])->name('onboarding.home');
+    Route::get('/documents/{type}', [OnboardingController::class , 'getSignedDocuments'])->name('onboarding.documents');
+    Route::post('/upload/document/{id}', [OnboardingController::class , 'uploadSignedDocuments'])->name('upload.signed.document');
 
 });
 
@@ -645,4 +652,17 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 Route::get('/secure-download/{uuid}', [AttachmentController::class, 'download'])
     ->name('secure.download')
     ->middleware('signed');
+
+Route::get('/secure-download-direct', [AttachmentController::class, 'downloadDirect'])
+    ->name('secure.download.direct')
+    ->middleware('signed');
+
+Route::get('/secure-image/{uuid}', [AttachmentController::class, 'preview'])
+    ->name('secure.image.preview')
+    ->middleware('signed');
+
+Route::get('/secure-preview-direct', [AttachmentController::class, 'previewDirect'])
+    ->name('secure.image.preview.direct')
+    ->middleware('signed');
+
 

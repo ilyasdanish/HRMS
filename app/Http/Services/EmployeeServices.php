@@ -4,13 +4,12 @@ namespace App\Http\Services;
 
 use App\Models\Attendance;
 use App\Models\Bank;
+use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
 use App\Models\Leave;
-use App\Models\LeaveApproval;
 use App\Models\LeaveBalance;
 use App\Models\LeaveCondition;
-use App\Models\LeaveTypes;
 use App\Models\Region;
 use App\Models\Shift;
 use App\Models\User;
@@ -496,7 +495,7 @@ class EmployeeServices
                     if (isset($doc['copy']) && $request && $request->hasFile("{$key}.{$index}.copy")) {
                         $file = $request->file("{$key}.{$index}.copy");
                         $name = $file->getClientOriginalName();
-                        $doc['copy'] = $file->storeAs('uploads/employees', $name, 'public');
+                        $doc['copy'] = $file->storeAs('uploads/employees', $name);
                     } else if (!empty($doc['old_copy'])) {
                         $doc['copy'] = $doc['old_copy'];
                         unset($doc['old_copy']);
@@ -514,7 +513,7 @@ class EmployeeServices
                     $files = [];
                     foreach ($postFiles as $file) {
                         $name = $file->getClientOriginalName();
-                        $storedName = $file->storeAs('uploads/employees', $name, 'public');
+                        $storedName = $file->storeAs('uploads/employees', $name);
                         $files[] = $storedName; // Store multiple file paths in an array
                     }
 
@@ -522,7 +521,7 @@ class EmployeeServices
                 } else {
                     // Single file
                     $name = $postFiles->getClientOriginalName();
-                    $storedName = $postFiles->storeAs('uploads/employees', $name, 'public');
+                    $storedName = $postFiles->storeAs('uploads/employees', $name);
                     $meta_value = $storedName;
                 }
 
@@ -639,6 +638,33 @@ class EmployeeServices
         return $query;
     }
 
+
+    public function getDocumentsForEmployee($type): Collection
+    {
+        // Get the region UUIDs associated with the employee
+        $regionId = $this->getCurrentUserRegionId();
+        // Get the user's ID
+        $userId = auth()->user()->id;
+
+        // Query documents with either:
+        // - matching region in document_regions
+        // - no regions (global)
+        return Documents::with([
+            'signedDocuments' => function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            }
+        ])
+            ->where('type', $type)
+            ->where('status', 1)
+            ->where(function ($query) use ($regionId) {
+                $query->whereHas('regions', function ($subQuery) use ($regionId) {
+                    $subQuery->where('region_id', $regionId);
+                })
+                    ->orWhereDoesntHave('regions'); // Global documents
+            })
+            ->orderBy('updated_at', 'desc')
+            ->get();
+    }
 
 
 }

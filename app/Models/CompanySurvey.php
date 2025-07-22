@@ -27,7 +27,10 @@ class CompanySurvey extends Model
         'status',
         'start',
         'end',
-        'form_data',
+        'sent_to_employee',
+        'repeat_period',
+        'initial_sent_out_date',
+        'visibility_days',
     ];
 
     public function template(): BelongsTo

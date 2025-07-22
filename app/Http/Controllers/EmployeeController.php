@@ -504,30 +504,30 @@ use Yajra\DataTables\Facades\DataTables;
         // Merge meta fields into the row
         $row = array_merge($row->toArray(), $metaFields);
 
-        if (!empty($row['profile_image'])) {
-            $row['profile_image'] = Storage::url($row['profile_image']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
-
-        if (!empty($row['passport_copy'])) {
-            $row['passport_copy'] = Storage::url($row['passport_copy']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
-
-        if (!empty($row['license_copy'])) {
-            $row['license_copy'] = Storage::url($row['license_copy']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
-
-        if (!empty($row['national_id_copy'])) {
-            $row['national_id_copy'] = Storage::url($row['national_id_copy']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
-
-        if (!empty($row['labour_card_copy'])) {
-            $row['labour_card_copy'] = Storage::url($row['labour_card_copy']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
+//        if (!empty($row['profile_image'])) {
+//            $row['profile_image'] = Storage::url($row['profile_image']); // Generates the public URL
+//            // Use $fileUrl in your view or response
+//        }
+//
+//        if (!empty($row['passport_copy'])) {
+//            $row['passport_copy'] = Storage::url($row['passport_copy']); // Generates the public URL
+//            // Use $fileUrl in your view or response
+//        }
+//
+//        if (!empty($row['license_copy'])) {
+//            $row['license_copy'] = Storage::url($row['license_copy']); // Generates the public URL
+//            // Use $fileUrl in your view or response
+//        }
+//
+//        if (!empty($row['national_id_copy'])) {
+//            $row['national_id_copy'] = Storage::url($row['national_id_copy']); // Generates the public URL
+//            // Use $fileUrl in your view or response
+//        }
+//
+//        if (!empty($row['labour_card_copy'])) {
+//            $row['labour_card_copy'] = Storage::url($row['labour_card_copy']); // Generates the public URL
+//            // Use $fileUrl in your view or response
+//        }
 
 
         // Convert back to an object (stdClass or Eloquent model)
@@ -704,7 +704,7 @@ use Yajra\DataTables\Facades\DataTables;
         if ($request->hasFile('profile_image')) {
             $file = $request->file('profile_image');
             $name = $file->getClientOriginalName();
-            $name = $file->storeAs('uploads/employees', $name, 'public');
+            $name = $file->storeAs('uploads/employees', $name);
             $meta = [
                 'employee_id'   => $id,
                 'meta_key'      => 'profile_image',

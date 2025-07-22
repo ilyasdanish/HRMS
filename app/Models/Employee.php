@@ -65,7 +65,7 @@ class Employee extends Model
 
         foreach (['profile_image', 'passport_copy', 'license_copy', 'national_id_copy', 'visa_copy', 'labour_card_copy', 'policy_copy'] as $fileKey) {
             if (!empty($metaFields[$fileKey])) {
-                $metaFields[$fileKey] = Storage::url($metaFields[$fileKey]);
+                $metaFields[$fileKey] = $metaFields[$fileKey];
             }
         }
 

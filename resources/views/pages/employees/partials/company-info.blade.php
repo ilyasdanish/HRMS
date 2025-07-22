@@ -61,7 +61,7 @@
                     </select>
                 </div>
             </div>
-            <div class="col-md-6 show-hide-contractual show_hide_field" data-field="contract_start_date"   style="display: none;">
+            <div class="col-md-6 show-hide-contractual" data-field="contract_start_date"   style="display: none;">
                 <div class="mb-3">
                     <label for="field_contract_start_date" class="form-label">Contract Start Date<span class="text-danger required-star"> *</span></label>
                     <input type="date" name="contract_start_date" id="field_contract_start_date"
@@ -71,7 +71,7 @@
 
                 </div>
             </div>
-            <div class="col-md-6 show-hide-contractual show_hide_field" data-field="contract_end_date"   style="display: none;">
+            <div class="col-md-6 show-hide-contractual" data-field="contract_end_date"   style="display: none;">
                 <div class="mb-3">
                     <label for="field_contract_end_date" class="form-label">Contract End Date<span class="text-danger required-star"> *</span></label>
                     <input type="date" name="contract_end_date" id="field_contract_end_date"
@@ -142,7 +142,7 @@
                 </div>
             </div>
 
-            <div class="col-md-6 show_hide_field" data-field="company_phone_number"  >
+            <div class="col-md-12 show_hide_field" data-field="company_phone_number"  >
                 <div class="mb-3">
                     <label for="field_company_phone_number" class="form-label">Company Tel Number<span class="text-danger required-star"> *</span></label>
                     <input type="tel" name="company_phone_number" id="field_company_phone_number" value="{{ old('company_phone_number', $row->company_phone_number ?? '') }}"
@@ -221,7 +221,7 @@
                             <input type="file" name="resume" id="resume" data-max-size="2" class="form-control image-sign sr-only" accept="image/*,application/pdf">
                         </label>
                         @if( $row && !empty($row->resume))
-                            <a href="{{ Storage::url($row->resume) }}" target="_blank"
+                            <a href="{{ URL::signedRoute('secure.download.direct', ['path' => encrypt($row->resume)]) }}" target="_blank"
                                class="btn btn-success-soft btn-sm me-1"
                                data-bs-toggle="tooltip"
                                data-bs-placement="top"

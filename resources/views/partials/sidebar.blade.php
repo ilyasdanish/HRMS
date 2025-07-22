@@ -30,12 +30,17 @@
     </div>
     <!--/.sidebar header-->
     <div class="sidebar-body">
-        <div class="search sidebar-form">
-            <div class="search__inner sidebar-search">
-                <input id="search" type="text" class="form-control search__text" placeholder="Menu Search..." autocomplete="off">
-
+        <div class="bg-primary card rounded-0  border-0 mb-4" style="--bs-bg-opacity: .2;">
+            <div class="card-body text-uppercase pt-4 text-primary fw-semibold">
+                Manager Panel
             </div>
         </div>
+{{--        <div class="search sidebar-form">--}}
+{{--            <div class="search__inner sidebar-search">--}}
+{{--                <input id="search" type="text" class="form-control search__text" placeholder="Menu Search..." autocomplete="off">--}}
+
+{{--            </div>--}}
+{{--        </div>--}}
         <nav class="sidebar-nav">
             <ul class="metismenu">
                 @php
@@ -52,9 +57,11 @@
 
                         $parentLink = !empty($item['link_route']) ? route($item['link_route']) : '#';
                         $isActive = menuHasActiveLink([$item], $currentUrl) ? 'mm-active' : '';
+
+                        $dashboard = isset($item['dashboard']) && $item['dashboard'] == 'manager';
                     @endphp
 
-                    @if ($showParent)
+                    @if ($showParent && $dashboard)
                         <li class="{{ $isActive }}">
                             <a class="{{ isset($item['children']) ? 'has-arrow material-ripple' : '' }}" href="{{ $parentLink }}">
                                 <i class="fa {{ $item['icon'] }}"></i>

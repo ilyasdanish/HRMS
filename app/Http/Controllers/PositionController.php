@@ -110,7 +110,7 @@ class PositionController extends Controller
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal" data-bs-target="#addEditFormPositionModal"
                         data-bs-row-id="' . $row->id . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-details="' . e($row->details) . '"
@@ -149,68 +149,70 @@ class PositionController extends Controller
      */
     public function saveAjaxData(Request $request): mixed
     {
-        if ($request->ajax()) {
-            // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
-            $validatedData = $request->validate([
-                'name' => 'required|string|max:255|unique:positions,name,' . $request->row_id, // Ensure 'name' is unique, but exclude current row if updating
-                'details' => 'required',
-                'status' => 'required',
-                'row_id' => 'nullable|exists:positions,id', // Validate that 'row_id' exists if provided
-            ], [
-                // Custom error messages
-                'name.required' => 'The name field is required.',
-                'name.unique' => 'The name has already been taken.',
-                'details.required' => 'The details field is required.',
-                'status.required' => 'The status field is required.',
-                'row_id.exists' => 'The selected position ID does not exist.',
-            ]);
 
-            // Extract row_id from validated data (nullable)
-            $rowId = $validatedData['row_id'] ?? null;
+        // Improved validation: added specific rule for unique 'name' and handling of 'row_id'
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255|unique:positions,name,' . $request->row_id, // Ensure 'name' is unique, but exclude current row if updating
+            'details' => 'required',
+            'status' => 'required',
+            'row_id' => 'nullable|exists:positions,id', // Validate that 'row_id' exists if provided
+        ], [
+            // Custom error messages
+            'name.required' => 'The name field is required.',
+            'name.unique' => 'The name has already been taken.',
+            'details.required' => 'The details field is required.',
+            'status.required' => 'The status field is required.',
+            'row_id.exists' => 'The selected position ID does not exist.',
+        ]);
 
-            // Remove 'row_id' from the data array (we don't want to store this in the database)
-            $data = Arr::except($validatedData, ['row_id']);
+        // Extract row_id from validated data (nullable)
+        $rowId = $validatedData['row_id'] ?? null;
 
-            DB::beginTransaction(); // Start the transaction
+        // Remove 'row_id' from the data array (we don't want to store this in the database)
+        $data = Arr::except($validatedData, ['row_id']);
 
-            try {
-                if ($rowId) {
-                    // Find and update existing row if 'row_id' is provided
-                    $row = $this->_dbModel::findOrFail($rowId);
-                    $row->update($data); // Update the record with the provided data
-                } else {
-                    // Create a new row if 'row_id' is not provided
-                    $this->_dbModel::create($data); // Create new record
-                }
+        DB::beginTransaction(); // Start the transaction
 
-                DB::commit(); // Commit the transaction if everything is successful
+        try {
+            if ($rowId) {
+                // Find and update existing row if 'row_id' is provided
+                $row = $this->_dbModel::findOrFail($rowId);
+                $row->update($data); // Update the record with the provided data
+            } else {
+                // Create a new row if 'row_id' is not provided
+                $this->_dbModel::create($data); // Create new record
+            }
 
-                // Return a success response
+            DB::commit(); // Commit the transaction if everything is successful
+
+            if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => $rowId ? "Record updated successfully" : "Record created successfully",
+                    'message' => $rowId ? "Record updated successfully" : 'Record created successfully',
                 ]);
-            } catch (\Exception $exception) {
-                DB::rollBack(); // Rollback the transaction if there is any error
+            }else{
+                return redirect()->back()
+                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+            }
+        } catch (\Exception $exception) {
+            DB::rollBack(); // Rollback the transaction if there is any error
 
-                // Log the exception with request data and other relevant details for debugging
-                \Log::error('Error saving record: ' . $exception->getMessage(), [
-                    'request_data' => $request->all(),
-                    'exception' => $exception,
-                ]);
+            // Log the exception with request data and other relevant details for debugging
+            \Log::error('Error saving record: ' . $exception->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $exception,
+            ]);
 
-                // Return an error response with a message and a 500 status code
+            if ($request->ajax()) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.',
+                    'message' => 'There was an issue saving the record. Please try again.' . $exception->getMessage(),
                 ], 500);
+            }else{
+                return redirect()->back()
+                    ->with('error', 'There was an issue saving the record. Please try again.'. $exception->getMessage());
             }
         }
-
-        // Fallback for non-AJAX requests
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success', 'Record updated successfully');
-
 
     }
 
@@ -218,15 +220,30 @@ class PositionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return Response
+     * @param Request $request
+     * @return View
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        $pageTitle = "Create New Position";
-        $routeStore = route("{$this->routeName}.store");
-        $isUpdate = false;
+        $routeStore = route("{$this->routeName}.save.data");
         $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create", compact('pageTitle', 'routeStore', 'routeBackToList', 'isUpdate'));
+        $pageTitle = $request['pageTitle'] ?? "Create new Position/Designation";
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->_dbModel::where('id', $request['row_id'])->first();
+        }
+
+        return view("pages.{$this->viewName}.create",
+            compact('routeStore',
+                'routeBackToList',
+                'isUpdate',
+                'pageTitle',
+                'row',
+            )
+        );
     }
 
     /**
@@ -237,16 +254,7 @@ class PositionController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'details' => 'required|string|max:255',
-            'status' => 'required',
-        ]);
-
-        $this->_dbModel::create($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record created successfully.');
+        return $this->saveAjaxData($request);
     }
 
     /**
@@ -264,16 +272,15 @@ class PositionController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param $id
+     * @param Request $request
      * @return View
      */
-    public function edit($id): View
+    public function edit($id, Request $request): View
     {
-        $pageTitle = "Edit Position";
-        $row = $this->_dbModel::find(trim($id));
-        $isUpdate = true;
-        $routeStore = route("{$this->routeName}.update", $row->id);
-        $routeBackToList = route("{$this->routeName}.list");
-        return view("pages.{$this->viewName}.create",compact('pageTitle', 'row', 'routeStore', 'routeBackToList', 'isUpdate'));
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = 'Edit Position/Designation';
+        $request['row_id'] = $id;
+        return $this->create($request);
     }
 
     /**
@@ -285,18 +292,7 @@ class PositionController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        request()->validate([
-            'name' => 'required|string|max:255',
-            'details' => 'required|string|max:255',
-            'status' => 'required',
-        ]);
-
-        $row = $this->_dbModel::findOrFail($id);
-
-        $row->update($request->all());
-
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record updated successfully');
+        return $this->saveAjaxData($request);
     }
 
     /**

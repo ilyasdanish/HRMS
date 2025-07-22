@@ -16,6 +16,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Yajra\DataTables\Facades\DataTables;
@@ -119,14 +120,13 @@ class LeaveController extends Controller
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
         $isSelf = !(($isAdmin === true || $user->can($permissionOtherList) === true));
-
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
-            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                ->where('status', 1);
+                ->whereNotIn('status', [0]);
             if($isSelf){
                $employeesQuery->where('id', $currentEmployee->id);
             }
@@ -134,7 +134,20 @@ class LeaveController extends Controller
         }
 
 
-        $types = LeaveTypes::where('status', 1)->orderBy('name')->get();
+        //$types = LeaveTypes::where('status', 1)->orderBy('name')->get();
+
+        $types = LeaveTypes::with(['conditions.regions']) // eager load nested relations
+        ->where('status', 1)
+            ->where(function ($query) use ($currentRegion) {
+                $query
+                    ->whereHas('conditions.regions', function ($q) use ($currentRegion) {
+                        $q->where('regions.id', $currentRegion);
+                    })
+                    ->orWhereDoesntHave('conditions.regions');
+            })
+            ->orderBy('name')
+            ->get();
+
 
 
         $pageTitle = "Leave Management";
@@ -210,15 +223,15 @@ class LeaveController extends Controller
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('employee_id', function ($row) {
-                    if( isset($row->employee->meta_fields['profile_image']) ):
-                        $image = $row->employee->meta_fields['profile_image'];
+                    if( !empty($row->employee->meta_fields['profile_image']) ):
+                        $image = URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->employee->meta_fields['profile_image'])]);
                         $img =  '<a href="#" class="avatar avatar-md">
                                     <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $row->employee->full_name . '">
                                 </a>';
                     else:
-                        $img = `<div class="d-flex align-items-center justify-content-center avatar avatar-xl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
+                        $img = '<div class="d-flex align-items-center justify-content-center avatar avatar-md rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
                                     <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>`;
+                                </div>';
                     endif;
                     return '<div class="d-flex align-items-center">' . $img . '
                             <div class="ms-2">
@@ -564,7 +577,7 @@ class LeaveController extends Controller
 //                    }
                     foreach ($request->file('attachments') as $file) {
                         $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
-                        $path = $file->storeAs('uploads/employees/leave/attachments', $filename, 'public');
+                        $path = $file->storeAs('uploads/employees/leave/attachments', $filename);
 
                         $files= [
                             'leave_id' => $row->id,

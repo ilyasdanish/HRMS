@@ -50,7 +50,7 @@
     </div>
 </div>
 <div class="section card-section" style="display: none">
-    <div class="row">
+    <div class="row mb-3">
         <div class="col-md-6">
             <div class="mb-3">
                 <label for="start" class="form-label">Schedule start</label>
@@ -61,6 +61,64 @@
             <div class="mb-3">
                 <label for="end" class="form-label">Schedule end</label>
                 <input type="date" name="end" id="end" value="{{ old('end',  $row->end ?? '') }}" placeholder="end" class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off">
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="form-check form-switch d-flex justify-content-between ps-0">
+                <label class="form-check-label" for="sent_to_employee">Do you want to send this survey out to your employees?</label>
+                <input class="form-check-input fs-18" name="sent_to_employee" id="sent_to_employee" type="checkbox" value="1" role="switch" {{ isset($row) && old('sent_to_employee',  $row->sent_to_employee ?? '') ? 'checked' : '' }}>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <div class="mb-3 ">
+                <label for="repeat_period" class="form-label">
+                    How often do you want this survey to be sent out to your employees?
+                    <p class="text-muted">This survey will automatically repeat based on the selection</p>
+                </label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3 ">
+                <select name="repeat_period" id="repeat_period" class="form-select" aria-describedby="emailHelp" autocomplete="off">
+                    @foreach(['daily', 'weekly', 'monthly', 'fortnightly', 'yearly', 'tenure'] as $period)
+                        <option value="{{ $period }}" {{ $period == old('repeat_period',  $row->repeat_period ?? '') ? 'selected' : '' }}>{{ ucfirst($period) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <div class="mb-3 ">
+                <label for="initial_sent_out_date" class="form-label">
+                    When do you want to send out the initial survey to your employees?
+                    <p class="text-muted">The first survey will be sent out on the chosen date</p>
+                </label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3 ">
+                <input type="date" class="form-control" id="initial_sent_out_date" name="initial_sent_out_date" value="{{ old('initial_sent_out_date',  $row->initial_sent_out_date ?? '') }}">
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <div class="mb-3 ">
+                <label for="visibility_days" class="form-label">
+                    How long do you want this survey to be visible for?
+                    <p class="text-muted">Maximum allowed: 13 Days</p>
+                </label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3 input-group">
+                <input type="number" class="form-control" id="visibility_days" name="visibility_days" value="{{ old('visibility_days',  $row->visibility_days ?? '') }}" aria-describedby="visibility_days-addon2">
+                <span class="input-group-text" id="visibility_days-addon2">Days</span>
             </div>
         </div>
     </div>

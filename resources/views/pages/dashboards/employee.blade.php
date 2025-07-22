@@ -181,39 +181,66 @@
                 </form>
             @endforeach
         @endif
-        <div class="card shadow flex-fill mt-4">
-            <div class="card-body pt-0">
-                <table id="holidayDataTable"  class="table table-borderless border-0 align-middle dataTable no-footer table-sm">
-                    <thead class="">
-                    <tr>
-                        <th>Holidays</th>
-                        <th width="130px" class="">
-                            <select class="form-select form-select-sm ms-auto" id="holiday_region_filter" style="max-width: 70px">
-                                @foreach($regions as $region)
-                                    <option value="{{ $region->id }}" {{$currentRegion == $region->id ? 'selected' : ''}}>{{ $region->short_name }}</option>
-                                @endforeach
-                            </select>
-                        </th>
-                    </tr>
-                    </thead>
-                </table>
-            </div>
-        </div>
-        <div class="card shadow flex-fill mt-4">
-            <div class="card-body pt-0">
-                <table id="birthdayDataTable"  class="table table-borderless border-0 align-middle dataTable no-footer table-sm">
-                    <thead class="">
+            <ul class="nav nav-tabs old-style mt-4" id="hbTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link active"
+                        id="holiday-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#holiday"
+                        type="button"
+                        role="tab"
+                        aria-controls="holiday"
+                        aria-selected="true">
+                        Holidays
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link"
+                        id="birthday-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#birthday"
+                        type="button"
+                        role="tab"
+                        aria-controls="birthday"
+                        aria-selected="true">
+                        Birthdays
+                    </button>
+                </li>
+
+            </ul>
+            <div class="tab-content" id="hbTabContent">
+                <div class="tab-pane fade  show active bg-white border-top-0 border rounded p-3" style="border-top-left-radius: 0 !important;" id="holiday" role="tabpanel" aria-labelledby="holiday-tab">
+                    <table id="holidayDataTable"  class="table table-borderless border-0 align-middle dataTable no-footer table-sm">
+                        <thead class="">
+                        <tr>
+                            <th>Holidays</th>
+                            <th width="130px" class="">
+                                <select class="form-select form-select-sm ms-auto" id="holiday_region_filter" style="max-width: 70px">
+                                    @foreach($regions as $region)
+                                        <option value="{{ $region->id }}" {{$currentRegion == $region->id ? 'selected' : ''}}>{{ $region->short_name }}</option>
+                                    @endforeach
+                                </select>
+                            </th>
+                        </tr>
+                        </thead>
+                    </table>
+                </div>
+                <div class="tab-pane fade bg-white border-top-0 border rounded p-3" style="border-top-left-radius: 0 !important;" id="birthday" role="tabpanel" aria-labelledby="birthday-tab">
+                    <table id="birthdayDataTable"  class="table table-borderless border-0 align-middle dataTable no-footer table-sm">
+                        <thead class="">
                         <tr>
                             <th>Birthdays of this month</th>
                         </tr>
-                    </thead>
-                </table>
+                        </thead>
+                    </table>
+                </div>
             </div>
-        </div>
     </div>
 </div>
 <div class="row">
-    <div class="mb-4 col-12 col-lg-3">
+    <div class="mb-4 col-12 col-lg-4">
         <ul class="nav nav-tabs old-style" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button
@@ -225,7 +252,7 @@
                     role="tab"
                     aria-controls="Mission"
                     aria-selected="true">
-                        Mission
+                    Mission
                 </button>
             </li>
             <li class="nav-item" role="presentation">
@@ -248,16 +275,21 @@
                 <p>To provide our customers with innovative, eco-friendly products, and tailored lighting solutions, to help their projects reach full success.</p>
                 <h5 class="fs-14 mt-3">ENTTEC Values</h5>
                 <div class="row">
-                    @foreach( $companyValues as $value )
-                        <div class="col-6">
+                    @foreach($companyValues as $value)
+                        <div class="col-6 mb-3">
                             <div class="card shadow text-center h-100">
                                 <div class="card-body">
-                                    <img src="{{ Storage::url($value->attachments->first()->path) }}" class="img-thumbnail">
+                                    @if( $value->attachments->isNotEmpty() )
+                                        <img src="{{ URL::signedRoute('secure.image.preview', ['uuid' => $value->attachments->first()->uuid]) }}" class="img-thumbnail">
+                                    @else
+                                        <img src="" class="img-thumbnail" alt="No Attachment">
+                                    @endif
                                     <h5 class="fs-14 mt-3">{{ $value->name }}</h5>
                                 </div>
                             </div>
                         </div>
                     @endforeach
+
                 </div>
             </div>
             <div class="tab-pane fade bg-white border-top-0 border rounded p-3" id="Vision" role="tabpanel" aria-labelledby="Vision-tab">
@@ -271,21 +303,7 @@
             </div>
         </div>
     </div>
-    <div class="mb-4 col-12 col-lg-3">
-        <div class="card shadow flex-fill mt-4 mt-lg-0">
-            <div class="card-body pt-0">
-                <table id="teamMembersDataTable"  class="table table-borderless border-0 align-top dataTable no-footer">
-                    <thead class="">
-                        <tr>
-                            <th><div class="d-flex justify-content-between">Team members  <a href="#" class="btn btn-primary-soft btn-sm">See all</a></div>
-                            </th>
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="mb-4 col-12 col-lg-6">
+    <div class="mb-4 col-12 col-lg-8">
         <div class="row">
             <div class="col-12 mb-4">
                 <div class="position-relative rounded">

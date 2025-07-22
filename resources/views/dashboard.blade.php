@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('main-content')
     <div id="statisticsDiv" class="statistics">
-        @include('pages.dashboards.employee')
+        @include("pages.dashboards.{$type}")
     </div>
 @endsection
 @section('custom-scripts-tail')
@@ -212,23 +212,23 @@
                 });
 
                 // Team Members
-                $('#teamMembersDataTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    paging: false,
-                    info: false,
-                    ordering: false,
-                    searching: false,
-                    ajax: {
-                        url: '{{ route("dashboard.teams") }}',
-                    },
-                    columns: [
-                        { data: 'employee', name: 'employee' },
-                    ],
-                    language: {
-                        emptyTable: "No member found"
-                    }
-                });
+                {{--$('#teamMembersDataTable').DataTable({--}}
+                {{--    processing: true,--}}
+                {{--    serverSide: true,--}}
+                {{--    paging: false,--}}
+                {{--    info: false,--}}
+                {{--    ordering: false,--}}
+                {{--    searching: false,--}}
+                {{--    ajax: {--}}
+                {{--        url: '{{ route("dashboard.teams") }}',--}}
+                {{--    },--}}
+                {{--    columns: [--}}
+                {{--        { data: 'employee', name: 'employee' },--}}
+                {{--    ],--}}
+                {{--    language: {--}}
+                {{--        emptyTable: "No member found"--}}
+                {{--    }--}}
+                {{--});--}}
 
             });
         });

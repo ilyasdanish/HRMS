@@ -8,13 +8,13 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs mb-3" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs mb-3 dataTableTabs" id="nav-tab" role="tablist">
             <button class="nav-link active" id="nav-company-values-tab" data-bs-toggle="tab" data-bs-target="#company-values" type="button" role="tab" aria-controls="nav-company-values" aria-selected="true">Company Values</button>
             <button class="nav-link" id="nav-survey-tab" data-bs-toggle="tab" data-bs-target="#survey" type="button" role="tab" aria-controls="nav-survey" aria-selected="false">Company Survey</button>
             <button class="nav-link" id="nav-newsletter-tab" data-bs-toggle="tab" data-bs-target="#newsletter" type="button" role="tab" aria-controls="nav-newsletter" aria-selected="false">Company Newsletter</button>
         </div>
     </nav>
-    <div class="tab-content" id="nav-tabContent">
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
         <div class="tab-pane fade show active" id="company-values" role="tabpanel" aria-labelledby="nav-company-values-tab">
             @include('pages.engagement.partials.company-values')
         </div>
@@ -143,7 +143,7 @@
                             const fileTypes = {!! json_encode($fileTypes) !!};
 
                             files.forEach((file, index) => {
-                                const fileUrl = `/storage/${file.path}`; // Adjust if your file storage path is different
+                                const fileUrl = `${file.path}`; // Adjust if your file storage path is different
                                 const fileName = file.filename;
                                 const fileId = file.id;
                                 const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency
@@ -417,6 +417,10 @@
                     const title = button.getAttribute('data-bs-title');
                     const start = button.getAttribute('data-bs-start');
                     const end = button.getAttribute('data-bs-end');
+                    const sent_to_employee = button.getAttribute('data-bs-sent_to_employee');
+                    const initial_sent_out_date = button.getAttribute('data-bs-initial_sent_out_date');
+                    const repeat_period = button.getAttribute('data-bs-repeat_period');
+                    const visibility_days = button.getAttribute('data-bs-visibility_days');
                     const template_id = button.getAttribute('data-bs-template-id');
                     const form_data = button.getAttribute('data-bs-form-data');
 
@@ -426,6 +430,10 @@
                     const modalBodyInputTitle = addEditFormModalSurvey.querySelector('input[name="title"]');
                     const modalBodyInputStart = addEditFormModalSurvey.querySelector('input[name="start"]');
                     const modalBodyInputEnd = addEditFormModalSurvey.querySelector('input[name="end"]');
+                    const modalBodyInputSTE = addEditFormModalSurvey.querySelector('input[name="sent_to_employee"]');
+                    const modalBodyInputISOD = addEditFormModalSurvey.querySelector('input[name="initial_sent_out_date"]');
+                    const modalBodyInputRP = addEditFormModalSurvey.querySelector('select[name="repeat_period"]');
+                    const modalBodyInputVD = addEditFormModalSurvey.querySelector('input[name="visibility_days"]');
                     const modalBodyInputTemplateId = addEditFormModalSurvey.querySelector('select[name="template_id"]');
 
 
@@ -436,12 +444,27 @@
                     modalBodyInputTitle.value = title ?? "";
                     modalBodyInputStart.value = start ?? "";
                     modalBodyInputEnd.value = end ?? "";
+
+                    modalBodyInputISOD.value = initial_sent_out_date ?? "";
+                    modalBodyInputRP.value = repeat_period ?? "";
+                    modalBodyInputVD.value = visibility_days ?? "";
                     modalBodyInputTemplateId.value = template_id ?? "";
 
                     // Trigger change events for select2
                     $(modalBodyInputTemplateId).trigger('change');
+                    $(modalBodyInputRP).trigger('change');
 
                     formBuilder.actions.setData(form_data)
+
+                    if (sent_to_employee === '1') {
+                        $(modalBodyInputSTE).prop('checked', true).change();
+                        //toggleCheckbox(modalBodyInputStatus)
+                    } else {
+                        //toggleCheckbox(modalBodyInputStatus, 'off')
+                        $(modalBodyInputSTE).prop('checked', false).change();
+                    }
+
+
 
                     // Enable submit button
                     submitButtonSurvey.disabled = false;

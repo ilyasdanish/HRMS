@@ -10,10 +10,12 @@ use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\Holiday;
 use App\Models\Region;
+use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -34,11 +36,26 @@ class DashboardController extends Controller
     /**
      * Show the application dashboard.
      *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * @param Request $request
+     * @return Renderable
      */
-    public function index()
+    public function index( Request $request)
     {
 
+        $user = auth()->user();
+        $roleClass = '';
+
+        if ($user && $user->roles->contains('color', 'admin')) {
+            $dashboard = $this->dashboardElements($request);
+        }else {
+            $dashboard = $this->dashboardElements($request, 'employee');
+        }
+        return view('dashboard',
+            $dashboard
+        );
+    }
+
+    public function dashboardElements(Request $request, $type = 'manager'){
         $user = auth()->user();
         $currentEmployee = $user->employee ?? null;
         $checklist = Checklists::with(['sections','sections.todos'])->where('user_id', $user->id )->where('title', $user->name . '--' . 'dashboard--checklist')->where('is_employee',  1)->first();
@@ -50,7 +67,11 @@ class DashboardController extends Controller
         $regions = Region::all();
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 
-        $companyValues = CompanyValues::orderBy('name')->get();
+        $companyValues = CompanyValues::with(['attachments' => function ($q) {
+            $q->orderByDesc('created_at');
+        }])->get();
+
+
 
         $handBook = Documents::where('type', 'company-document')
             ->whereRaw('LOWER(name) LIKE ?', ['%handbook%'])
@@ -69,15 +90,15 @@ class DashboardController extends Controller
                 ->first();
         }
 
-        return view('dashboard',
-            compact(
-                'currentEmployee',
-                'checklist',
-                'regions',
-                'currentRegion',
-                'companyValues',
-                'handBook'
-            )
+        return compact(
+            'currentEmployee',
+            'checklist',
+            'regions',
+            'currentRegion',
+            'companyValues',
+            'handBook',
+            'type'
+
         );
     }
 
@@ -147,8 +168,8 @@ class DashboardController extends Controller
                 $profileImage = $row->fields->firstWhere('meta_key', 'profile_image')?->meta_value;
 
                 if( !empty($profileImage)):
-                    $image = Storage::url($profileImage);
-                    $img =  '<a href="#" class="avatar avatar-md">
+                    $image = URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($profileImage)]);
+                    $img =  '<a href="#" class="avatar avatar-xl">
                                     <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $row->full_name . '">
                                 </a>';
                 else:

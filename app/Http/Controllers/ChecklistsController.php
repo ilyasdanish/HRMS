@@ -204,7 +204,7 @@ class ChecklistsController extends Controller
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
                     $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
-                    $path = $file->storeAs('uploads/global/attachments', $filename, 'public');
+                    $path = $file->storeAs('uploads/global/attachments', $filename);
 
                     $files= [
                         'record_id' => $row->id,

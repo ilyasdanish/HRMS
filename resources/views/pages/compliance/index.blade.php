@@ -210,7 +210,7 @@
                     topStart: {
                         div: {
                             className: 'h3 fs-16 mb-0',
-                            text: 'Onboarding Documents'
+                            text: 'Company Documents'
                         }
                     },
                 },
@@ -522,7 +522,7 @@
                         // Define a mapping of file extensions to Font Awesome icons
                         // Define a mapping of file extensions to Font Awesome icons and Bootstrap alert colors
                         files.forEach((file, index) => {
-                            const fileUrl = `/storage/${file.path}`; // Adjust if your file storage path is different
+                            const fileUrl = `${file.secure_url}`; // Adjust if your file storage path is different
                             const fileName = file.filename;
                             const fileId = file.id;
                             const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency
@@ -926,16 +926,16 @@
             // Function to update button visibility
             function updateButtons() {
                 //console.log(sectionLength);
-                $('.btn-complete').toggle(currentStep === totalSteps);
-                $('.btn-next').toggle(currentStep < totalSteps);
-                $('.btn-prev').toggle(currentStep > 1);
+                $('.btn-complete', addEditSiFormModal).toggle(currentStep === totalSteps);
+                $('.btn-next', addEditSiFormModal).toggle(currentStep < totalSteps);
+                $('.btn-prev', addEditSiFormModal).toggle(currentStep > 1);
             }
 
 
 
 
             // Button event handlers
-            $('.btn-next').on('click', function() {
+            $('.btn-next', addEditSiFormModal).on('click', function() {
                 if (currentStep <= totalSteps) {
                     currentStep++;
                     $cardSections.hide().eq(currentStep - 1).show();
@@ -944,7 +944,7 @@
                 }
             });
 
-            $('.btn-prev').on('click', function() {
+            $('.btn-prev', addEditSiFormModal).on('click', function() {
                 if (currentStep > 0) {
                     currentStep--;
                     $cardSections.hide().eq(currentStep - 1).show();

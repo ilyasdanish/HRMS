@@ -2,13 +2,13 @@
     @if( $currentEmployee && $currentEmployee->profile_image )
         <span
             class="avatar avatar-{{ $imageSize ?? 'xl' }} avatar-rounded border border-2 border-white m-auto d-flex mb-2">
-            <img src="{{ $currentEmployee->profile_image }}" class="img-fluid"
+            <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($currentEmployee->profile_image)]) }}" class="img-fluid"
                  alt="{{ $currentEmployee->full_name ?? '' }}"/>
         </span>
     @else
         <span
             class="avatar avatar-{{ $imageSize ?? 'xl' }}  avatar-rounded border border-2 border-white m-auto d-flex mb-2">
-            <img  src="{{ $currentEmployee && $currentEmployee->meta_fields['gender'] == 'female' ?  Vite::image('girl-avatar.png') :  Vite::image('avatar.jpg') }}"
+            <img  src="{{ $currentEmployee && $currentEmployee->gender == 'female' ?  Vite::image('girl-avatar.png') :  Vite::image('avatar.jpg') }}"
                  alt="Profile picture">
         </span>
     @endif

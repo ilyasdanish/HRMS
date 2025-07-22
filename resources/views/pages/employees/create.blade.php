@@ -153,6 +153,10 @@
                         //input.prop('required', false);
                         requiredStar.hide();
                     }
+
+                    if(input.hasClass('iti__search-input')){
+                        input.removeClass('required-field');
+                    }
                 });
 
                 toolTipReInitialize();
@@ -280,6 +284,7 @@
                     parent_fieldset.find(".required-field").each(function () {
                         if ($(this).val() === "") {
                             $(this).addClass("input-error");
+                            console.log(this);
                             next_step = false;
                         } else {
                             $(this).removeClass("input-error");
@@ -357,6 +362,7 @@
                     parent_fieldset.find(".required-field").each(function () {
                         if ($(this).val() === "") {
                             $(this).addClass("input-error");
+                            console.log(this);
                             next_step = false;
                         } else {
                             $(this).removeClass("input-error");
@@ -395,7 +401,7 @@
                         $form.find(".required-field")
                             .each(function () {
                                 if ($(this).val() === "") {
-                                    console.log($(this));
+                                    console.log(this);
                                     e.preventDefault();
                                     $(this).addClass("input-error");
                                     valid = true;
@@ -407,7 +413,7 @@
                     }
 
                     if (valid) {
-                        showToast('Error: Please fill the required field first', 'error');
+                        showToast('Error: Please fill the required field first. (Maybe in the previous sections)', 'error');
                         $form.removeClass('was-validated');
                         if (submitButton) {
                             submitButton.disabled = false;

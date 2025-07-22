@@ -13,7 +13,7 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs dataTableTabs" id="nav-tab" role="tablist">
             <button class="nav-link active" id="nav-onboarding-tab" data-bs-toggle="tab" data-bs-target="#onboarding" type="button" role="tab" aria-controls="nav-onboarding" aria-selected="true">Onboarding Process</button>
             <button class="nav-link" id="nav-company-chart-tab" data-bs-toggle="tab" data-bs-target="#company-chart" type="button" role="tab" aria-controls="nav-company-chart" aria-selected="true">Company Chart</button>
             <button class="nav-link" id="nav-directory-tab" data-bs-toggle="tab" data-bs-target="#directory" type="button" role="tab" aria-controls="nav-directory" aria-selected="false">Employee Directory</button>
@@ -21,7 +21,7 @@
             <button class="nav-link" id="nav-grievances-tab" data-bs-toggle="tab" data-bs-target="#grievances" type="button" role="tab" aria-controls="nav-grievances" aria-selected="false">Grievances</button>
         </div>
     </nav>
-    <div class="tab-content" id="nav-tabContent">
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
         <div class="tab-pane fade show active" id="onboarding" role="tabpanel" aria-labelledby="nav-onboarding-tab">
             @include('pages.employees.partials.onboarding', ['checklists' => $checklists])
         </div>

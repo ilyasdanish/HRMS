@@ -168,8 +168,9 @@
             <div class="d-flex align-items-center flex-wrap row-gap-3 bg-transparent w-100 rounded p-3 mb-4">
                 <div id="preview-container" class="d-flex align-items-center justify-content-center avatar avatar-xxl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
                     @if( $row && $row->profile_image )
-                        <img src="{{ $row->profile_image }}" class="img-fluid rounded-circle"
-                             alt="{{ $row->full_name ?? '' }}"/>
+
+                        <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->profile_image)]) }}"
+                             class="img-fluid rounded-circle" alt="{{ $row->full_name }}">
                     @else
                         <img class="admin-img me-1 me-sm-2 rounded-circle" src="{{ Vite::image('avatar.jpg') }}"
                              alt="Profile picture">

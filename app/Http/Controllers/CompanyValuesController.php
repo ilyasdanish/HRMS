@@ -19,6 +19,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Yajra\DataTables\Facades\DataTables;
@@ -161,13 +162,17 @@ class CompanyValuesController extends Controller
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' . URL::signedRoute('secure.image.preview.direct', [
+                                        'path' => encrypt($attachment->path),
+                                    ]) . '"
                                     target="_blank"
                                     class=""
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
                                     title="View attachment">
-                                        <img src="'. storage::url($attachment->path) .'" class="img-thumbnail" >
+                                        <img src="'. URL::signedRoute('secure.image.preview', [
+                                        'uuid' => $attachment->uuid,
+                                    ]) .'" class="img-thumbnail" >
                                 </a>';
                             }
                         }
@@ -183,7 +188,9 @@ class CompanyValuesController extends Controller
                             $files[] = [
                                 'id' => $file->id,
                                 'filename' => $file->filename,
-                                'path' => $file->path,
+                                'path' => URL::signedRoute('secure.image.preview.direct', [
+                                    'path' => encrypt($file->path),
+                                ]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }
@@ -281,7 +288,7 @@ class CompanyValuesController extends Controller
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
                     $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
-                    $path = $file->storeAs('uploads/global/attachments', $filename, 'public');
+                    $path = $file->storeAs('uploads/global/attachments', $filename);
 
                     $files= [
                         'record_id' => $row->id,
