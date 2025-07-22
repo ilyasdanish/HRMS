@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Services\EmployeeServices;
+use App\Http\Services\PolicyServices;
 use App\Http\Services\PublicFunctions;
 use App\Models\Attachments;
 use App\Models\Department;
@@ -79,14 +80,27 @@ class PolicyController extends Controller
      */
     protected PublicFunctions $publicFunctions;
 
+    protected PolicyServices $policyServices;
 
 
     /**
      * Display a listing of the resource.
      *
-     * @return Response
+     * @param Policy $policy
+     * @param Department $department
+     * @param Position $position
+     * @param EmployeeServices $employeeServices
+     * @param PublicFunctions $publicFunctions
+     * @param PolicyServices $policyServices
      */
-    function __construct(Policy $policy, Department $department, Position $position, EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
+    function __construct(
+        Policy $policy,
+        Department $department,
+        Position $position,
+        EmployeeServices $employeeServices,
+        PublicFunctions $publicFunctions,
+        PolicyServices $policyServices
+    )
     {
         $this->middleware('auth');
         $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
@@ -97,6 +111,7 @@ class PolicyController extends Controller
         $this->department = $department;
         $this->position = $position;
         $this->employeeServices = $employeeServices;
+        $this->policyServices =  $policyServices;
         $this->publicFunctions = $publicFunctions;
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
@@ -117,7 +132,7 @@ class PolicyController extends Controller
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
 
-        $routeDeleteAttachment = route("{$this->routeName}.attachment.destroy", ["attachment_id"]);
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
 
         // Departments
         $departments = Department::orderBy('name')->get();
@@ -133,13 +148,6 @@ class PolicyController extends Controller
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
 
-        if($isAdmin){
-            $rows = $this->_dbModel::orderBy('id')->get();
-        }else{
-            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-            $currentRegionEmployees = $this->employeeServices->getEmployeesByRegion($currentRegion)->pluck('id')->toArray();
-            $rows = $this->_dbModel::whereIn('employee_id', $currentRegionEmployees)->orderBy('id')->get();
-        }
 
         $canEdit =  auth()->user()->can(self::EDIT_PERMISSION);
 
@@ -165,11 +173,11 @@ class PolicyController extends Controller
         $fileTypes = $this->publicFunctions->getFileTypes();
 
         if($isAdmin){
-            $employees = Employee::where('status', 1);
+            $employees = Employee::whereNotIn('status', [0]);
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                ->where('status', 1);
+                ->whereNotIn('status', [0]);
         }
 
         // Include the specific employee (e.g., for editing a record)
@@ -195,7 +203,6 @@ class PolicyController extends Controller
                 'pageTitle',
                 'isAdmin',
                 'canEdit',
-                'rows',
                 'row',
                 'isUpdate',
                 'fileTypes',
@@ -212,136 +219,9 @@ class PolicyController extends Controller
      */
     public function getAjaxData(Request $request)
     {
-        if ($request->ajax()) {
-
-            $rows = $this->_dbModel::orderBy('name')->get();
-            return DataTables::of($rows)
-                ->addIndexColumn() // Automatically adds a serial number column
-                ->addColumn('status', function ($row) {
-                    return $row->status == 1 ? "<span class='badge bg-success p-2'>Active</span>" : "<span class='badge bg-danger p-2'>In-Active</span>";
-                })
-                ->addColumn('department', function ($row) {
-                    $names = $row->departments->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
-                })
-                ->addColumn('position', function ($row) {
-                    $names = $row->positions->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
-                })
-                ->addColumn('region', function ($row) {
-                    $names = $row->regions->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
-                })
-                ->addColumn('employee', function ($row) {
-                    $names = $row->employees->pluck('full_name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
-                })
-                ->addColumn('attachments', function ($row) {
-                    $actions = '';
-                    if($row->attachments) {
-                        foreach ($row->attachments as $attachment) {
-                            if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
-                                    target="_blank"
-                                    class="btn btn-success-soft btn-sm me-1"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="View attachment">
-                                        <i class="fa fa-eye"></i>
-                                </a>';
-                            }
-                        }
-
-                        return $actions;
-                    }
-                })
-                ->addColumn('action', function ($row) {
-                    $actions = '';
-                    $departments = '';
-                    $positions = '';
-                    $regions = '';
-                    $employees = '';
-                    $departmentIds = $row->departments->pluck('id')->toArray();
-                    $positionIds = $row->positions->pluck('id')->toArray();
-                    $regionIds = $row->regions->pluck('id')->toArray();
-                    $employeeIds = $row->employees->pluck('id')->toArray();
-                    if(!empty($departmentIds))
-                        $departments = implode(',', $departmentIds);
-                    if(!empty($positionIds))
-                        $positions = implode(',', $positionIds);
-                    if(!empty($regionIds))
-                        $regions = implode(',', $regionIds);
-                    if(!empty($employeeIds))
-                        $employees = implode(',', $employeeIds);
-
-                    $files = [];
-                    if(!empty($row->attachments)){
-                        foreach ($row->attachments as $file){
-                            $files[] = [
-                                'id' => $file->id,
-                                'filename' => $file->filename,
-                                'path' => $file->path,
-                                'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
-                            ];
-                        }
-                    }
-
-
-                    if (auth()->user()->can(self::EDIT_PERMISSION)) {
-                        $actions .= '<a href="' . route("{$this->routeName}.edit", $row->id) . '"
-                        class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
-                        data-bs-row-id="' . $row->id . '"
-                        data-bs-name="' . e($row->name) . '"
-                        data-bs-department="' .$departments . '"
-                        data-bs-position="' . $positions .'"
-                        data-bs-region="' . $regions .'"
-                        data-bs-employee="' . $employees .'"
-                        data-bs-attachments="' . e(json_encode($files)) . '"
-                        data-bs-status="' . e($row->status) . '">
-                            <i class="fa fa-edit"
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                                title="Edit ' . e($row->name) . '">
-
-                            </i>
-                        </a>';
-                    }
-                    if (auth()->user()->can(self::DELETE_PERMISSION)) {
-                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->id) . '"
-                        data-csrf="' . csrf_token() . '"
-                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        title="Delete ' . e($row->name) . '">
-                            <i class="fa fa-trash"></i>
-                        </button>';
-                    }
-
-                    return $actions;
-                })
-                ->rawColumns(['status', 'action', 'attachments']) // Allow raw HTML in action column
-                ->make(true);
-        }
+        return $this->policyServices->getAjaxData($request);
     }
-    private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
-    {
-        $formatted = [];
 
-        // Filter by parent_id
-        $childValues = $values->where('parent_id', $parentId);
-
-        foreach ($childValues as $child) {
-            $formatted[] = [
-                'id' => $child->id,
-                'selected' => $selected == $child->id,
-                'name' => str_repeat('-- ', $level) . $child->name, // Add indentation based on the level
-                'children' => $this->formatValuesForSelect($values, $child->id, $level + 1, $selected)
-            ];
-        }
-
-        return $formatted;
-    }
 
     /**
      * Save or update region data for DataTable via AJAX.
@@ -351,90 +231,7 @@ class PolicyController extends Controller
      */
     public function saveAjaxData(Request $request): mixed
     {
-        $today = now()->toDateString();
-        $status = (int)$request->input('status', 0);
-        $policyDate = $request->input('date', now());
-
-        // Validation rules
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:policy,name,' . $request->row_id, // Ensure 'name' is unique, but exclude current row if updating
-            'row_id' => 'nullable|exists:policy,id', // Validate that 'row_id' exists if provided
-        ], [
-            // Custom error messages
-            'name.required' => 'The name field is required.',
-            'name.unique' => 'The name has already been taken.',
-            'row_id.exists' => 'The selected position ID does not exist.',
-        ]);
-
-        $rowId = $validated['row_id'] ?? null;
-        $data = Arr::except($validated, ['row_id']);
-        $data['user_id'] = auth()->id();
-        $data['status'] = $status;
-
-        DB::beginTransaction(); // Start the transaction
-        try {
-
-            if ($rowId) {
-                // Find and update existing row if 'row_id' is provided
-                $row = $this->_dbModel::findOrFail($rowId);
-                $row->update($data); // Update the record with the provided data
-            } else {
-                // Create a new row if 'row_id' is not provided
-                $row = $this->_dbModel::create($data); // Create new record
-            }
-
-
-            if ($request->hasFile('attachments')) {
-                foreach ($request->file('attachments') as $file) {
-                    $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
-                    $path = $file->storeAs('uploads/global/attachments', $filename);
-
-                    $files= [
-                        'record_id' => $row->id,
-                        'filename' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'type' => 'policy',
-                        'filetype' => $file->getClientMimeType(),
-                    ];
-                    Attachments::create($files);
-                }
-            }
-
-            $row->departments()->sync($request->input('department_id', []));
-            $row->positions()->sync($request->input('position_id', []));
-            $row->regions()->sync($request->input('region_id', []));
-            $row->employees()->sync($request->input('employee_id', []));
-
-            DB::commit(); // Commit the transaction if everything is successful
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully",
-                ]);
-            }else{
-                return redirect()->route("{$this->routeName}.list")
-                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
-            }
-
-        } catch (\Exception $e) {
-            DB::rollBack(); // Rollback the transaction if there is any error
-
-            \Log::error("Error saving {$this->viewName}: " . $e->getMessage(), [
-                'request_data' => $request->all(),
-                'exception' => $e,
-            ]);
-            if ($request->ajax()) {
-                return response()->json([
-                    'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.' . $e->getMessage(),
-                ], 500);
-            }else{
-                return redirect()->route("{$this->routeName}.list")
-                    ->with('error', 'There was an issue saving the record. Please try again.'. $e->getMessage());
-            }
-        }
-
+        return $this->policyServices->saveAjaxData($request);
     }
 
 

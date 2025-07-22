@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Services\DocumentServices;
 use App\Http\Services\EmployeeServices;
 use App\Http\Services\IncidentServices;
+use App\Http\Services\PolicyServices;
 use App\Http\Services\PublicFunctions;
+use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Position;
 use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,6 +44,13 @@ class ComplianceController extends Controller
     const LIST_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-list';
     const DELETE_SI_PERMISSION = self::SAFETY_INCIDENT_PERMISSION_NAME . '-delete';
 
+
+    const POLICY_PERMISSION_NAME = 'policy';
+    const ADD_POLICY_PERMISSION = self::POLICY_PERMISSION_NAME . '-create';
+    const EDIT_POLICY_PERMISSION = self::POLICY_PERMISSION_NAME . '-edit';
+    const LIST_POLICY_PERMISSION = self::POLICY_PERMISSION_NAME . '-list';
+    const DELETE_POLICY_PERMISSION = self::POLICY_PERMISSION_NAME . '-delete';
+
     /**
      * @var
      */
@@ -69,33 +79,48 @@ class ComplianceController extends Controller
     /**
      * @var IncidentServices
      */
-    protected IncidentServices $incidentServices;
+    protected IncidentServices  $incidentServices;
+
+    /**
+     * @var PolicyServices
+     */
+
+    protected PolicyServices $policyServices;
 
 
     /**
      * Display a listing of the resource.
      *
-     * @return Response
+     * @param DocumentServices $documentServices
+     * @param EmployeeServices $employeeServices
+     * @param IncidentServices $incidentServices
+     * @param PublicFunctions $publicFunctions
+     * @param PolicyServices $policyServices
      */
     function __construct(
         DocumentServices $documentServices,
         EmployeeServices $employeeServices,
         IncidentServices $incidentServices,
-        PublicFunctions $publicFunctions)
+        PublicFunctions $publicFunctions,
+        PolicyServices $policyServices)
     {
         $this->middleware('auth');
         $this->middleware('permission:' .
             self::LIST_PERMISSION . '|' .
             self::LIST_ONBOARDING_PERMISSION . '|' .
             self::LIST_SI_PERMISSION . '|' .
+            self::LIST_POLICY_PERMISSION . '|' .
             self::ADD_PERMISSION . '|' .
             self::ADD_ONBOARDING_PERMISSION . '|' .
             self::ADD_SI_PERMISSION . '|' .
+            self::ADD_POLICY_PERMISSION . '|' .
             self::EDIT_PERMISSION . '|' .
             self::EDIT_ONBOARDING_PERMISSION . '|' .
             self::EDIT_SI_PERMISSION . '|' .
+            self::EDIT_POLICY_PERMISSION . '|' .
             self::DELETE_ONBOARDING_PERMISSION . '|' .
             self::DELETE_SI_PERMISSION . '|' .
+            self::DELETE_POLICY_PERMISSION . '|' .
             self::DELETE_PERMISSION,
             ['only' => ['index', 'show', 'getAjaxData']]);
 
@@ -106,10 +131,17 @@ class ComplianceController extends Controller
         $this->middleware('permission:' . self::ADD_SI_PERMISSION, ['only' => ['createSafetyIncidents', 'storeSafetyIncidents', 'saveSafetyIncidentsAjaxData']]);
         $this->middleware('permission:' . self::EDIT_SI_PERMISSION, ['only' => ['editSafetyIncidents', 'updateSafetyIncidents']]);
         $this->middleware('permission:' . self::DELETE_SI_PERMISSION, ['only' => ['destroySafetyIncidents']]);
+
+        $this->middleware('permission:' . self::ADD_POLICY_PERMISSION, ['only' => ['createPolicy', 'storePolicy', 'savePolicyAjaxData']]);
+        $this->middleware('permission:' . self::EDIT_POLICY_PERMISSION, ['only' => ['editPolicy', 'updatePolicy']]);
+        $this->middleware('permission:' . self::DELETE_POLICY_PERMISSION, ['only' => ['destroyPolicy']]);
+
+
         $this->employeeServices = $employeeServices;
         $this->publicFunctions = $publicFunctions;
         $this->documentServices = $documentServices;
         $this->incidentServices = $incidentServices;
+        $this->policyServices = $policyServices;
 
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
@@ -128,7 +160,20 @@ class ComplianceController extends Controller
 
         $pageTitle = $request['pageTitle'] ?? "Compliance";
         $pageDescription = "Keep onboarding documents up-to-date and monitor employee signature compliance.";
-        $groupedRegions = $this->documentServices->getRegions();
+
+        // Departments
+        $departments = Department::orderBy('name')->get();
+        $groupedDepartments = $this->formatValuesForSelect($departments);
+
+        // Positions
+        $positions = Position::orderBy('name')->get();
+        $groupedPositions = $this->formatValuesForSelect($positions);
+
+        // Regions
+        $regions = Region::orderBy('name')->get();
+        $groupedRegions = $this->formatValuesForSelect($regions);
+
+
         $documentStatuses = $this->documentServices->getStatuses();
         $incidentStatuses = $this->incidentServices->getStatuses();
         $incidentTypes = $this->incidentServices->getTypes();
@@ -157,12 +202,43 @@ class ComplianceController extends Controller
                 'pageDescription',
                 'fileTypes',
                 'groupedRegions',
+                'groupedDepartments',
+                'groupedPositions',
                 'documentStatuses',
                 'incidentStatuses',
                 'incidentTypes',
                 'employees',
                 'isAdmin',
                 'routeDeleteAttachment',
+            )
+        );
+    }
+
+    private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
+    {
+        $formatted = [];
+
+        // Filter by parent_id
+        $childValues = $values->where('parent_id', $parentId);
+
+        foreach ($childValues as $child) {
+            $formatted[] = [
+                'id' => $child->id,
+                'selected' => $selected == $child->id,
+                'name' => str_repeat('-- ', $level) . $child->name, // Add indentation based on the level
+                'children' => $this->formatValuesForSelect($values, $child->id, $level + 1, $selected)
+            ];
+        }
+
+        return $formatted;
+    }
+
+    public function policyList(){
+        $pageTitle = "SOP's";
+        $pageDescription = "Browser the latest Standard Operating Procedures (SOPs) and sign then when required";
+        return view('pages.policy.index',
+            compact('pageTitle', 'pageDescription',
+
             )
         );
     }
@@ -190,6 +266,17 @@ class ComplianceController extends Controller
     }
 
     /**
+     * Fetch users data for DataTable.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function getPolicyAjaxData(Request $request)
+    {
+        return $this->policyServices->getAjaxData($request);
+    }
+
+    /**
      * Save or update region data for DataTable via AJAX.
      *
      * @param Request $request
@@ -198,6 +285,17 @@ class ComplianceController extends Controller
     public function saveSafetyIncidentAjaxData(Request $request): mixed
     {
         return $this->incidentServices->saveAjaxData($request);
+    }
+
+    /**
+     * Save or update region data for DataTable via AJAX.
+     *
+     * @param Request $request
+     * @return mixed
+     */
+    public function savePolicyAjaxData(Request $request): mixed
+    {
+        return $this->policyServices->saveAjaxData($request);
     }
 
     /**
@@ -313,6 +411,73 @@ class ComplianceController extends Controller
         );
     }
 
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return Response
+     */
+    public function policyCreate(Request $request): View
+    {
+        $routeBackToList = route($this->routeName . '.list');
+        $fileTypes = $this->publicFunctions->getFileTypes();
+
+        $pageTitle = $request['pageTitle'] ?? "Upload New";
+        // Departments
+        $departments = Department::orderBy('name')->get();
+        $groupedDepartments = $this->formatValuesForSelect($departments);
+
+        // Positions
+        $positions = Position::orderBy('name')->get();
+        $groupedPositions = $this->formatValuesForSelect($positions);
+
+        // Regions
+        $regions = Region::orderBy('name')->get();
+        $groupedRegions = $this->formatValuesForSelect($regions);
+
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
+
+        $formAction = $request['formAction'];
+        $isUpdate = false;
+        $row = null;
+        if($formAction == 'edit' && $request['row_id']){
+            $isUpdate = true;
+            $row = $this->policyServices->getRowById($request['row_id']);
+        }
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0]);
+        }else{
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+            $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                ->whereNotIn('status', [0]);
+        }
+
+        // Include the specific employee (e.g., for editing a record)
+        if (!empty($row)) {
+            $employees->orWhere('id', $row->employee_id);
+        }
+
+        $employees = $employees->orderBy('employment_id')->get();
+
+
+        return view('pages.compliance.policy.create',
+            compact(
+                'pageTitle',
+                'row',
+                'fileTypes',
+                'groupedDepartments',
+                'groupedPositions',
+                'groupedRegions',
+                'employees',
+                'routeDeleteAttachment',
+                'routeBackToList',
+                'isUpdate',
+            )
+        );
+    }
+
 
 
     /**
@@ -343,6 +508,21 @@ class ComplianceController extends Controller
         $request['pageTitle'] = 'Edit document';
         $request['row_id'] = $uuid;
         return $this->safetyIncidentCreate($request);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param $uuid
+     * @return View
+     */
+    public function policyEdit($uuid, Request $request): View
+    {
+
+        $request['formAction'] = 'edit';
+        $request['pageTitle'] = 'Edit Policy';
+        $request['row_id'] = $uuid;
+        return $this->policyCreate($request);
     }
 
 
@@ -378,6 +558,18 @@ class ComplianceController extends Controller
      * @param Request $request
      * @return JsonResponse|RedirectResponse
      */
+    public function policyDestroy($uuid, Request $request)
+    {
+        return $this->policyServices->destroy($uuid, $request);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param string $uuid
+     * @param Request $request
+     * @return JsonResponse|RedirectResponse
+     */
     public function archive($uuid, Request $request)
     {
         return $this->documentServices->archive($uuid, $request);
@@ -394,6 +586,7 @@ class ComplianceController extends Controller
     {
         return $this->incidentServices->archive($uuid, $request);
     }
+
 
     /**
      * approve the specified resource.

@@ -506,22 +506,22 @@ Route::group([
     Route::get('/{id}', [NotificationsController::class , 'show'])->name('notifications.view');
 });
 
-Route::group([
-    'prefix' => 'policy',
-    'middleware' => 'auth',
-], function ($router) {
-    Route::get('/', [PolicyController::class , 'index'])->name('policy.list');
-    Route::get('/create', [PolicyController::class , 'create'])->name('policy.create');
-    Route::post('/store', [PolicyController::class , 'store'])->name('policy.store');
-    Route::get('/{id}/edit', [PolicyController::class , 'edit'])->name('policy.edit');
-    Route::put('/{id}', [PolicyController::class, 'update'])->name('policy.update');
-    Route::delete('/delete/{id}', [PolicyController::class, 'destroy'])->name('policy.destroy');
-
-    Route::get('/data', [PolicyController::class , 'getAjaxData'])->name('policy.data');
-    Route::post('/save-data', [PolicyController::class , 'saveAjaxData'])->name('policy.save.data');
-
-    Route::delete('/policy/delete/attachment/{attachment_id}', [PolicyController::class, 'attachmentDestroy'])->name('policy.attachment.destroy');
-});
+//Route::group([
+//    'prefix' => 'policy',
+//    'middleware' => 'auth',
+//], function ($router) {
+//    Route::get('/', [PolicyController::class , 'index'])->name('policy.list');
+//    Route::get('/create', [PolicyController::class , 'create'])->name('policy.create');
+//    Route::post('/store', [PolicyController::class , 'store'])->name('policy.store');
+//    Route::get('/{id}/edit', [PolicyController::class , 'edit'])->name('policy.edit');
+//    Route::put('/{id}', [PolicyController::class, 'update'])->name('policy.update');
+//    Route::delete('/delete/{id}', [PolicyController::class, 'destroy'])->name('policy.destroy');
+//
+//    Route::get('/data', [PolicyController::class , 'getAjaxData'])->name('policy.data');
+//    Route::post('/save-data', [PolicyController::class , 'saveAjaxData'])->name('policy.save.data');
+//
+//    Route::delete('/policy/delete/attachment/{attachment_id}', [PolicyController::class, 'attachmentDestroy'])->name('policy.attachment.destroy');
+//});
 
 
 Route::group([
@@ -606,6 +606,21 @@ Route::group([
         Route::put('/approve/{id}', [ComplianceController::class, 'saveSafetyIncidentApprove'])->name('safety.incident.approve');
         Route::get('/download/{id}/report', [ComplianceController::class, 'downloadReport'])->name('safety.incident.download');
         Route::get('/view/{id}/report', [ComplianceController::class, 'viewReport'])->name('safety.incident.view');
+
+    });
+
+    Route::group([
+        'prefix' => 'policy',
+        'middleware' => 'auth',
+    ], function ($router) {
+        Route::get('/', [ComplianceController::class, 'policyList'])->name('policy.list');
+        Route::get('/create/', [ComplianceController::class, 'policyCreate'])->name('policy.create');
+        Route::get('/{id}/edit', [ComplianceController::class, 'policyEdit'])->name('policy.edit');
+        Route::delete('/delete/{id}', [ComplianceController::class, 'policyDestroy'])->name('policy.destroy');
+
+        Route::get('/data', [ComplianceController::class, 'getPolicyAjaxData'])->name('policy.data');
+        Route::post('/save-data', [ComplianceController::class, 'savePolicyAjaxData'])->name('policy.save.data');
+        //Route::put('/archive/{id}', [ComplianceController::class, 'policyArchive'])->name('policy.archive');
 
     });
 });

@@ -14,6 +14,9 @@
             @can( 'document-list' )
                 <button class="nav-link" id="nav-company-tab" data-bs-toggle="tab" data-bs-target="#company" type="button" role="tab" aria-controls="nav-company" aria-selected="true">Company Documents</button>
             @endcan
+            @can( 'policy-list' )
+                <button class="nav-link" id="nav-policy-tab" data-bs-toggle="tab" data-bs-target="#policy" type="button" role="tab" aria-controls="nav-policy" aria-selected="true">SOPs/Policies</button>
+            @endcan
             @can( 'safety-incident-list' )
                 <button class="nav-link" id="nav-safety-incidents-tab" data-bs-toggle="tab" data-bs-target="#safety-incidents" type="button" role="tab" aria-controls="nav-safety-incidents" aria-selected="true">Safety Incidents</button>
             @endcan
@@ -28,6 +31,11 @@
         @can( 'document-list' )
             <div class="tab-pane fade" id="company" role="tabpanel" aria-labelledby="nav-company-tab">
                 @include('pages.compliance.documents.partials.company')
+            </div>
+        @endcan
+        @can( 'policy-list' )
+            <div class="tab-pane fade" id="policy" role="tabpanel" aria-labelledby="nav-policy-tab">
+                @include('pages.compliance.policy.partials.list')
             </div>
         @endcan
         @can( 'safety-incident-list' )
