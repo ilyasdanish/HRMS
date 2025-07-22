@@ -122,20 +122,32 @@
             </div>
             <div class="col">
                 <div class="card shadow bg-primary text-primary" style="--bs-bg-opacity: .1; --bs-primary-rgb: 197, 68, 207;">
-                    <a href="#" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                    <a href="{{ route('employee.profile') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
                         <span class="fa fa-user"></span>
                         <h5 class="fs-14">My profile</h5>
                     </a>
                 </div>
             </div>
-            <div class="col">
-                <div class="card shadow bg-success text-success" style="--bs-bg-opacity: .1; ">
-                    <a href="#" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
-                        <span class="fa fa-hand-holding-heart"></span>
-                        <h5 class="fs-14">Onboarding</h5>
-                    </a>
+            @if( $currentEmployee->status == 2)
+                <div class="col">
+                    <div class="card shadow bg-success text-success" style="--bs-bg-opacity: .1; ">
+                        <a href="{{ route('onboarding.home') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                            <span class="fa fa-hand-holding-heart"></span>
+                            <h5 class="fs-14">Onboarding</h5>
+                        </a>
+                    </div>
                 </div>
-            </div>
+            @else
+                <div class="col">
+                    <div class="card shadow bg-success text-success" style="--bs-bg-opacity: .1; --bs-warning-rgb: 255, 174, 27;">
+                        <a href="{{ route('leave.list') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                            <span class="fa fa-paper-plane fs-20"></span>
+                            <h5 class="fs-14">Leave</h5>
+                        </a>
+                    </div>
+                </div>
+            @endif
+
         </div>
 
     </div>

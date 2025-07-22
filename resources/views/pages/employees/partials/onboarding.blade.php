@@ -212,8 +212,21 @@
 
                 // For checkboxes, selects etc., submit immediately on change
                 $(document).on('change', '.auto-submit-form input:not([type="text"]), .auto-submit-form select', function () {
-                    const $form = $(this).closest('form');
+                    const $thisEl = $(this);
+                    const $form = $thisEl.closest('form');
+
+                    // Remove item after checkbox checked
+                    const container = $thisEl.closest('.sortable-todos');
+                    const $item = $thisEl.closest('.checklist-item');
+
+                    // Check if the checkbox is checked before removing the item
+                    if ($thisEl.prop('checked')) {
+                        $item.addClass('sr-only');
+                    }
+
                     autoSubmitForm($form);
+
+                    reindexTodos(container);
                 });
 
                 function autoSubmitForm($form) {
@@ -233,7 +246,7 @@
                             // Optional: show success message or update DOM
                             console.log('Form saved successfully', response);
                             if(response.success)
-                                showToast(response.message, 'success');
+                                // showToast(response.message, 'success');
                             if(response.error)
                                 showToast(response.message, 'error');
                         },

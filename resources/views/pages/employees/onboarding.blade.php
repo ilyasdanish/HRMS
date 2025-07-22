@@ -20,85 +20,85 @@
     <div class="tab-content" id="nav-tabContent">
         <div class="tab-pane fade show active" id="onboarding" role="tabpanel" aria-labelledby="nav-onboarding-tab">
             <div class="row mt-3">
-                <div class="col-3">
+                <div class="col-12 col-sm-4 col-lg-3">
                     <div class="card mb-4">
                         <div class="card-body">
                             @include('pages.employees.profile-cards.profile-image', ['imageSize' => 'xxxl'])
                         </div>
                     </div>
                 </div>
-                <div class="col-5">
+                <div class="col-12 col-sm-8 col-lg-5">
                     <div class="card mb-4">
                         <div class="card-body">
                             @include('pages.employees.profile-cards.employee-info')
                         </div>
                     </div>
                 </div>
-                <div class="col-4">
+                <div class="col-12 col-lg-4">
                     @include('pages.employees.profile-cards.checklist')
                 </div>
-                <div class="col-7">
-                    <div class="card mb-4">
-                        <div class="card-header d-flex align-items-center justify-content-between">
-                            <h6 class="fs-14 mb-0">Basic information</h6>
-                            <div class="d-flex">
-                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"
-                                   data-bs-target="#edit_employee"><i class="ti ti-edit"></i></a>
-                                <a href="#"
-                                   class="d-flex align-items-center collapse-arrow text-dark"
-                                   data-bs-toggle="collapse" data-bs-target="#employeeBasicInfo"
-                                   aria-expanded="true" aria-controls="employeeBasicInfo">
-                                    <i class="ti ti-chevron-down fs-18"></i>
-                                </a>
-                            </div>
+{{--                <div class="col-7">--}}
+{{--                    <div class="card mb-4">--}}
+{{--                        <div class="card-header d-flex align-items-center justify-content-between">--}}
+{{--                            <h6 class="fs-14 mb-0">Basic information</h6>--}}
+{{--                            <div class="d-flex">--}}
+{{--                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"--}}
+{{--                                   data-bs-target="#edit_employee"><i class="ti ti-edit"></i></a>--}}
+{{--                                <a href="#"--}}
+{{--                                   class="d-flex align-items-center collapse-arrow text-dark"--}}
+{{--                                   data-bs-toggle="collapse" data-bs-target="#employeeBasicInfo"--}}
+{{--                                   aria-expanded="true" aria-controls="employeeBasicInfo">--}}
+{{--                                    <i class="ti ti-chevron-down fs-18"></i>--}}
+{{--                                </a>--}}
+{{--                            </div>--}}
 
-                        </div>
-                        <div class="card-body collapse show" id="employeeBasicInfo">
-                            @include('pages.employees.profile-cards.basic-info')
-                        </div>
-                    </div>
-                </div>
-                <div class="col-5">
-                    <div class="card mb-4">
-                        <div class="card-header d-flex align-items-center justify-content-between">
-                            <h6 class="fs-14 mb-0">Bank information</h6>
-                            <div class="d-flex">
-                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"
-                                   data-bs-target="#edit_bank"><i class="ti ti-edit"></i></a>
-                                <a href="#"
-                                   class="d-flex align-items-center collapse-arrow text-dark"
-                                   data-bs-toggle="collapse" data-bs-target="#employeeBankInfo"
-                                   aria-expanded="true" aria-controls="employeeBankInfo">
-                                    <i class="ti ti-chevron-down fs-18"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="card-body collapse show" id="employeeBankInfo">
-                            @include('pages.employees.profile-cards.bank-info')
-                        </div>
-                    </div>
-                    <div class="card mb-4">
-                        <div class="card-header d-flex align-items-center justify-content-between">
-                            <h6 class="fs-14 mb-0">Emergency Contact</h6>
-                            <div class="d-flex">
-                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"
-                                   data-bs-target="#edit_emergency"><i class="ti ti-edit"></i></a>
-                                <a href="#"
-                                   class="d-flex align-items-center collapse-arrow text-dark"
-                                   data-bs-toggle="collapse" data-bs-target="#emergenctContactInfo"
-                                   aria-expanded="true" aria-controls="emergenctContactInfo">
-                                    <i class="ti ti-chevron-down fs-18"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="card-body collapse show" id="emergenctContactInfo">
-                            @include('pages.employees.profile-cards.emergency-contact')
-                        </div>
-                    </div>
-                </div>
+{{--                        </div>--}}
+{{--                        <div class="card-body collapse show" id="employeeBasicInfo">--}}
+{{--                            @include('pages.employees.profile-cards.basic-info')--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--                <div class="col-5">--}}
+{{--                    <div class="card mb-4">--}}
+{{--                        <div class="card-header d-flex align-items-center justify-content-between">--}}
+{{--                            <h6 class="fs-14 mb-0">Bank information</h6>--}}
+{{--                            <div class="d-flex">--}}
+{{--                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"--}}
+{{--                                   data-bs-target="#edit_bank"><i class="ti ti-edit"></i></a>--}}
+{{--                                <a href="#"--}}
+{{--                                   class="d-flex align-items-center collapse-arrow text-dark"--}}
+{{--                                   data-bs-toggle="collapse" data-bs-target="#employeeBankInfo"--}}
+{{--                                   aria-expanded="true" aria-controls="employeeBankInfo">--}}
+{{--                                    <i class="ti ti-chevron-down fs-18"></i>--}}
+{{--                                </a>--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
+{{--                        <div class="card-body collapse show" id="employeeBankInfo">--}}
+{{--                            @include('pages.employees.profile-cards.bank-info')--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                    <div class="card mb-4">--}}
+{{--                        <div class="card-header d-flex align-items-center justify-content-between">--}}
+{{--                            <h6 class="fs-14 mb-0">Emergency Contact</h6>--}}
+{{--                            <div class="d-flex">--}}
+{{--                                <a href="javascript:void(0);" class="btn btn-icon btn-sm" data-bs-toggle="modal"--}}
+{{--                                   data-bs-target="#edit_emergency"><i class="ti ti-edit"></i></a>--}}
+{{--                                <a href="#"--}}
+{{--                                   class="d-flex align-items-center collapse-arrow text-dark"--}}
+{{--                                   data-bs-toggle="collapse" data-bs-target="#emergenctContactInfo"--}}
+{{--                                   aria-expanded="true" aria-controls="emergenctContactInfo">--}}
+{{--                                    <i class="ti ti-chevron-down fs-18"></i>--}}
+{{--                                </a>--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
+{{--                        <div class="card-body collapse show" id="emergenctContactInfo">--}}
+{{--                            @include('pages.employees.profile-cards.emergency-contact')--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
             </div>
             <!-- Onboarding Documents -->
-            <div class="row">
+            <div class="row mb-3">
                 <div class="col-12">
                     <table id="obDataTable" class="table nowrap table-hover  align-middle dataTable no-footer">
                         <thead class="table-light">
@@ -110,6 +110,105 @@
                         </tr>
                         </thead>
                     </table>
+                </div>
+            </div>
+            <h4 class="fs-16 mb-3">About ENTTEC</h4>
+            <div class="row row-cols-1 row-cols-sm-3 row-cols-md-2 row-cols-lg-3 g-4 g-lg-4">
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('how_to-thumb.png') }}" alt="How to Navigate" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">How to navigate the HR portal</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('how-to-navigate-the-hr-portal.pdf') }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('company_brochure-cover-hd.png') }}" alt="Company Brochure" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">Company Brochure</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="https://www.enttec.com/brochure" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                    </div>
+                </div>
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('company_mission_vision-thumb.png') }}" alt="Company Mission & Vision" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">Company Mission & Vision</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('company_mission_vision.pdf') }}" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                    </div>
+                </div>
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('company_policies-thumb.png') }}" alt="Company Policies" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">Company Policies</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('company_policies.pdf') }}" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                    </div>
+                </div>
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('employee_directory-thumb.png') }}" alt="Employee Directory" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">Employee Directory</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="#" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                    </div>
+                </div>
+                <div class="col ">
+                    <div class="position-relative rounded">
+                        <img src="{{ Vite::image('uae_company_chart-thumb.png') }}" alt="Company Chart" class="img-fluid rounded border">
+                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                            <div class="d-flex justify-content-between px-4">
+                                <div class="ms-2 ">
+                                    <p class="mb-0 text-white">Company Chart</p>
+                                    <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
+                                </div>
+                                <div class="flex-grow-1 text-end"><a href="#" class="btn btn-primary btn-sm">View</a></div>
+
+                            </div>
+                        </div>
+                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -245,8 +344,21 @@
 
                 // For checkboxes, selects etc., submit immediately on change
                 $(document).on('change', '.auto-submit-form input:not([type="text"]), .auto-submit-form select', function () {
-                    const $form = $(this).closest('form');
+                    const $thisEl = $(this);
+                    const $form = $thisEl.closest('form');
+
+                    // Remove item after checkbox checked
+                    const container = $thisEl.closest('.sortable-todos');
+                    const $item = $thisEl.closest('.checklist-item');
+
+                    // Check if the checkbox is checked before removing the item
+                    if ($thisEl.prop('checked')) {
+                        $item.addClass('sr-only');
+                    }
+
                     autoSubmitForm($form);
+
+                    reindexTodos(container);
                 });
 
                 function autoSubmitForm($form) {
@@ -280,22 +392,61 @@
                 }
 
                 // Onboarding documents
-                let obDataTable = $('#obDataTable').DataTable({
+                const obDataTableEl = $('#obDataTable');
+                let obDataTable = obDataTableEl.DataTable({
                     processing: true,
                     serverSide: true,
-                    paging: false,
+                    paging: true,
                     info: false,
-                    ordering: false,
-                    searching: false,
+                    ordering: true,
+                    searching: true,
+                    layout: {
+                        topStart: {
+                            div: {
+                                className: 'h3 fs-16 mb-0',
+                                text: 'Onboarding documents'
+                            }
+                        },
+                    },
                     ajax: {
                         url: '{{ route('onboarding.documents', ['onboarding-document']) }}',
                     },
                     columns: [
                         { data: 'name', name: 'name' },
                         { data: 'signed_date', name: 'signed_date' },
-                        { data: 'status', name: 'status', orderable: false, searchable: false },
+                        { data: 'status', name: 'status'},
                         { data: 'action', name: 'action', orderable: false, searchable: false },
-                    ]
+                    ],
+                    drawCallback: function (settings) {
+                        // Select pagination and info elements specifically for this DataTable instance
+                        const dtPagination = obDataTableEl.closest('.dt-container').find('.dt-paging');
+                        const dtInfo = obDataTableEl.closest('.dt-container').find('.dt-info');
+                        const dtLength = obDataTableEl.closest('.dt-container').find('.dt-length');
+
+                        // Check if pagination is needed (i.e., more records than the items per page)
+                        if (Math.ceil(settings._iRecordsDisplay / settings._iDisplayLength) < 2) {
+                            // Hide pagination if only 1 page of records exists
+                            dtPagination.hide();
+                        } else {
+                            dtPagination.show();
+                        }
+
+                        if (settings._iRecordsTotal <= settings._iDisplayLength) {
+                            // Hide Info if only 1 page of records exists
+                            //dtInfo.hide();
+                            dtLength.hide();
+                        } else {
+                            dtInfo.show();
+                            dtLength.show();
+                        }
+
+                        // Add column visibility button if it doesn't already exist
+                        const layoutEnd = obDataTableEl.closest('.dt-container').find('.dt-layout-end:eq(0)');
+                        const createButton = layoutEnd.find('.create-ob-documents');
+                        if (createButton.length === 0) {
+                            $(layoutEnd).append($('.create-ob-documents').show());
+                        }
+                    },
                 });
 
                 $(document).on('change', 'input[type="file"]', function () {

@@ -58,11 +58,7 @@ class DashboardController extends Controller
     public function dashboardElements(Request $request, $type = 'manager'){
         $user = auth()->user();
         $currentEmployee = $user->employee ?? null;
-        $checklist = Checklists::with(['sections','sections.todos'])->where('user_id', $user->id )->where('title', $user->name . '--' . 'dashboard--checklist')->where('is_employee',  1)->first();
-
-        if(empty($checklist)){
-            $checklist = $this->createChecklist();
-        }
+        $checklist = $this->employeeServices->getDashboardChecklist($user, 'dashboard');
 
         $regions = Region::all();
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();
@@ -102,31 +98,6 @@ class DashboardController extends Controller
         );
     }
 
-    private function createChecklist(){
-        $user = auth()->user();
-        $checklist = Checklists::create([
-            'title' => $user->name . '--' . 'dashboard--checklist',
-            'user_id' => $user->id,
-            'is_employee' => 1,
-            'uuid' => Str::uuid(),
-        ]);
-
-        $section = $checklist->sections()
-            ->where('user_id', $user->id)
-            ->where('is_employee', 1)
-            ->first();
-
-        if (! $section) {
-            $checklist->sections()->create([
-                'name' => 'To-do list',
-                'user_id' => $user->id,
-                'is_employee' => 1,
-                'uuid' => Str::uuid(),
-            ]);
-        }
-
-        return $checklist;
-    }
 
 
 

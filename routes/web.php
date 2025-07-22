@@ -167,16 +167,6 @@ Route::group([
     Route::delete('/delete/{uuid}', [ResignationController::class, 'destroySelf'])->name('resignation.destroy');
 });
 
-Route::group([
-    'prefix' => 'dashboard',
-], function ($router) {
-    Route::get('/profile', [EmployeeController::class , 'profile'])->name('employee.profile');
-    Route::get('/profile/{id}', [EmployeeController::class , 'profile'])->name('employee.profile.view');
-    Route::put('/profile/update/bank/{id}', [EmployeeController::class, 'updateBank'])->name('employee.update.bank');
-    Route::put('/profile/update/emergency/contact/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.emergency.contact');
-    Route::put('/profile/update/info/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.info');
-    Route::post('/profile/image/upload/{id}', [EmployeeController::class, 'uploadProfileImage'])->name('employee.update.profile.image');
-});
 
 
 
@@ -635,7 +625,14 @@ Route::group([
     Route::get('/employee', [DashboardController::class , 'index'])->name('dashboard.employee');
     Route::get('/upcoming-birthdays', [DashboardController::class , 'getUpcomingBirthdays'])->name('dashboard.birthdays');
     Route::get('/team-members', [DashboardController::class , 'getTeamMembers'])->name('dashboard.teams');
+    Route::get('/profile', [EmployeeController::class , 'profile'])->name('employee.profile');
+    Route::get('/profile/{id}', [EmployeeController::class , 'profile'])->name('employee.profile.view');
+    Route::put('/profile/update/bank/{id}', [EmployeeController::class, 'updateBank'])->name('employee.update.bank');
+    Route::put('/profile/update/emergency/contact/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.emergency.contact');
+    Route::put('/profile/update/info/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.info');
+    Route::post('/profile/image/upload/{id}', [EmployeeController::class, 'uploadProfileImage'])->name('employee.update.profile.image');
 });
+
 
 Route::group([
     'prefix' => 'onboarding',

@@ -31,7 +31,7 @@ use Illuminate\Http\RedirectResponse;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
-#[AllowDynamicProperties] class EmployeeController extends Controller
+class EmployeeController extends Controller
 {
     const PERMISSION_NAME = 'employee';
     const ROUTE_NAME = 'employee';
@@ -65,11 +65,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return Response
-     */
+
     function __construct(Employee $employee, EmployeeServices $employeeServices, PublicFunctions $publicFunctions, ChecklistServices $checklistServices)
     {
         $this->middleware('auth');
@@ -134,7 +130,13 @@ use Yajra\DataTables\Facades\DataTables;
 
         // Onboarding Process Checklists
         $canAddEditChecklists =  $user->can('onboarding-process-checklist-create') || $user->can('onboarding-process-checklist-edit');
-        $checklists = $canAddEditChecklists ? Checklists::with(['sections', 'sections.todos'])->where('is_employee',  0)->where('user_id', $user->id)->get() : [];
+        $checklists = $canAddEditChecklists ?
+            Checklists::with(['sections.todos' => function($query) {
+                $query->where('checked', '!=', 1);
+            }])
+            ->where('is_employee',  0)
+                ->where('user_id', $user->id)
+                ->get() : [];
 
         $pageTitle = "Employee Management";
         return view("pages.{$this->viewName}.index",

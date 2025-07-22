@@ -43,7 +43,8 @@ class OnboardingController extends Controller
 
         $user = auth()->user();
         $employeeId = $user->employee_id ?? null;
-        $checklist = Checklists::with(['sections','sections.todos'])->where('user_id', $user->id )->where('title', $user->name . '--' . 'onboarding--checklist')->where('is_employee',  1)->first();
+
+        $checklist = $this->employeeServices->getDashboardChecklist($user, 'onboarding');
 
         if(empty($checklist)){
             $checklist = $this->createChecklist();
@@ -100,31 +101,7 @@ class OnboardingController extends Controller
         );
     }
 
-    private function createChecklist(){
-        $user = auth()->user();
-        $checklist = Checklists::create([
-            'title' => $user->name . '--' . 'onboarding--checklist',
-            'user_id' => $user->id,
-            'is_employee' => 1,
-            'uuid' => Str::uuid(),
-        ]);
 
-        $section = $checklist->sections()
-            ->where('user_id', $user->id)
-            ->where('is_employee', 1)
-            ->first();
-
-        if (! $section) {
-            $checklist->sections()->create([
-                'name' => 'To-do list',
-                'user_id' => $user->id,
-                'is_employee' => 1,
-                'uuid' => Str::uuid(),
-            ]);
-        }
-
-        return $checklist;
-    }
 
     public function getSignedDocuments($type, Request $request){
         return $this->documentServices->getEmployeeDocumentsData($type, $request);

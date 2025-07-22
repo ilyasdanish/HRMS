@@ -4,6 +4,7 @@ namespace App\Http\Services;
 
 use App\Models\Attendance;
 use App\Models\Bank;
+use App\Models\Checklists;
 use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class EmployeeServices
 {
@@ -666,5 +668,65 @@ class EmployeeServices
             ->get();
     }
 
+    public function getDashboardChecklist(User $user, $type){
+        $checklist = Checklists::with(['sections.todos' => function($query) {
+            $query->where('checked', '!=', 1);
+        }])
+            ->where('user_id', $user->id)
+            ->where('title', $user->name . '--' . $type . '--checklist')
+            ->where('is_employee', 1)
+            ->first();
 
+
+        if(empty($checklist)){
+            $checklist = $this->createChecklist($user, $type);
+        }
+
+        return $checklist;
+    }
+
+    private function createChecklist($user, $type){
+        $checklist = Checklists::create([
+            'title' => $user->name . '--' . $type . '--checklist',
+            'user_id' => $user->id,
+            'is_employee' => 1,
+            'uuid' => Str::uuid(),
+        ]);
+
+        $section = $checklist->sections()
+            ->where('user_id', $user->id)
+            ->where('is_employee', 1)
+            ->first();
+
+        if (! $section) {
+            $section = $checklist->sections()->create([
+                'name' => 'To-do list',
+                'user_id' => $user->id,
+                'is_employee' => 1,
+                'uuid' => Str::uuid(),
+            ]);
+        }
+
+        if($type == 'onboarding'){
+            // Titles for the todos
+            $todoTitles = [
+                'Update your profile',
+                'Sign all onboarding documents',
+                'Login to all your accounts and tools',
+                'Read about the company and products',
+            ];
+
+            // Create todos for the section
+            foreach ($todoTitles as $title) {
+                $section->todos()->create([
+                    'question' => $title,
+                    'menu_order' => 0,  // Default value for the order (can be adjusted if needed)
+                    'checked' => 0,  // Initially unchecked
+                    'user_id' => $user->id
+                ]);
+            }
+        }
+
+        return $checklist;
+    }
 }
