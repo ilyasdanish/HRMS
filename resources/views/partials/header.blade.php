@@ -1,6 +1,12 @@
 @php
 $userTypes = config('constants.userTypes');
+$user = auth()->user();
+if( $user && $user->roles->contains('color', 'admin') ){
+    $dashboardType = request()->cookie('dashboardType', 'manager'); // Default to 'employee' if no cookie
+}
 @endphp
+
+
     <!--Navbar-->
 <nav class="navbar-custom-menu navbar navbar-expand m-0 d-print-none">
     <div class="sidebar-toggle-icon" id="sidebarCollapse">sidebar toggle<span></span></div>
@@ -91,6 +97,11 @@ $userTypes = config('constants.userTypes');
 {{--                        <button class="btn bg-smoke text-danger rounded-3 px-3 py-2">Close</button>--}}
 {{--                    </div>--}}
 
+                    @if( $user && $user->roles->contains('color', 'admin') )
+                        <a class="dropdown-item d-inline-flex align-items-center p-0 py-2 my-2 fs-12" href="{{ route($dashboardType == 'manager' ? 'dashboard.employee' : 'dashboard.manager') }}" id="switch-dashboard">
+                            <i class="fa-solid fa-user fs-16"></i> Switch to <span class="text-primary text-decoration-underline mx-2" id="dashboard-type">{{  $dashboardType == 'manager' ? 'Employee' : 'Manager' }}</span> dashboard
+                        </a>
+                    @endif
                     <a class="dropdown-item d-inline-flex align-items-center p-0 py-2 my-2 fs-12" href="/dashboard/profile">
                         <i class="fa-solid fa-user fs-16"></i></i>My Profile
                     </a>
@@ -108,4 +119,5 @@ $userTypes = config('constants.userTypes');
     </button>
 </nav>
 <!--/.navbar-->
+
 

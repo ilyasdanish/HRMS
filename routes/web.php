@@ -621,8 +621,8 @@ Route::group([
 ], function ($router) {
     Route::get('/', [DashboardController::class , 'index'])->name('dashboard');
     Route::get('/', [DashboardController::class , 'index'])->name('dashboard.home');
-    Route::get('/manager', [DashboardController::class , 'index'])->name('dashboard.manager');
-    Route::get('/employee', [DashboardController::class , 'index'])->name('dashboard.employee');
+    Route::get('/manager', [DashboardController::class , 'managerDashboard'])->name('dashboard.manager');
+    Route::get('/employee', [DashboardController::class , 'employeeDashboard'])->name('dashboard.employee');
     Route::get('/upcoming-birthdays', [DashboardController::class , 'getUpcomingBirthdays'])->name('dashboard.birthdays');
     Route::get('/team-members', [DashboardController::class , 'getTeamMembers'])->name('dashboard.teams');
     Route::get('/profile', [EmployeeController::class , 'profile'])->name('employee.profile');

@@ -13,6 +13,7 @@ use App\Models\Region;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -39,14 +40,18 @@ class DashboardController extends Controller
      * @param Request $request
      * @return Renderable
      */
-    public function index( Request $request)
+    public function index( Request $request, $type = null)
     {
 
         $user = auth()->user();
         $roleClass = '';
-
         if ($user && $user->roles->contains('color', 'admin')) {
-            $dashboard = $this->dashboardElements($request);
+            if (! $request->hasCookie('dashboardType')) {
+                $this->setDashboardType('manager');
+            }
+            $dashboardType = $request->cookie('dashboardType', $type ?? 'manager');
+
+            $dashboard = $this->dashboardElements($request, $dashboardType);
         }else {
             $dashboard = $this->dashboardElements($request, 'employee');
         }
@@ -55,7 +60,26 @@ class DashboardController extends Controller
         );
     }
 
+    public function employeeDashboard(Request $request)
+    {
+        $this->setDashboardType('employee');
+        return redirect()->route('dashboard.home'); // or use route name or URL
+    }
+
+    public function managerDashboard(Request $request)
+    {
+        $this->setDashboardType('manager');
+        return redirect()->route('dashboard.home'); // or use route name or URL
+    }
+
+    public function setDashboardType($type): void
+    {
+        // Set the cookie to expire in 1 day
+        Cookie::queue('dashboardType', $type, 60 * 24); // Set for 1 day
+    }
+
     public function dashboardElements(Request $request, $type = 'manager'){
+
         $user = auth()->user();
         $currentEmployee = $user->employee ?? null;
         $checklist = $this->employeeServices->getDashboardChecklist($user, 'dashboard');

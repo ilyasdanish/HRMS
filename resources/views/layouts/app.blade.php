@@ -29,7 +29,9 @@
         $user = auth()->user();
         $roleClass = '';
 
-        if ($user && $user->roles->contains('color', 'admin')) {
+        $dashboardType = request()->cookie('dashboardType', 'manager'); // Default to 'employee' if no cookie
+
+        if ($user && $user->roles->contains('color', 'admin') && $dashboardType == 'manager') {
             $roleClass = 'supper-admin';
         }
     @endphp

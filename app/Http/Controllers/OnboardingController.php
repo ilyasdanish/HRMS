@@ -46,10 +46,6 @@ class OnboardingController extends Controller
 
         $checklist = $this->employeeServices->getDashboardChecklist($user, 'onboarding');
 
-        if(empty($checklist)){
-            $checklist = $this->createChecklist();
-        }
-
 //        $regions = Region::all();
 //        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 
