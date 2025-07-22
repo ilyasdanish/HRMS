@@ -6,6 +6,7 @@ use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\ClassificationController;
+use App\Http\Controllers\CompanyDocumentsController;
 use App\Http\Controllers\CompanySurveyController;
 use App\Http\Controllers\CompanyValuesController;
 use App\Http\Controllers\CostCentersController;
@@ -641,6 +642,12 @@ Route::group([
     Route::get('/documents/{type}', [OnboardingController::class , 'getSignedDocuments'])->name('onboarding.documents');
     Route::post('/upload/document/{id}', [OnboardingController::class , 'uploadSignedDocuments'])->name('upload.signed.document');
 
+});
+
+Route::group([
+    'prefix' => 'documents',
+], function ($router) {
+    Route::get('/', [CompanyDocumentsController::class , 'index'])->name('company.document.list');
 });
 
 

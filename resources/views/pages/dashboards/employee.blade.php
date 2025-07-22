@@ -90,7 +90,7 @@
         <div class="row row-cols-1 row-cols-sm-2 g-4 g-lg-2">
             <div class="col">
                 <div class="card shadow bg-warning text-warning" style="--bs-bg-opacity: .1;">
-                    <a href="#" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                    <a href="{{ route('company.document.list') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
                         <span class="fa fa-file-lines"></span>
                         <h5 class="fs-14">Company docs</h5>
                     </a>
@@ -106,7 +106,7 @@
             </div>
             <div class="col">
                 <div class="card shadow bg-warning text-warning" style="--bs-bg-opacity: .1; --bs-warning-rgb: 255, 174, 27;">
-                    <a href="#" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                    <a href="{{ route('payroll.view.salaries') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
                         <span class="fa fa-money-bill"></span>
                         <h5 class="fs-14">Remuneration</h5>
                     </a>
@@ -342,7 +342,7 @@
                                 <p class="mb-0 text-white">{{ $handBook->name ?? 'Employee Handbook' }}</p>
                                 <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y', strtotime($handBook->updated_at ?? now()))  }}</span>
                             </div>
-                            <div class="flex-grow-1 text-end"><a href="{{ !empty($handBook) && $handBook->attachments?->first()->path ? Storage::url($handBook->attachments?->first()->path) : Vite::image('company-brochure.pdf') }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
+                            <div class="flex-grow-1 text-end"><a href="{{ !empty($handBook) && $handBook->attachments?->first()->path ? URL::signedRoute('secure.download' , ['uuid' => $handBook->attachments?->first()->uuid]) : Vite::image('company-brochure.pdf') }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
 
                         </div>
                     </div>

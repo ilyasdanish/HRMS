@@ -317,6 +317,8 @@ class MenuService
                     [
                         'icon' => 'fa-receipt',
                         'title' => 'Remuneration',
+                        'link_route' => 'payroll.view.salaries',
+                        'capability' => 'payroll-employee-salary-list',
                     ],
                     [
                         'icon' => 'fa-list-check',
@@ -331,24 +333,23 @@ class MenuService
                 ],
 
             ],
-//            [
-//                'icon' => 'fa fa-signature',
-//                'title' => 'My Resignations',
-//                'link_route' => 'resignation.list',
-//                'capability' => 'resignation-list',
-//            ],
-
-
-//            [
-//                'icon' => 'fa-file-alt',
-//                'title' => 'Policy/SOP\'s',
-//                'link_route' => 'policy.list',
-//                'capability' => 'policy-list',
-//            ],
-
-
-
-
+            [
+                'icon' => 'fa-heart',
+                'title' => 'Policy & Compliance',
+                'dashboard' => 'employee',
+                'children' => [
+                    [
+                        'icon' => 'fa-file',
+                        'title' => 'Company documents',
+                        'link_route' => 'company.document.list',
+                    ],
+                    [
+                        'icon' => 'fa-file-alt',
+                        'title' => 'Policy/SOP\'s',
+                        'link_route' => 'policy.list',
+                    ],
+                ],
+            ],
 
             // Add other main menu items here...
         ];

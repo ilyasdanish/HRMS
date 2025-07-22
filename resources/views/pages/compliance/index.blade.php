@@ -479,6 +479,7 @@
                 let type = button.getAttribute('data-bs-type');
                 let reg = button.getAttribute('data-bs-region');
                 const attachments = button.getAttribute('data-bs-attachments'); // JSON-encoded attachments
+                const backgrounds = button.getAttribute('data-bs-backgrounds'); // JSON-encoded attachments
 
 
                 // Select modal elements
@@ -488,7 +489,9 @@
                 const modalBodyInputRegion = addEditFormModal.querySelector('select[name="region_id[]"]');
                 const modalBodyInputStatus = addEditFormModal.querySelector('input[name="status"]');
                 const modalBodyInputAttachments = addEditFormModal.querySelector('input[name="attachments[]"]');
+                const modalBodyInputBackgroundImage = addEditFormModal.querySelector('input[name="background_image"]');
                 const modalBodyFilesDiv = addEditFormModal.querySelector('.files');
+                const modalBodyBackgroundFilesDiv = addEditFormModal.querySelector('.background_files');
 
 
                 // Set input values
@@ -498,9 +501,11 @@
                 reg = reg ? reg.split(',') : 0;
                 //modalBodyInputDate.value = pDate ?? "";
                 modalBodyInputAttachments.value = null;
+                modalBodyInputBackgroundImage.value = null;
 
                 if(row_id){
                     modalBodyInputAttachments.required = false;
+                    modalBodyInputBackgroundImage.required = false;
                 }
 
                 // Trigger change events for select2
@@ -541,6 +546,41 @@
                             `;
 
                             modalBodyFilesDiv.appendChild(fileItem);
+                        });
+
+
+                    } catch (error) {
+                        console.error("Error parsing attachments:", error);
+                    }
+                }
+
+                // Handle file attachments
+                modalBodyBackgroundFilesDiv.innerHTML = ""; // Clear previous files
+                if (backgrounds) {
+                    try {
+                        const files = JSON.parse(backgrounds); // Parse JSON string
+                        // Define a mapping of file extensions to Font Awesome icons
+                        // Define a mapping of file extensions to Font Awesome icons and Bootstrap alert colors
+                        files.forEach((file, index) => {
+                            const fileUrl = `${file.secure_url}`; // Adjust if your file storage path is different
+                            const fileName = file.filename;
+                            const fileId = file.id;
+                            const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency
+
+                            // Get the Font Awesome icon and alert color based on the file extension
+                            const fileData = fileTypes[fileType] || fileTypes['default'];
+
+                            const fileItem = document.createElement("div");
+                            fileItem.classList.add("file-item");
+                            fileItem.innerHTML = `
+                                <div class="alert ${fileData.color} alert-dismissible fade show mt-3" role="alert">
+                                    <i class="fa fa-xl ${fileData.icon}"></i> <!-- Dynamic FontAwesome icon -->
+                                    <a href="${fileUrl}" target="_blank">${fileName}</a>
+                                    <button type="button" class="btn-close remove-file" data-bs-id="${fileId}" aria-label="Close"></button>
+                                </div>
+                            `;
+
+                            modalBodyBackgroundFilesDiv.appendChild(fileItem);
                         });
 
 

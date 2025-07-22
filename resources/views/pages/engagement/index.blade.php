@@ -4,7 +4,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fs-17 fw-semi-bold">{{ $pageTitle }}</h2>
-            <h3 class="fs-14 fw-normal mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
+            <h3 class="fs-14 fw-normal text-muted mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
         </div>
     </div>
     <nav>

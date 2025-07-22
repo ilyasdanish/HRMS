@@ -1070,8 +1070,8 @@ p{ margin-bottom: auto;}
     display: flex;
 }
 .sidebar {
-    min-width: 250px;
-    max-width: 250px;
+    min-width: 300px;
+    max-width: 300px;
     background: #fff;
     min-height: 100vh;
     z-index: 10;
@@ -1411,7 +1411,7 @@ p{ margin-bottom: auto;}
                         font-weight: 400;
                         width: auto;
                         white-space: normal;
-                        padding-left: 51px;
+                        padding-left: 20px;
 
                         &:hover {
                             color: var(--bs-link-color);
@@ -2018,8 +2018,8 @@ p{ margin-bottom: auto;}
     }
     .sidebar-collapse_hover {
         .sidebar {
-            min-width: 250px;
-            max-width: 250px;
+            min-width: 300px;
+            max-width: 300px;
         }
     }
     .sidebar-collapse.sidebar-collapse_hover {
@@ -2086,26 +2086,26 @@ p{ margin-bottom: auto;}
             bottom: 0;
         }
         .sidebar+.content-wrapper {
-            margin-left: 250px;
+            margin-left: 300px;
             margin-top: 65px;
         }
         .active.sidebar+.content-wrapper {
-            margin-left: 250px;
+            margin-left: 300px;
         }
         .navbar-custom-menu.navbar {
             position: fixed;
             top: 0;
-            left: 250px;
+            left: 300px;
             right: 0;
             z-index: 111;
         }
         .navbar-custom-menu.navbar.active {
-            left: 250px;
+            left: 300px;
         }
     }
     .fixed.fixed.sidebar-collapse_hover {
         .sidebar+.content-wrapper {
-            margin-left: 250px;
+            margin-left: 300px;
         }
     }
     .fixed.sidebar-collapse {
@@ -2118,7 +2118,7 @@ p{ margin-bottom: auto;}
     }
     .fixed.sidebar-collapse_hover {
         .navbar-custom-menu.navbar {
-            left: 250px;
+            left: 300px;
         }
     }
     .side-nav.fixed {
@@ -2140,7 +2140,7 @@ p{ margin-bottom: auto;}
     .sidebar {
         position: fixed;
         top: 0;
-        left: -250px;
+        left: -300px;
         height: 100vh;
         z-index: 999;
         -webkit-transition: all 0.3s;
@@ -3500,4 +3500,14 @@ transition: width 0.3s ease;
     --bs-secondary-rgb: 0,0,0;
     background: linear-gradient(to bottom,  rgba(0,0,0,0) 0%,rgba(var(--bs-secondary-rgb), var(--bs-bg-opacity)) 100%);
     z-index: 1;
+}
+
+
+.blurred {
+    --bs-bg-opacity: 1;
+    filter: blur(5px);
+    user-select: none;
+    pointer-events: none;
+    background: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity));
+    display: inline-block;
 }

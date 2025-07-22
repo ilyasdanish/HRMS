@@ -48,6 +48,11 @@ class Documents extends Model
         return $this->hasMany(Attachments::class, 'record_id')->where('type', 'documents');
     }
 
+    public function backgrounds(): HasMany
+    {
+        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'document_background');
+    }
+
     protected static function boot()
     {
         parent::boot();

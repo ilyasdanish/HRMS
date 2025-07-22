@@ -198,6 +198,21 @@ class DocumentServices
                         }
                     }
 
+                    $backgrounds = [];
+                    if(!empty($row->backgrounds)){
+                        foreach ($row->backgrounds as $file){
+                            $backgrounds[] = [
+                                'id' => $file->id,
+                                'filename' => $file->filename,
+                                'path' => $file->path,
+                                'secure_url' => URL::signedRoute('secure.image.preview.direct', [
+                                    'path' => encrypt($file->path),
+                                ]),
+                                'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
+                            ];
+                        }
+                    }
+
                     if (($type == self::COMPANY_TYPE && $user->can(self::EDIT_PERMISSION)) ||
                         ($type == self::ONBOARDING_TYPE && $user->can(self::EDIT_ONBOARDING_PERMISSION))
                     ) {
@@ -209,6 +224,7 @@ class DocumentServices
                         data-bs-type="' . $type . '"
                         data-bs-region="' . $regions .'"
                         data-bs-attachments="' . e(json_encode($files)) . '"
+                        data-bs-backgrounds="' . e(json_encode($backgrounds)) . '"
                         data-bs-status="' . e($row->status) . '">
                             <i class="fa fa-edit"
                                 data-bs-toggle="tooltip"
@@ -393,6 +409,22 @@ class DocumentServices
                 }
             }
 
+            if ($request->hasFile('background_image')) {
+                $file = $request->file('background_image');
+                $filename = time() . '_' . $file->getClientOriginalName(); // Unique filename
+                $path = $file->storeAs('uploads/documents/attachments', $filename);
+
+                $files= [
+                    'record_id' => $row->id,
+                    'filename' => $file->getClientOriginalName(),
+                    'path' => $path,
+                    'type' => 'document_background',
+                    'filetype' => $file->getClientMimeType(),
+                ];
+                Attachments::create($files);
+
+            }
+
             $row->regions()->sync($request->input('region_id', []));
 
             DB::commit(); // Commit the transaction if everything is successful
@@ -539,6 +571,20 @@ class DocumentServices
         }
         return redirect()->route("{$this->routeName}.view.signed", [$uuid])
             ->with('success','Reminder sent successfully');
+    }
+
+    public  function getCompanyDocuments(): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->_dbModel::with(['attachments' => function ($q) {
+            $q->orderByDesc('created_at');
+        },
+        'backgrounds' => function ($q) {
+            $q->orderByDesc('created_at');
+        }])
+            ->where('type', self:: COMPANY_TYPE)
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
     }
 
 }

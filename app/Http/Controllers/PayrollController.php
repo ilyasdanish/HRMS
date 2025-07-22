@@ -603,7 +603,9 @@ class PayrollController extends Controller
     {
 
         $user = auth()->user();
-        $employeeId = $user->employee->id;
+        $currentEmployee = $user->employee;
+        $currentEmployeeFields = $user->employee->meta_fields;
+        $employeeId = $currentEmployee->id;
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         $payslips = Payslips::with(['payroll', 'meta', 'employee'])
             ->where('employee_id', $employeeId)
@@ -614,13 +616,18 @@ class PayrollController extends Controller
 
 
         $routeName = $this->routeName;
-        $pageTitle = "Salaries List";
+        $pageTitle = "Remuneration";
+        $pageDescription = 'View and manage your salary details, pay history, and compensation benefits here.';
         $viewPage = "pages.{$this->viewName}.salaries";
         return view($viewPage,
             compact(
+                'pageTitle',
+                'pageDescription',
                 'routeName',
                 'pageTitle',
                 'isAdmin',
+                'currentEmployee',
+                'currentEmployeeFields',
                 'payslips',
             )
         );

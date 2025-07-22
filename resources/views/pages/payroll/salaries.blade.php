@@ -1,67 +1,200 @@
 @section('title', 'Salaries')
 @extends('layouts.app')
 @section('main-content')
-    <div class="card mb-4">
-        <div class="card-header py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="fs-17 fw-semi-bold mb-0">{{ $pageTitle }}</h6>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fs-17 fw-semi-bold">{{ $pageTitle }}</h2>
+            <h3 class="fs-14 fw-normal text-muted mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
+        </div>
+    </div>
+    <nav>
+        <div class="nav nav-tabs dataTableTabs" id="nav-tab" role="tablist">
+            <button class="nav-link active" id="nav-remuneration-tab" data-bs-toggle="tab" data-bs-target="#remuneration" type="button" role="tab" aria-controls="nav-remuneration" aria-selected="true">Overview</button>
+        </div>
+    </nav>
+    <div class="tab-content dataTableTabs" id="nav-tabContent">
+        <div class="tab-pane fade show active" id="remuneration" role="tabpanel" aria-labelledby="nav-remuneration-tab">
+            <div class="row row-cols-1 row-cols-sm-4 row-cols-md-2 row-cols-lg-4 g-4 mt-4">
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body ps-4">
+                            <button type="button" class="btn btn-transparent float-end toggleSalary"><i class="fa fa-eye-low-vision"></i></button>
+                            <p class="mt-4 mb-2">Net Salary</p>
+                            <div class="salary-text blurred w-auto pe-4"><span class="text-primary fs-30">5,000</span><span class="fs-16">AED</span> </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body ps-4">
+                            <button type="button" class="btn btn-transparent float-end toggleSalary"><i class="fa fa-eye-low-vision"></i></button>
+                            <p class="mt-4 mb-2">Year to Date Earnings</p>
+                            <div class="salary-text blurred w-auto pe-4"><span class="text-primary fs-30">35,000</span><span class="fs-16">AED</span> </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body ps-4">
+                            <p class="mt-4 mb-2">Deductions (This Month)</p>
+                            <div class="w-auto pe-4"><span class="text-primary fs-30">500</span><span class="fs-16">AED</span> </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 border-0">
+                        <div class="card-body p-0">
+                            <div class="position-relative rounded">
+                                <img src="{{ Vite::image('company_brochure-cover-hd.png') }}" alt="Pay & Compensation Policy" class="img-fluid rounded border">
+                                <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                                    <div class="d-flex justify-content-between px-4">
+                                        <div class="ms-2 ">
+                                            <p class="mb-0 text-white">Pay & Compensation Policy</p>
+                                            <span class="fs-12 text-white-50">Last updated on May 26, 2025</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="card-body">
-            <div class="row dt-filters flex-grow-1"></div>
-            <table id="dataTable" class="table table-hover table-bordered  align-middle dataTable no-footer">
-                <thead class="table-light">
-                    <tr>
-                        <th>Salary Month</th>
-                        <th>Basic Salary</th>
-                        <th>Total Benefits</th>
-                        <th>Gross Salary</th>
-                        <th>Total Additions</th>
-                        <th>Total Deductions</th>
-                        <th>Net Salary</th>
-                        <th>Status</th>
-                        <th width="70px" class="text-center no-print">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach( $payslips as $salary )
-                        @php
-                            $employee = $salary->employee;
-                            $employeeFields = $employee->meta_fields;
-                            $payslipMeta = $salary->meta->pluck('meta_value', 'meta_key')->toArray();
-                            $totalBenefits = collect();
 
-                            if(!empty($payslipMeta['housing_allowance']))
-                                $totalBenefits->push($payslipMeta['housing_allowance']);
-                            if(!empty($payslipMeta['other_allowance']))
-                                $totalBenefits->push($payslipMeta['other_allowance']);
+            <div class="card my-4">
+                <div class="card-header d-flex align-items-center justify-content-between py-3">
+                    <h6 class="fs-14 mb-0">Compensation</h6>
+                    <div class="d-flex">
+                        <a href="#"
+                           class="d-flex align-items-center collapse-arrow text-dark"
+                           data-bs-toggle="collapse" data-bs-target="#compensationDetails"
+                           aria-expanded="true" aria-controls="compensationDetails">
+                            <i class="ti ti-chevron-down fs-18"></i>
+                        </a>
+                    </div>
 
-                        @endphp
-                        <tr>
-                            <td>{{ $salary->payroll->name ?? '-' }}</td>
-                            <td class="text-end">{{ $payslipMeta['basic_salary'] ?? '0' }}</td>
-                            <td class="text-end">{{ $totalBenefits->sum()}}</td>
-                            <td class="text-end">{{ $payslipMeta['gross_salary'] ?? '0' }}</td>
-                            <td class="text-end">{{ $payslipMeta['total_items_additions'] ?? '' }}</td>
-                            <td class="text-end">{{ $payslipMeta['total_deductions'] ?? '' }}</td>
-                            <td class="text-end">{{ $payslipMeta['net_salary'] ?? '' }}</td>
-                            <td class="text-center"><span class="badge px-3 py-2 bg-{{ $salary->status ? 'success' : 'warning'  }}">{{ $salary->status ? 'Paid' : 'Pending' }}</span></td>
-                            <th width="70px" class="text-center no-print">
-                                <a href="{{ route('payroll.salary.payslip', [$salary->uuid]) }}"
-                                   class="btn btn-success-soft btn-sm me-1"
-                                   data-bs-toggle="tooltip"
-                                   data-bs-placement="top"
-                                   title="View Payslip">
-                                    <i class="fa fa-eye"></i>
-                                </a>
-                            </th>
-                        </tr>
-                    @endforeach
+                </div>
+                <div class="card-body collapse " id="compensationDetails">
+                   <div class="row border-bottom py-2">
+                       <div class="col-6 fw-semibold">Basic Salary</div>
+                       <div class="col-6">{{ $currentEmployeeFields['basic_salary'] ?? 'NA' }} {{ $currentEmployeeFields['paid_currency'] ?? '' }}</div>
+                   </div>
+                    <div class="row border-bottom py-2">
+                        <div class="col-6 fw-semibold">Transport allowance</div>
+                        <div class="col-6">{{ $currentEmployeeFields['transport_allowance'] ?? 'NA' }} {{ $currentEmployeeFields['paid_currency'] ?? '' }}</div>
+                    </div>
+                    <div class="row border-bottom py-2">
+                        <div class="col-6 fw-semibold">Housing allowance</div>
+                        <div class="col-6">{{ $currentEmployeeFields['housing_allowance'] ?? 'NA' }} {{ $currentEmployeeFields['paid_currency'] ?? '' }}</div>
+                    </div>
+                    <div class="row border-bottom py-2">
+                        <div class="col-6 fw-semibold">Other allowance</div>
+                        <div class="col-6">{{ $currentEmployeeFields['other_allowance'] ?? 'NA' }} {{ $currentEmployeeFields['paid_currency'] ?? '' }}</div>
+                    </div>
+                    <div class="row py-2">
+                        <div class="col-6 fw-semibold">Gross salary</div>
+                        <div class="col-6 fw-semibold">{{ $currentEmployeeFields['gross_salary'] ?? 'NA' }} {{ $currentEmployeeFields['paid_currency'] ?? '' }}</div>
+                    </div>
 
-                </tbody>
-            </table>
+                </div>
+            </div>
+
+            <h4 class="fs-16">Payslips</h4>
+            <div class="row">
+                <div class="col-md-9">
+                    <div class="card h-100">
+                        <div class="card-header bg-dark text-white-50 d-flex align-items-center justify-content-between py-3" style="--bs-dark-rgb: 74,83,99;">
+                            <h6 class="fs-12 mb-0">{{ date('F Y', strtotime($currentMonth ?? now())) }}</h6>
+                        </div>
+                        <div class="card-body bg-dark" style="--bs-dark-rgb: 52,58,64; padding-left: 5%; padding-right: 5%;">
+                            <div class="bg-white mt-2 p-4 mx-auto">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <h4 class="fs-20 text-uppercase fw-semibold">Payslip</h4>
+                                    <span class="fs-14">{{ date('F Y', strtotime($currentMonth ?? now())) }}</span>
+                                </div>
+                                <div class="bg-light my-3" style="width: 200px; height: 70px;"></div>
+                                <h5 class="fs-15 text-muted text-uppercase">{{ $currentEmployee->full_name}}</h5>
+                                <div class="row border-bottom py-2">
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Employee Number</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployee->employment_id ?? 'N/A' }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Date Joined</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ date('d M Y', strtotime($currentEmployeeFields['joining_date'] ?? now())) }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Department</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployee->department->name ?? 'N/A' }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Designation</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployee->position->name ?? 'N/A' }}</div>
+                                    </div>
+                                </div>
+                                 <div class="row border-bottom py-2">
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Bank</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployee->bank->name ?? 'N/A' }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Bank IFSC</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployeeFields['swift_code'] ?? 'N/A' }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">Account</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployeeFields['account_number'] ?? 'N/A' }}</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="text-muted text-uppercase fs-14">IBAN</div>
+                                        <div class="text-muted fw-semibold fs-13 text-uppercase">{{ $currentEmployeeFields['iban_num'] ?? 'N/A' }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light py-1"></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-primary w-100 mb-2 btn-lg download-payslip"><i class="fa fa-download"></i> {{ date('F Y', strtotime($currentMonth ?? now())) }} Payslip</button>
+                    <div class="card2">
+                        <table id="dataTable" class="table nowrap table-hover  align-middle dataTable no-footer">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Payslips</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach( $payslips as $salary )
+                                @php
+                                    $employee = $salary->employee;
+                                    $employeeFields = $employee->meta_fields;
+                                    $payslipMeta = $salary->meta->pluck('meta_value', 'meta_key')->toArray();
+                                    $totalBenefits = collect();
+
+                                    if(!empty($payslipMeta['housing_allowance']))
+                                        $totalBenefits->push($payslipMeta['housing_allowance']);
+                                    if(!empty($payslipMeta['other_allowance']))
+                                        $totalBenefits->push($payslipMeta['other_allowance']);
+
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <a href="{{ route('payroll.salary.payslip', [$salary->uuid]) }}">
+                                        {{ date('F Y', strtotime($salary->payroll->name))  }}
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+
+
         </div>
     </div>
 @endsection
@@ -75,11 +208,12 @@
                 const dataTableEl = $('#dataTable');
                 const dataTable = dataTableEl.DataTable({
                     processing: true,
-                    paging: false,
+                    paging: true,
                     info: false,
                     ordering: true,
                     serverSide: false,
-                    pageLength: 1000,
+                    pageLength: 8,
+                    searching: false,
                     order: [[0, 'desc']], // 👈 0 = first column, 'desc' = descending
                     language: {
                         searchBuilder: {
@@ -91,21 +225,7 @@
                             1: 'salary'
                         }
                     },
-                    layout: {
-                        topStart: {
-                            buttons: [
-                                'excelHtml5',
-                                'csvHtml5',
-                                'pdfHtml5',
-                                {
-                                    extend: 'print',
-                                    exportOptions: {
-                                        columns: ':not(.no-print)' // Hide columns with class "no-print"
-                                    }
-                                }
-                            ]
-                        },
-                    },
+
 
                     drawCallback: function (settings) {
                         // Select pagination and info elements specifically for this DataTable instance
@@ -209,6 +329,13 @@
                     toolTipReInitialize();
                     toggleCheckboxInitialize();
                     $(this).parent().addClass('table-responsive');
+                });
+
+                $(document).on('click', '.toggleSalary', function (){
+                    const $thisEl = $(this);
+                    const salaryText = $thisEl.closest('.card-body').find('.salary-text');
+                    $thisEl.find('.fa').toggleClass('fa-eye-low-vision fa-eye');
+                    salaryText.toggleClass('blurred');
                 });
             });
         });

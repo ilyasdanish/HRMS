@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('first_name')->comment('First name of the employee.');
             $table->string('middle_name')->nullable()->comment('Middle name of the employee.');
             $table->string('last_name')->comment('Last name of the employee.');
-            $table->boolean('status')->comment('Status of the employee.')->default(1);
+            $table->boolean('status')->comment('Status of the employee.')->default(2);
             $table->softDeletes(); // Add soft delete support
             $table->timestamps();
         });
