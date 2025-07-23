@@ -263,8 +263,8 @@ class UsersController extends Controller
         $user = User::where('uuid', $uuid)->firstOrFail();
 
         // Check if 'Super Admin' role is being removed and prevent it if it's the last one
-        if (!in_array('Super Admin', $request->input('roles'))) {
-            $superAdminCount = User::role('Super Admin')->count();
+        if (!in_array('Super user', $request->input('roles'))) {
+            $superAdminCount = User::role('Super user')->count();
             if ($superAdminCount <= 1) {
                 return redirect()->route('users.index')
                     ->with('error', 'At least one Super Admin must exist.');
