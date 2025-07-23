@@ -99,6 +99,7 @@ class MenuService
                         'icon' => 'fa-credit-card',
                         'title' => 'Payroll',
                         'link_route' => 'payroll.home',
+                        'regions' => ['AE', 'UAE'],
                         'capability' => [
                             'payroll-salary-advance-list-other',
                             'payroll-items-list',
@@ -296,10 +297,7 @@ class MenuService
                             // Add other child items here...
                         ],
                     ],
-                    [
-                        'icon' => 'fa-money-bill',
-                        'title' => 'Remuneration',
-                    ],
+
                     [
                         'icon' => 'fa-paper-plane',
                         'title' => 'Leave',
@@ -318,12 +316,14 @@ class MenuService
                         'icon' => 'fa-money-bill',
                         'title' => 'Remuneration',
                         'link_route' => 'payroll.view.salaries',
+                        'regions' => ['AE', 'UAE'],
                         'capability' => 'payroll-employee-salary-list',
                     ],
                     [
                         'icon' => 'fa-receipt',
                         'title' => 'Expenses',
                         'link_route' => 'expenses',
+                        'regions' => ['AE', 'UAE'],
                         'capability' => 'expenses-list',
                     ],
                     [

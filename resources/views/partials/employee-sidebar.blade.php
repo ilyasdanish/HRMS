@@ -39,6 +39,9 @@
             <ul class="metismenu">
                 @php
                     $currentUrl = url()->current();
+                    $currentEmployee = auth()->user()->employee;
+                    $currentEmployeeRegion = $currentEmployee->region;
+
                 @endphp
                 @foreach ( $menuItems as $item )
                     @php
@@ -53,9 +56,11 @@
                         $isActive = menuHasActiveLink([$item], $currentUrl) ? 'mm-active' : '';
 
                         $dashboard = $item['dashboard'] == 'employee';
+                        $showForRegion = empty($item['regions']) || in_array($currentEmployeeRegion->short_name, $item['regions']);
+
                     @endphp
 
-                    @if ($showParent  && $dashboard)
+                    @if ($showParent  && $dashboard && $showForRegion)
                         <li class="{{ $isActive }}">
                             <a class="{{ isset($item['children']) ? 'has-arrow material-ripple' : '' }}" href="{{ $parentLink }}">
                                 <i class="fa {{ $item['icon'] }}"></i>
@@ -71,13 +76,13 @@
                                             //$isChildActive = str_contains(url()->current(), $childLink) ? 'mm-active' : '';
                                             $hasIcon = isset( $child['icon']) ? 'has-icon' : '';
 
-                                            // Hide onboarding if employee status is not onboarding
-                                            $currentEmployee = auth()->user()->employee;
+                                             $showForRegion = empty($child['regions']) || in_array($currentEmployeeRegion->short_name, $child['regions']);
+
+                                            if(!$showForRegion) continue;
 
                                             if ($currentEmployee && $currentEmployee->status != 2 && str_contains(strtolower($child['title']), 'onboarding')) {
                                                 continue;
                                             }
-
 
                                         @endphp
                                         <li class="{{ $isChildActive }} {{ $hasIcon }}" name="{{ $currentEmployee->full_name }}">
