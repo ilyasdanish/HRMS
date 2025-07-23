@@ -93,7 +93,7 @@ class DashboardController extends Controller
 
 
 
-        $handBook = Documents::where('type', 'company-document')
+        $handBook = Documents::where('status', 1)->where('type', 'company-document')
             ->whereRaw('LOWER(name) LIKE ?', ['%handbook%'])
             ->whereHas('regions', function ($query) use ($currentRegion) {
                 $query->where('region_id', $currentRegion);
