@@ -3,15 +3,15 @@
         <div class="card shadow  flex-fill">
             <div class="card-body">
                 <div class="d-flex justify-content-start align-items-center">
-                    @if( !empty($currentEmployee->profile_image) )
+                    @if( !empty($currentEmployee->meta_fields['profile_image']) )
                         <span
                             class="avatar avatar-xl avatar-rounded border border-2 border-white d-flex mb-3  me-2">
-                                    <img src="{{ $currentEmployee->profile_image }}" class="img-fluid"
+                                    <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($currentEmployee->meta_fields['profile_image'])]) }}" class="img-fluid"
                                          alt="{{ $currentEmployee->full_name ?? '' }}"/>
                                 </span>
                     @else
                         <span
-                            class="avatar avatar-xl avatar-rounded border border-2 border-white d-flex mb-3 mb-lg-0 me-2">
+                            class="avatar avatar-xl avatar-rounded border border-2 border-white d-flex mb-3  me-2">
                                     <img class="admin-img" src="{{ Vite::image('avatar.jpg') }}"
                                          alt="Profile picture">
                                 </span>

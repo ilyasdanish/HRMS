@@ -8,6 +8,7 @@ use App\Http\Services\PublicFunctions;
 use App\Models\AdvanceSalary;
 use App\Models\Attachments;
 use App\Models\Department;
+use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\ExpenseCategory;
 use App\Models\Expenses;
@@ -636,6 +637,13 @@ class PayrollController extends Controller
             });
         }
 
+        $payPolicy = Documents::where('status', 1)->where('type', 'company-document')
+            ->with('latestAttachment')
+            ->whereRaw('LOWER(name) LIKE ?', ['%pay & compensation%'])
+            ->orderByDesc('updated_at')
+            ->first();
+
+
         $routeName = $this->routeName;
         $pageTitle = "Remuneration";
         $pageDescription = 'View and manage your salary details, pay history, and compensation benefits here.';
@@ -649,6 +657,7 @@ class PayrollController extends Controller
                 'isAdmin',
                 'currentEmployee',
                 'currentEmployeeFields',
+                'payPolicy',
                 'yearToDateEarnings',
                 'payslips',
                 'payslip'
