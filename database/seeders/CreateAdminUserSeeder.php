@@ -21,7 +21,7 @@ class CreateAdminUserSeeder extends Seeder
             'password' => bcrypt('dummyPassword')
         ]);
 
-        $role = Role::create(['name' => 'Super Admin']);
+        $role = Role::create(['name' => 'Super user']);
 
         $permissions = Permission::pluck('id','id')->all();
 
