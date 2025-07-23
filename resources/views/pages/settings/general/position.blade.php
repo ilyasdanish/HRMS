@@ -43,7 +43,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         jQuery(document).ready(function ($) {
-            const itemPerPage = 10;
+            const itemPerPage = 100;
             // Initialize DataTable
             const positionDataTableEl = $('#positionDataTable');
             const positionDataTable = positionDataTableEl.DataTable({
@@ -52,6 +52,7 @@
                 info: true,
                 ordering: true,
                 serverSide: true,
+                pageLength: itemPerPage,
                 language: {
                     entries: {
                         _: 'positions',
