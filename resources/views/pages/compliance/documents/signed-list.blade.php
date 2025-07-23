@@ -69,7 +69,7 @@
                         @if( $signedDocument && $signedDocument->attachments)
                             @foreach ( $signedDocument->attachments as $attachment )
                                 @if ( $attachment )
-                                    <a  href="{{ Storage::url($attachment->path) }}"
+                                    <a  href="{{ URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) }}"
                                         target="_blank"
                                         class="btn btn-success-soft btn-sm me-1"
                                         data-bs-toggle="tooltip"
