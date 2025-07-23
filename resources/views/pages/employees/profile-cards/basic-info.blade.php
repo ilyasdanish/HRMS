@@ -55,7 +55,7 @@
                                 <div id="preview-container"
                                      class="d-flex align-items-center justify-content-center avatar avatar-xxl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
                                     @if( $currentEmployee && $currentEmployee->profile_image )
-                                        <img src="{{ $currentEmployee->profile_image }}" class="img-fluid rounded-circle"
+                                        <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($currentEmployee->profile_image)]) }}" class="img-fluid rounded-circle"
                                              alt="{{ $currentEmployee->full_name ?? '' }}"/>
                                     @else
                                         <img class="admin-img me-1 me-sm-2 rounded-circle"
