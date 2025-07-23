@@ -18,6 +18,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Yajra\DataTables\Facades\DataTables;
@@ -238,22 +239,18 @@ class AdvanceSalaryController extends Controller
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('employee_id', function ($row) {
                     $employee = $row->employee;
-                    $metaFields = $employee->meta_fields;
-                    if( isset($metaFields['profile_image']) ):
-                        $image = $metaFields['profile_image'];
-                        $img =  '<a href="#" class="avatar avatar-md">
-                                    <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $employee->full_name . '">
-                                </a>';
-                    else:
-                        $img = `<div class="d-flex align-items-center justify-content-center avatar avatar-xl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
-                                    <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>`;
-                    endif;
-                    return '<div class="d-flex align-items-center">' . $img . '
-                            <div class="ms-2">
-                                <p class="text-dark mb-0"><a href="#">' . $employee->full_name . '</a></p>
-                                <span class="fs-12">' . $employee->department?->name . '</span>
-                            </div></div>';
+                    //$metaFields = $employee->meta_fields;
+//                    if( isset($metaFields['profile_image']) ):
+//                        $image = $metaFields['profile_image'];
+//                        $img =  '<a href="#" class="avatar avatar-md">
+//                                    <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $employee->full_name . '">
+//                                </a>';
+//                    else:
+//                        $img = `<div class="d-flex align-items-center justify-content-center avatar avatar-xl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
+//                                    <i class="fa fa-image text-gray-3 fs-16"></i>
+//                                </div>`;
+//                    endif;
+                    return '<a href="#">' . $employee->full_name . '</a>';
                 })
                 ->addColumn('month', function ($row) {
                     $tip = '';
@@ -304,7 +301,7 @@ class AdvanceSalaryController extends Controller
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) . '"
                                     target="_blank"
                                     class="btn btn-success-soft btn-sm me-1"
                                     data-bs-toggle="tooltip"
@@ -337,7 +334,7 @@ class AdvanceSalaryController extends Controller
                             $files[] = [
                                 'id' => $file->id,
                                 'filename' => $file->filename,
-                                'path' => $file->path,
+                                'path' => URL::signedRoute('secure.download', ['uuid' => $file->uuid]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }

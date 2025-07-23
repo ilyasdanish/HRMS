@@ -56,7 +56,24 @@
             <div class="position-relative">
                 <input name="attachments[]" id="attachments" type="file" class="form-control" multiple>
             </div>
-            <div class="files"></div>
+            <div class="files">
+                @if(isset($row->attachments))
+                    @foreach($row->attachments as $attachment)
+                        @php
+                            $filetypeParts = explode('/', $attachment->filetype);
+                            $extension = strtolower(end($filetypeParts));
+                            $fileData = $fileTypes[$extension] ?? $fileTypes['default'];
+                        @endphp
+                        <div class="file-item">
+                            <div class="alert {{ $fileData['color'] }} alert-dismissible fade show mt-3" role="alert">
+                                <i class="fa fa-xl {{ $fileData['icon'] }}"></i>
+                                <a href="{{ URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) }}" target="_blank">{{ $attachment->filename }}</a>
+                                <a class="btn-close remove-file" data-bs-url="{{ $routeDeleteAttachment }}"  data-bs-id="{{ $attachment->id }}" aria-label="Close"></a>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
         </div>
     </div>
 </div>

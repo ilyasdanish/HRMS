@@ -271,7 +271,7 @@
                         const fileTypes = {!! json_encode($fileTypes) !!};
 
                         files.forEach((file, index) => {
-                            const fileUrl = `/storage/${file.path}`; // Adjust if your file storage path is different
+                            const fileUrl = `${file.path}`; // Adjust if your file storage path is different
                             const fileName = file.filename;
                             const fileId = file.id;
                             const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency

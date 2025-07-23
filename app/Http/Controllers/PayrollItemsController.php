@@ -17,6 +17,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Yajra\DataTables\Facades\DataTables;
@@ -204,21 +205,9 @@ class PayrollItemsController extends Controller
                         $employeeUrl = route("employee.edit", [$row->employee_id]);
                     }
                     $employee = $row->employee;
-                    $employeeMeta = $employee->meta_fields;
-                    if(!empty($employeeMeta['profile_image'])):
-                        $image = $employeeMeta['profile_image'];
-                        $img =  '<a href="'.$employeeUrl.'" class="avatar avatar-md">
-                                    <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $employee->full_name . '">
-                                </a>';
-                    else:
-                        $img = '<div class="d-flex align-items-center justify-content-center avatar avatar-md rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
-                                    <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>';
-                    endif;
-                    return '<div class="d-flex align-items-center">' . $img . '
-                            <div class="ms-2">
-                                <p class="mb-0 fs-16"><a href="'.$employeeUrl.'" class="link-dark link-dark link-opacity-50-hover">' . $employee->full_name . '</a></p>
-                            </div></div>';
+                    //$employeeMeta = $employee->meta_fields;
+
+                    return '<a href="'.$employeeUrl.'" class="link-dark link-dark link-opacity-50-hover">' . $employee->full_name . '</a>';
                 })
                 ->addColumn('type', function ($row) {
                     $tip = '';
@@ -259,7 +248,7 @@ class PayrollItemsController extends Controller
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' .  URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) . '"
                                     target="_blank"
                                     class="btn btn-success-soft btn-sm me-1"
                                     data-bs-toggle="tooltip"
@@ -281,7 +270,7 @@ class PayrollItemsController extends Controller
                             $files[] = [
                                 'id' => $file->id,
                                 'filename' => $file->filename,
-                                'path' => $file->path,
+                                'path' => URL::signedRoute('secure.download', ['uuid' => $file->uuid]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }

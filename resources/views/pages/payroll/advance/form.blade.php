@@ -51,8 +51,8 @@
                         <div class="file-item">
                             <div class="alert {{ $fileData['color'] }} alert-dismissible fade show mt-3" role="alert">
                                 <i class="fa fa-xl {{ $fileData['icon'] }}"></i>
-                                <a href="{{ Storage::url($attachment->path) }}" target="_blank">{{ $attachment->filename }}</a>
-                                <a class="btn-close remove-file" data-bs-id="{{ $attachment->id }}" aria-label="Close"></a>
+                                <a href="{{ URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) }}" target="_blank">{{ $attachment->filename }}</a>
+                                <a class="btn-close remove-file" data-bs-url="{{ $routeDeleteAttachment }}"  data-bs-id="{{ $attachment->id }}" aria-label="Close"></a>
                             </div>
                         </div>
                     @endforeach
