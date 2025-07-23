@@ -43,16 +43,18 @@
 {{--                </div>--}}
                 <div class="col">
                     <div class="position-relative rounded h-100">
-                        <img src="{{ Vite::image('compensation_policy-thumb.png') }}" alt="Pay & Compensation Policy" class="img-fluid rounded border h-100">
-                        <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
-                            <div class="d-flex justify-content-between px-4">
-                                <div class="ms-2 ">
-                                    <p class="mb-0 text-white">Pay & Compensation Policy</p>
-                                    <span class="fs-12 text-white-50">Last updated on May 26, 2025</span>
+                        <a href="{{ !empty($payPolicy) && $payPolicy->latestAttachment ? URL::signedRoute('secure.download' , ['uuid' => $payPolicy->latestAttachment->uuid]) : '#'  }}">
+                            <img src="{{ Vite::image('compensation_policy-thumb.png') }}" alt="Pay & Compensation Policy" class="img-fluid rounded border h-100">
+                            <div class="position-absolute w-100" style="bottom: 10px; z-index: 2;">
+                                <div class="d-flex justify-content-between px-4">
+                                    <div class="ms-2 ">
+                                        <p class="mb-0 text-white">{{ $payPolicy->name ?? 'Pay & Compensation Policy'}}</p>
+                                        <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y', strtotime($payPolicy->updated_at ?? now()))  }}</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                            <div class="bottom-overlay rounded" style="--bs-bg-opacity: .9"></div>
+                        </a>
                     </div>
                 </div>
             </div>
