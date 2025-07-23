@@ -54,8 +54,14 @@ class Policy extends Model
 
     public function attachments(): HasMany
     {
-        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'policy');
+        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'policy')->orderByDesc('updated_at');
     }
+
+    public function latestAttachment()
+    {
+        return $this->hasOne(Attachments::class)->latest();
+    }
+
 
     protected static function boot()
     {

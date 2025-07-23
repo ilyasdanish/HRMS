@@ -45,12 +45,17 @@ class Documents extends Model
 
     public function attachments(): HasMany
     {
-        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'documents');
+        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'documents')->orderByDesc('updated_at');
+    }
+
+    public function latestAttachment()
+    {
+        return $this->hasOne(Attachments::class)->latest();
     }
 
     public function backgrounds(): HasMany
     {
-        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'document_background');
+        return $this->hasMany(Attachments::class, 'record_id')->where('type', 'document_background')->orderByDesc('updated_at');
     }
 
     protected static function boot()
