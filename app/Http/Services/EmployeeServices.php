@@ -667,7 +667,28 @@ class EmployeeServices
             ->orderBy('updated_at', 'desc')
             ->get();
     }
+    public function createTodo($data): void
+    {
+        $checklist = $this->getDashboardChecklist($data['user'], $data['display']);
 
+        if($checklist){
+            $section = $checklist->sections->first();
+
+            if (! $section) {
+                $section = $checklist->sections()->create([
+                    'name' => 'To-do list',
+                    'user_id' => $data['user']->id,
+                    'is_employee' => 1
+                ]);
+            }
+            $section->todos()->create([
+                'question' => $data['question'],
+                'menu_order' => 0,
+                'checked' => 0,
+                'user_id' => $data['user']->id
+            ]);
+        }
+    }
     public function getDashboardChecklist(User $user, $type){
         $checklist = Checklists::with(['sections.todos' => function($query) {
             $query->where('checked', '!=', 1);

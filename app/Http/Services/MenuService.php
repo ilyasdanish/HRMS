@@ -315,10 +315,16 @@ class MenuService
                         ],
                     ],
                     [
-                        'icon' => 'fa-receipt',
+                        'icon' => 'fa-money-bill',
                         'title' => 'Remuneration',
                         'link_route' => 'payroll.view.salaries',
                         'capability' => 'payroll-employee-salary-list',
+                    ],
+                    [
+                        'icon' => 'fa-receipt',
+                        'title' => 'Expenses',
+                        'link_route' => 'expenses',
+                        'capability' => 'expenses-list',
                     ],
                     [
                         'icon' => 'fa-list-check',

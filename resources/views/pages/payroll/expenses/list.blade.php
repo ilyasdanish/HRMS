@@ -4,6 +4,7 @@
        data-bs-row-id=""
        data-bs-date=""
        data-bs-amount=""
+       data-bs-payment_mode=""
        data-bs-details=""
        data-bs-category=""
        data-bs-attachments=""
@@ -18,7 +19,7 @@
 <div class="expenses-filters d-flex align-items-center" style="display: none; gap:10px;">
     <label class="form-label mb-0 pb-0">Filter by </label>
     @if( $expenseStatuses)
-        <select id="filter_by_status_expense" class="form-select select2 basic-select2" placeholder="Status" style="max-width: 150px;" data-column="4">
+        <select id="filter_by_status_expense" class="form-select select2 basic-select2" placeholder="Status" style="max-width: 150px;" data-column="5">
             <option value="" selected>Status</option>
             @foreach( $expenseStatuses as $key => $value )
                 <option value="{{ $value[1] }}"> {{ $value[1] }} </option>
@@ -26,8 +27,9 @@
         </select>
     @endif
 </div>
-<button id="archiveExpensesButton" class="btn btn-primary-soft btn-sm ms-3" style="display: none;"><i class="fa fa-fa-archive"></i> Archives</button>
-
+@can( 'expenses-archive' )
+    <button id="archiveExpensesButton" class="btn btn-primary-soft btn-sm ms-3" style="display: none;"><i class="fa fa-fa-archive"></i> Archives</button>
+@endcan
 
 <table id="expensesDataTable"  class="table table-hover align-middle dataTable no-footer">
     <thead class="table-light">
@@ -36,6 +38,7 @@
             <th>Expense Date</th>
             <th>Category</th>
             <th>Amount</th>
+            <th>Payment Mode</th>
             <th>Status</th>
             <th>Attachments?</th>
             <th width="200px" class="text-center">Action</th>
@@ -109,6 +112,7 @@
                     { data: 'date', name: 'date'},
                     { data: 'category', name: 'category' },
                     { data: 'amount', name: 'amount' },
+                    { data: 'payment_mode', name: 'payment_mode' },
                     { data: 'status', name: 'status'},
                     { data: 'attachments', name: 'attachments', orderable: false, searchable: false, className: 'text-center'},
                     { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
@@ -218,6 +222,7 @@
                 const employee = button.getAttribute('data-bs-employee');
                 const amount = button.getAttribute('data-bs-amount');
                 const details = button.getAttribute('data-bs-details');
+                const payment_mode = button.getAttribute('data-bs-payment_mode');
                 const category = button.getAttribute('data-bs-category');
                 const date = button.getAttribute('data-bs-date');
                 const attachments = button.getAttribute('data-bs-attachments'); // JSON-encoded attachments
@@ -227,6 +232,7 @@
                 const modalBodyInputId = $thisModel.querySelector('input[name="row_id"]');
                 const modalBodyInputAmount = $thisModel.querySelector('input[name="amount"]');
                 const modalBodyInputDetails = $thisModel.querySelector('input[name="details"]');
+                const modalBodyInputMode = $thisModel.querySelector('input[name="payment_mode"]');
                 const modalBodyInputDate = $thisModel.querySelector('input[name="date"]');
                 const modalBodyInputEmployee = $thisModel.querySelector('select[name="employee_id"]');
                 const modalBodyInputCategory = $thisModel.querySelector('select[name="category_id"]');
@@ -237,6 +243,7 @@
                 modalBodyInputId.value = row_id ?? "";
                 modalBodyInputAmount.value = amount ?? "";
                 modalBodyInputDetails.value = details ?? "";
+                modalBodyInputMode.value = payment_mode ?? "";
                 modalBodyInputDate.value = date ?? "";
                 modalBodyInputCategory.value = category ?? "";
                 modalBodyInputEmployee.value = employee ?? "";
@@ -257,7 +264,7 @@
                         // Define a mapping of file extensions to Font Awesome icons and Bootstrap alert colors
 
                         files.forEach((file, index) => {
-                            const fileUrl = `/storage/${file.path}`; // Adjust if your file storage path is different
+                            const fileUrl = `${file.path}`; // Adjust if your file storage path is different
                             const fileName = file.filename;
                             const fileId = file.id;
                             const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency

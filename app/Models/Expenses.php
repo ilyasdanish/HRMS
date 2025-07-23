@@ -23,6 +23,7 @@ class Expenses extends Model
         'details',
         'date',
         'amount',
+        'payment_mode',
         'category_id',
         'user_id',
         'approver_id',

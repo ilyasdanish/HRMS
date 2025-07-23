@@ -19,6 +19,7 @@ return new class extends Migration
                 $table->foreign('employee_id')->references('id')->on('employees')->nullOnDelete();
                 $table->double('amount')->default(0.00)->nullable();
                 $table->string('details', '300');
+                $table->string('payment_mode', '100')->nullable();
                 $table->date('date')->nullable();
                 $table->unsignedBigInteger('category_id')->nullable()->comment('Foreign Key (references expense categories)');
                 $table->foreign('category_id')->references('id')->on('expense_categories')->nullOnDelete();

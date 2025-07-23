@@ -106,11 +106,12 @@
                                         <div class="checklist-item d-flex mb-2 align-items-center rounded border p-2">
                                             <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
                                             <input name="todos[{{ $index }}][checked]" class="form-check-input mt-0 me-1" value="1" type="checkbox" {{ $todo->checked ? 'checked' : '' }} >
-                                            <input type="text" name="todos[{{ $index }}][question]" value="{{ $todo->question }}" class="form-control-plaintext me-2" placeholder="To-do list" required>
+                                            <p class="me-2">{!! $todo->question !!} </p>
+                                            <input type="text" name="todos[{{ $index }}][question]" value="{{ $todo->question }}" class="form-control-plaintext me-2 sr-only" style="width: 1px;" placeholder="To-do list" required>
                                             <input type="hidden" name="todos[{{ $index }}][menu_order]" value="{{ $todo->menu_order }}">
-                                            <button type="button" class="btn p-0 remove-checklist">
-                                                <i class="fa fa-trash text-danger"></i> {{-- Bootstrap icon or use a span with "×" --}}
-                                            </button>
+{{--                                            <button type="button" class="btn p-0 remove-checklist">--}}
+{{--                                                <i class="fa fa-trash text-danger"></i> --}}{{-- Bootstrap icon or use a span with "×" --}}
+{{--                                            </button>--}}
                                         </div>
                                     @endforeach
                                 @endif

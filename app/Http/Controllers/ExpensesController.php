@@ -20,6 +20,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -140,11 +141,11 @@ class ExpensesController extends Controller
 
 
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                ->where('status', 1);
+                ->whereNotIn('status', [0]);
             if($isSelf){
                 $employeesQuery->where('id', $currentEmployee->id);
             }
@@ -167,9 +168,7 @@ class ExpensesController extends Controller
         $row = null;
         if($formAction == 'create_new' || $formAction == 'edit'){
             $viewPage = "pages.{$this->viewName}.create";
-            $pageTitle = "Create New Item";
             if($formAction == 'edit' && $request['row_id']){
-                $pageTitle = "Update Item";
                 $isUpdate = true;
                 $row = $this->_dbModel::where('uuid',trim($request['row_id']))->first();
             }
@@ -266,21 +265,7 @@ class ExpensesController extends Controller
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
                 ->addColumn('employee', function ($row) {
-                    if( isset($row->employee->meta_fields['profile_image']) ):
-                        $image = $row->employee->meta_fields['profile_image'];
-                        $img =  '<a href="#" class="avatar avatar-md">
-                                    <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $row->employee->full_name . '">
-                                </a>';
-                    else:
-                        $img = `<div class="d-flex align-items-center justify-content-center avatar avatar-xl rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
-                                    <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>`;
-                    endif;
-                    return '<div class="d-flex align-items-center">' . $img . '
-                            <div class="ms-2">
-                                <p class="text-dark mb-0"><a href="#">' . $row->employee->full_name . '</a></p>
-                                <span class="fs-12">' . $row->employee->department?->name . '</span>
-                            </div></div>';
+                    return  $row->employee->full_name;
                 })
                 ->addColumn('category', function ($row) {
                     $tip = '';
@@ -311,6 +296,9 @@ class ExpensesController extends Controller
                 ->addColumn('category', function ($row) {
                    return $row->category->name ?? '';
                 })
+                ->addColumn('payment_mode', function ($row) {
+                    return ucfirst($row->payment_mode ?? 'N/A');
+                })
                 ->addColumn('amount', function ($row) {
                     return ($row->amount && isset($row->employee->meta_fields['paid_currency']) ? $row->employee->meta_fields['paid_currency']  . $row->amount ?? '' : $row->amount ?? '');
                 })
@@ -319,7 +307,7 @@ class ExpensesController extends Controller
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]) . '"
                                     target="_blank"
                                     class="btn btn-success-soft btn-sm me-1"
                                     data-bs-toggle="tooltip"
@@ -356,7 +344,7 @@ class ExpensesController extends Controller
                             $files[] = [
                                 'id' => $file->id,
                                 'filename' => $file->filename,
-                                'path' => $file->path,
+                                'path' => URL::signedRoute('secure.download', ['uuid' => $file->uuid]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }
@@ -401,6 +389,7 @@ class ExpensesController extends Controller
                             data-bs-row-id="' . $row->uuid . '"
                             data-bs-date="' . e($row->date) . '"
                             data-bs-amount="' . e($row->amount) . '"
+                            data-bs-payment_mode="' . e($row->payment_mode) . '"
                             data-bs-details="' . e($row->details) . '"
                             data-bs-category="' . e($row->category_id) . '"
                             data-bs-attachments="' . e(json_encode($files)) . '"
@@ -458,6 +447,7 @@ class ExpensesController extends Controller
             'date' => 'required|date',
             'amount' => 'required|integer|min:1',
             'details' => 'nullable|string|max:500',
+            'payment_mode' => 'nullable|string|max:100',
             'row_id' => 'nullable|exists:expenses,uuid', // Validate if exists in the database
 
             // Attachments validation
@@ -526,7 +516,6 @@ class ExpensesController extends Controller
 
                 foreach ($notifiers as $receiver) {
 
-
                     $categoryName = $row->category->name;
 
                     $notificationData = [];
@@ -536,6 +525,7 @@ class ExpensesController extends Controller
                     $notificationData[] = "<p class=\"card-text\"><strong>Added by:</strong> {$current_user->name}</p>";
                     $notificationData[] = "<p class=\"card-text\"><strong>Added on:</strong> " . date('D, d M Y') . "</p>";
                     $notificationData[] = "<p class=\"card-text\"><strong>Amount:</strong> " . $row->amount . "</p>";
+                    $notificationData[] = "<p class=\"card-text\"><strong>Pay by:</strong> " . ucfirst($row->payment_mode ?? 'N/A') . "</p>";
                     $notificationData[] = "<p class=\"card-text\"><strong>Details:</strong> " . $row->details . "</p>";
 
                     $url = route("{$this->routeName}.view", $row->uuid);
@@ -548,6 +538,12 @@ class ExpensesController extends Controller
                         'user' => $receiver->name,
                         'user_email' => $receiver->email,
                         'actions' => []
+                    ]);
+
+                    $this->employeeServices->createTodo([
+                        'question' => "Expense request added for approval By <span class='text-primary'>{$receiver->name}</span>",
+                        'user' => $receiver,
+                        'display' => 'dashboard',
                     ]);
 
                     $notificationData = ['content' => implode('', $notificationData)];
