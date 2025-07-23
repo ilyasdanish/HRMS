@@ -326,15 +326,11 @@ class EmployeeController extends Controller
         // Merge meta fields into the row
         $row = array_merge($row->toArray(), $metaFields);
 
-        if (!empty($row['profile_image'])) {
-            $row['profile_image'] = Storage::url($row['profile_image']); // Generates the public URL
-            // Use $fileUrl in your view or response
-        }
 
         // Convert back to an object (stdClass or Eloquent model)
         $rowModel = $this->_dbModel::find(trim($id));
         $rowModel->setRawAttributes($row);
-        $row = $rowModel;
+        $currentEmployee = $rowModel;
 
 
 
@@ -362,19 +358,27 @@ class EmployeeController extends Controller
         // Duty Types
         $dutyTypes = $this->publicFunctions->getDutyTypes();
 
+        $banks = Bank::whereHas('regions', function ($query) use ($regionId) {
+            $query->where('regions.id', $regionId);
+        })
+            ->with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
+
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
-            $employees->where('status', 1);
+            $employees->whereNotIn('status', [0]);
         }
 
         $pageTitle = "Edit Employee";
 
         return compact(
-            'row',
+            'currentEmployee',
             'pageTitle',
             'routeStore',
             'routeBackToList',
@@ -387,6 +391,7 @@ class EmployeeController extends Controller
             'groupedPositions',
             'regions',
             'shifts',
+            'banks',
             'religions',
             'currencies',
             'employees',
@@ -401,7 +406,6 @@ class EmployeeController extends Controller
     public function profile(Request $request, $id = null):view
     {
         $allFields = $this->profileInfo($request, $id);
-
         return view("pages.{$this->viewName}.profile", $allFields);
     }
 
