@@ -194,7 +194,7 @@ class PublicFunctions
      */
     public function isSuperAdminAuthentic(Request $request): bool
     {
-        return auth()->user()->hasRole('Super Admin');
+        return auth()->user()->hasRole(['Super Admin', 'Super admin', 'Super user', 'Super User']);
     }
 
     /**
