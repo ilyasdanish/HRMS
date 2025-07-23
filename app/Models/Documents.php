@@ -50,7 +50,7 @@ class Documents extends Model
 
     public function latestAttachment()
     {
-        return $this->hasOne(Attachments::class)->latest();
+        return $this->hasOne(Attachments::class, 'record_id')->latest();
     }
 
     public function backgrounds(): HasMany
