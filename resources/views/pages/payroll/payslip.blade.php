@@ -64,11 +64,11 @@
 
                     <table width="95%" class="payrollDatatableReport table table-bordered">
                         <thead class="table-light">
-                        <tr class="alert-warning text-start">
-                            <th>Description</th>
-                            <th class="text-end">Amount ({{ $employeeFields['paid_currency'] ?? '' }})</th>
-                            <th class="text-end">Deduction ({{ $employeeFields['paid_currency'] ?? '' }})</th>
-                        </tr>
+                            <tr class="alert-warning text-start">
+                                <th>Description</th>
+                                <th class="text-end">Amount ({{ $employeeFields['paid_currency'] ?? '' }})</th>
+                                <th class="text-end">Deduction ({{ $employeeFields['paid_currency'] ?? '' }})</th>
+                            </tr>
                         </thead>
                         <tbody>
                         <tr class="text-start">
@@ -96,20 +96,7 @@
                                 </tr>
                             @endif
                         @endforeach
-                        @if( $expenses->isNotEmpty() )
-                            <tr class="text-start fw-bold">
-                                <td colspan="3">Expenses</td>
-                            </tr>
-                            @foreach( $expenses as $expense)
-                                @if(!empty($expense->amount))
-                                    <tr class="text-start">
-                                        <td>{{ $expense->details ?? 'Other Expense' }}</td>
-                                        <td class="text-end text-success">+{{ $expense->amount }}</td>
-                                        <td></td>
-                                    </tr>
-                                @endif
-                            @endforeach
-                        @endif
+
                         @php
                             $totalBenefits = collect();
                             if(!empty($payslipMeta['basic_salary']))
@@ -120,9 +107,6 @@
                             if(!empty($payslipMeta['other_allowance']))
                                 $totalBenefits->push($payslipMeta['other_allowance']);
 
-
-                            if(!empty($payslipMeta['expense']))
-                                $totalBenefits->push($payslipMeta['expense']);
 
                             if(!empty($totalAdditions))
                                 $totalBenefits->push($totalAdditions);
@@ -184,6 +168,29 @@
                         </tr>
                         </tbody>
                     </table>
+
+                    @if( $expenses->isNotEmpty() )
+                    <h5 class="fs-14">Expenses Details</h5>
+                    <table width="95%" class="payrollDatatableReport table table-bordered">
+                        <thead class="table-light">
+                            <tr class="alert-warning text-start">
+                                <th>Expense Name</th>
+                                <th class="text-end">Amount ({{ $employeeFields['paid_currency'] ?? '' }})</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach( $expenses as $expense)
+                                @if(!empty($expense->amount))
+                                    <tr class="text-start">
+                                        <td>{{ $expense->details ?? 'Other Expense' }}</td>
+                                        <td class="text-end text-success">{{ $expense->amount }}</td>
+                                    </tr>
+                                @endif
+                            @endforeach
+                        </tbody>
+                    </table>
+                    @endif
+
                     <table width="100%" class="mt-5">
                         <tbody>
                         <tr>
