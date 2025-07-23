@@ -123,7 +123,7 @@
                                     <p class="mb-0 text-white">How to navigate the HR portal</p>
                                     <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
                                 </div>
-                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('how-to-navigate-the-hr-portal.pdf') }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
+                                <div class="flex-grow-1 text-end"><a href="https://cdn.enttec.com/pdf/hr_portal/HR_Portal_Guide.pdf" target="_blank" class="btn btn-primary btn-sm">View</a></div>
 
                             </div>
                         </div>
@@ -155,7 +155,7 @@
                                     <p class="mb-0 text-white">Company Mission & Vision</p>
                                     <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
                                 </div>
-                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('company_mission_vision.pdf') }}" class="btn btn-primary btn-sm">View</a></div>
+                                <div class="flex-grow-1 text-end"><a href="https://cdn.enttec.com/pdf/hr_portal/ENTTEC_Company_Mission_Vision.pdf" class="btn btn-primary btn-sm">View</a></div>
 
                             </div>
                         </div>
@@ -171,7 +171,7 @@
                                     <p class="mb-0 text-white">Company Policies</p>
                                     <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
                                 </div>
-                                <div class="flex-grow-1 text-end"><a href="{{ Vite::image('company_policies.pdf') }}" class="btn btn-primary btn-sm">View</a></div>
+                                <div class="flex-grow-1 text-end"><a href="{{ route('policy.list') }}" class="btn btn-primary btn-sm">View</a></div>
 
                             </div>
                         </div>
