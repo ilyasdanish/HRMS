@@ -271,9 +271,9 @@
                 }
 
 
-                $(document).on('change', 'input[type=checkbox][data-toggle="toggle"]', function () {
+                $(document).on('change', 'input[type=checkbox][data-toggle="toggle"], select.change_status', function () {
                     var parentTr = $(this).parents('tr');
-                    var value = $(this).prop('checked') ? 1 : 0;
+                    var value = $(this).val();
                     var url = "{!! $routeChangeStatus !!}";
                     var data = {
                         'employee_id': $(this).data('employee-id'),
@@ -286,7 +286,7 @@
                     ajaxCall(data, method, url).done(function (response) {
                         if (response.success) {
                             showToast(response.message, 'success');
-                            $('.status .sr-only', parentTr).text(value ? 'Active' : 'Disable');
+                            //$('.status .sr-only', parentTr).text(value ? 'Active' : 'Disable');
 
                         }
                     }).fail(function (xhr, status, error) {

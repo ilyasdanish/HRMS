@@ -243,11 +243,11 @@ class EmployeeController extends Controller
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
-            $employees->where('status', 1);
+            $employees->whereNotIn('status', [0]);
         }
 
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
@@ -566,11 +566,11 @@ class EmployeeController extends Controller
         // Employees
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
-            $employees->where('status', 1);
+            $employees->whereNotIn('status', [0]);
         }
 
         // Roles

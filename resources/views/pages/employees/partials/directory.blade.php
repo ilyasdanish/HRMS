@@ -63,7 +63,7 @@
         {{--                <th>Religion</th>--}}
         {{--                <th>Marital status</th>--}}
         <th>Shift</th>
-        <th>Status</th>
+        <th width="100px">Status</th>
         <th width="100px">Action</th>
     </tr>
     </thead>
@@ -118,8 +118,12 @@
             {{--                    <td>{{ $row->meta_fields['marital_status'] }}</td>--}}
 {{--            <td data-search="{{ $row->shift->name }}">{{ $row->shift->name ?? 'N/A' }}</td>--}}
             <td></td>
-            <td data-search="{{ match($row->status) {1 => 'Active',2 => 'Onboarding',default => 'Offboarding',} }}">
-                {{ match($row->status) {1 => 'Active',2 => 'Onboarding',default => 'Offboarding',} }}
+            <td data-search="{{ match($row->status) {1 => 'Active',2 => 'Onboarding',default => 'Offboarding',} }}" >
+                <select data-employee-id="{{ $row->id }}" class="form-select change_status" style="min-width: 140px;">
+                    @foreach(['Offboarding', 'Active', 'Onboarding'] as $key => $value)
+                        <option value="{{$key}}" {{ $row && $row->status == $key ? 'selected' : '' }}>{{ $value }}</option>
+                    @endforeach
+                </select>
             </td>
             <td data-search="">
                 @can( $permissionEdit )
