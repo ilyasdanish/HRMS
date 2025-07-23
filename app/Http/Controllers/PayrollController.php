@@ -602,6 +602,9 @@ class PayrollController extends Controller
     public function mySalaries( Request $request): View
     {
 
+        $currentMonth = Carbon::now();
+        $lastMonth = Carbon::now()->subMonth();
+
         $user = auth()->user();
         $currentEmployee = $user->employee;
         $currentEmployeeFields = $user->employee->meta_fields;
@@ -613,7 +616,25 @@ class PayrollController extends Controller
             ->get();
 
 
+        $yearToDateEarnings = $payslips->flatMap(function ($payslip) {
+            return $payslip->meta
+                ->where('meta_key', 'net_salary')
+                ->pluck('meta_value')
+                ->map(fn($value) => (float) $value);
+        })->sum();
 
+        $payslip = $payslips->first(function ($p) use ($currentMonth) {
+            return $p->created_at->month === $currentMonth->month &&
+                $p->created_at->year === $currentMonth->year;
+        });
+
+        // If current month not found, try last month
+        if (! $payslip) {
+            $payslip = $payslips->first(function ($p) use ($lastMonth) {
+                return $p->created_at->month === $lastMonth->month &&
+                    $p->created_at->year === $lastMonth->year;
+            });
+        }
 
         $routeName = $this->routeName;
         $pageTitle = "Remuneration";
@@ -628,7 +649,9 @@ class PayrollController extends Controller
                 'isAdmin',
                 'currentEmployee',
                 'currentEmployeeFields',
+                'yearToDateEarnings',
                 'payslips',
+                'payslip'
             )
         );
     }
