@@ -18,10 +18,8 @@
                 <thead class="table-light">
                 <tr>
                     <th>Name</th>
-                    <th>Departments</th>
                     <th>Last Update</th>
-                    <th>Attachments?</th>
-                    <th width="120px" class="text-center">Action</th>
+                    <th width="50px" class="text-center">Action</th>
                 </tr>
                 </thead>
             </table>
@@ -56,8 +54,8 @@
                     layout: {
                         topStart: {
                             div: {
-                                className: 'h3 fs-16 mb-0',
-                                text: 'Manage Policies'
+                                className: 'h3 fs-16 mb-0 mt-3',
+                                text: "All SOP's"
                             }
                         },
                     },
@@ -70,10 +68,10 @@
                     },
                     columns: [
                         { data: 'name', name: 'name'},
-                        { data: 'department', name: 'department'},
+                        // { data: 'department', name: 'department'},
                         { data: 'last_update', name: 'last_update'},
                         { data: 'attachments', name: 'attachments', orderable: false, className: 'text-center'},
-                        { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+                        // { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
                     ],
                     drawCallback: function (settings) {
                         // Select pagination and info elements specifically for this DataTable instance
@@ -104,7 +102,7 @@
                         // Hide search
                         const search = layoutEnd.find('.dt-search');
                         if (search.length) {
-                            search.hide();
+                           // search.hide();
                         }
 
                         const filters = layoutEnd.find('.policy-filters');

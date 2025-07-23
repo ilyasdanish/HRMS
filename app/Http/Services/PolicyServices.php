@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -112,55 +113,63 @@ class PolicyServices
 
             if(!$request->input('onlyEmployee')) {
                 // Global query, no filters
-                $rows = $this->_dbModel::orderBy('name')->get();
+                $rows = $this->_dbModel::with(['regions', 'departments', 'positions', 'employees', 'attachments'])->orderBy('updated_at')->get();
             } else {
                 $user  = auth()->user();
                 $currentEmployee = $user->employee;
                 $currentEmployeeFields = $currentEmployee->meta_fields;
 
+                // Get all parent department IDs + current one
+                $departmentId = $currentEmployeeFields['department_id'] ?? null;
+                $allDeptIds = $departmentId ? array_merge([$departmentId], $this->getAllParentIds($departmentId)) : [];
+
+
                 // Start building the query
-                $query = $this->_dbModel::where('status', 1);
+                $query = $this->_dbModel::with(['regions', 'departments', 'positions', 'employees', 'attachments'])
+                ->where('status', 1);
 
-                // Check if specific conditions exist, and only apply them when necessary
+                $query->where(function ($query) use ($currentEmployeeFields, $currentEmployee, $allDeptIds) {
+                    $query->where(function ($q) use ($currentEmployee, $currentEmployeeFields, $allDeptIds) {
+                        // 1. Match specific employee (short-circuit)
+                        $q->whereHas('employees', function ($q2) use ($currentEmployee) {
+                            $q2->where('employee_id', $currentEmployee->id);
+                        });
 
-                // Apply region condition if region_id exists in employee's meta fields
-                if (isset($currentEmployeeFields['region_id'])) {
-                    $query->whereHas('regions', function ($query) use ($currentEmployeeFields) {
-                        $query->where('region_id', $currentEmployeeFields['region_id']);
+                    })->orWhere(function ($q) use ($currentEmployee, $currentEmployeeFields, $allDeptIds) {
+                        // 2. Only apply region, department, position if not employee-specific
+                        $q->whereDoesntHave('employees') // NOT employee-specific
+                        ->where(function ($nested) use ($currentEmployeeFields, $allDeptIds) {
+
+                            // Region
+                            $nested->where(function ($q2) use ($currentEmployeeFields) {
+                                $q2->whereDoesntHave('regions')
+                                    ->orWhereHas('regions', function ($q3) use ($currentEmployeeFields) {
+                                        $q3->where('region_id', $currentEmployeeFields['region_id']);
+                                    });
+                            });
+
+                            // Department (with parents)
+                            $nested->where(function ($q2) use ($allDeptIds) {
+                                $q2->whereDoesntHave('departments')
+                                    ->orWhereHas('departments', function ($q3) use ($allDeptIds) {
+                                        $q3->whereIn('department_id', $allDeptIds);
+                                    });
+                            });
+
+                            // Position
+                            $nested->where(function ($q2) use ($currentEmployeeFields) {
+                                $q2->whereDoesntHave('positions')
+                                    ->orWhereHas('positions', function ($q3) use ($currentEmployeeFields) {
+                                        $q3->where('position_id', $currentEmployeeFields['position_id']);
+                                    });
+                            });
+                        });
                     });
-                }
-
-                // Apply employee condition if employee_id exists
-                if (isset($currentEmployee->id)) {
-                    $query->whereHas('employees', function ($query) use ($currentEmployee) {
-                        $query->where('employee_id', $currentEmployee->id);
-                    });
-                }
-
-                // Apply department condition if department_id exists in employee's meta fields
-                if (isset($currentEmployeeFields['department_id'])) {
-                    $query->whereHas('departments', function ($query) use ($currentEmployeeFields) {
-                        $query->where('department_id', $currentEmployeeFields['department_id']);
-                    });
-                }
-
-                // Apply position condition if position_id exists in employee's meta fields
-                if (isset($currentEmployeeFields['position_id'])) {
-                    $query->whereHas('positions', function ($query) use ($currentEmployeeFields) {
-                        $query->where('position_id', $currentEmployeeFields['position_id']);
-                    });
-                }
-
-                // Add a check to include records without any relationships (global records)
-                $query->orWhere(function($query) {
-                    $query->whereDoesntHave('regions')
-                        ->whereDoesntHave('employees')
-                        ->whereDoesntHave('departments')
-                        ->whereDoesntHave('positions');
                 });
 
+
                 // Execute the query and order the results
-                $rows = $query->orderBy('name')->get();
+                $rows = $query->orderBy('updated_at')->get();
 
             }
 
@@ -186,7 +195,7 @@ class PolicyServices
                     return implode(', ', array_map('e', $names)); // Escape for HTML
                 })
                 ->addColumn('last_update', function ($row) {
-                    return date('d F Y', strtotime($row->update_at));
+                    return date('d F Y', strtotime($row->updated_at));
 
                 })
                 ->addColumn('attachments', function ($row) {
@@ -277,6 +286,25 @@ class PolicyServices
                 ->make(true);
         }
     }
+
+    public static function getAllParentIds($departmentId): array
+    {
+        return Cache::remember("department_parents_{$departmentId}", 3600, function () use ($departmentId) {
+            $allDepartments = Department::all(['id', 'parent_id'])->keyBy('id');
+            $parents = [];
+            $currentId = $departmentId;
+
+            while (isset($allDepartments[$currentId]) && $allDepartments[$currentId]->parent_id) {
+                $parentId = $allDepartments[$currentId]->parent_id;
+                $parents[] = $parentId;
+                $currentId = $parentId;
+            }
+
+            return $parents;
+        });
+    }
+
+
     private function formatValuesForSelect($values, $parentId = null, $level = 0, $selected = null): array
     {
         $formatted = [];
