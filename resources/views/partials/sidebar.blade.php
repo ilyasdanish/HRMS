@@ -45,6 +45,11 @@
             <ul class="metismenu">
                 @php
                     $currentUrl = url()->current();
+                    $currentUser = auth()->user();
+                    $currentEmployee = $currentUser->employee;
+                    $currentEmployeeRegion = $currentEmployee->region;
+
+                    $isAdmin = $currentUser->hasRole(['Super Admin', 'Super admin', 'Super user', 'Super User']);
                 @endphp
                 @foreach ( $menuItems as $item )
                     @php
@@ -59,9 +64,10 @@
                         $isActive = menuHasActiveLink([$item], $currentUrl) ? 'mm-active' : '';
 
                         $dashboard = isset($item['dashboard']) && $item['dashboard'] == 'manager';
+                        $showForRegion = $isAdmin || empty($item['regions']) || in_array($currentEmployeeRegion->short_name, $item['regions']);
                     @endphp
 
-                    @if ($showParent && $dashboard)
+                    @if ($showParent && $dashboard && $showForRegion)
                         <li class="{{ $isActive }}">
                             <a class="{{ isset($item['children']) ? 'has-arrow material-ripple' : '' }}" href="{{ $parentLink }}">
                                 <i class="fa {{ $item['icon'] }}"></i>
@@ -77,8 +83,9 @@
                                             //$isChildActive = str_contains(url()->current(), $childLink) ? 'mm-active' : '';
                                             $hasIcon = isset( $child['icon']) ? 'has-icon' : '';
 
-                                            // Hide onboarding if employee status is not onboarding
-                                            $currentEmployee = auth()->user()->employee;
+                                            $showForRegion = $isAdmin || empty($child['regions']) || in_array($currentEmployeeRegion->short_name, $child['regions']);
+
+                                            if(!$showForRegion) continue;
 
                                             if ($currentEmployee && $currentEmployee->status != 2 && str_contains(strtolower($child['title']), 'onboarding')) {
                                                 continue;

@@ -39,8 +39,11 @@
             <ul class="metismenu">
                 @php
                     $currentUrl = url()->current();
-                    $currentEmployee = auth()->user()->employee;
+                    $currentUser = auth()->user();
+                    $currentEmployee = $currentUser->employee;
                     $currentEmployeeRegion = $currentEmployee->region;
+
+                    $isAdmin = $currentUser->hasRole(['Super Admin', 'Super admin', 'Super user', 'Super User']);
 
                 @endphp
                 @foreach ( $menuItems as $item )
@@ -56,7 +59,7 @@
                         $isActive = menuHasActiveLink([$item], $currentUrl) ? 'mm-active' : '';
 
                         $dashboard = $item['dashboard'] == 'employee';
-                        $showForRegion = empty($item['regions']) || in_array($currentEmployeeRegion->short_name, $item['regions']);
+                        $showForRegion = $isAdmin ||  empty($item['regions']) || in_array($currentEmployeeRegion->short_name, $item['regions']);
 
                     @endphp
 
@@ -76,7 +79,7 @@
                                             //$isChildActive = str_contains(url()->current(), $childLink) ? 'mm-active' : '';
                                             $hasIcon = isset( $child['icon']) ? 'has-icon' : '';
 
-                                             $showForRegion = empty($child['regions']) || in_array($currentEmployeeRegion->short_name, $child['regions']);
+                                             $showForRegion = $isAdmin || empty($child['regions']) || in_array($currentEmployeeRegion->short_name, $child['regions']);
 
                                             if(!$showForRegion) continue;
 
