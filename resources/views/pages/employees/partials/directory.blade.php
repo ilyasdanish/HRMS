@@ -143,6 +143,7 @@
                 @can( $permissionDelete )
                     <button data-route="{{ route("{$routeName}.destroy", $row->id) }}"
                             class="btn btn-danger-soft btn-sm me-1 delete-confirm"
+                            data-csrf="{{ csrf_token()}}"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
                             title="Delete {{ $row->full_name }}">
