@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('new_value')->nullable();
             $table->string('record_id');
             $table->unsignedBigInteger('user_id');
-            $table->foreign('user_id')->references('id')->on('users');
+            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
             $table->timestamp('changed_at');
         });
     }
