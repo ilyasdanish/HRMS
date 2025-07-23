@@ -487,7 +487,7 @@ class PolicyServices
      */
     public function destroy($uuid, Request $request)
     {
-        $row = $this->_dbModel::where('uuid', $uuid);
+        $row = $this->_dbModel::where('id', $uuid);
 
         if ($row && $request->ajax()) {
             $row->delete();
