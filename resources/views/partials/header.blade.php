@@ -1,6 +1,7 @@
 @php
 $userTypes = config('constants.userTypes');
 $user = auth()->user();
+$currentEmployee = $user->employee;
 if( $user && $user->roles->contains('color', 'admin') ){
     $dashboardType = request()->cookie('dashboardType', 'manager'); // Default to 'employee' if no cookie
 }
@@ -69,7 +70,14 @@ if( $user && $user->roles->contains('color', 'admin') ){
 
             <li class="nav-item dropdown user-menu">
                 <a class="dropdown-toggle admin-btn me-2 me-sm-3 me-xl-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <img class="admin-img me-1 me-sm-2" src="{{ Vite::image('avatar.jpg') }}" alt="Profile picture" data-bs-toggle="tooltip"  data-bs-title="{{ Auth::user()->name }}">
+                    @if( !empty($currentEmployee->meta_fields['profile_image']) )
+                        <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($currentEmployee->meta_fields['profile_image']) ]) }}" class="admin-img me-1 me-sm-2"
+                             alt="{{ $currentEmployee->full_name ?? '' }}"/>
+
+                    @else
+                        <img  src="{{ $currentEmployee && $currentEmployee->gender == 'female' ?  Vite::image('girl-avatar.png') :  Vite::image('avatar.jpg') }}" class="admin-img me-1 me-sm-2"
+                              alt="Profile picture">
+                    @endif
 {{--                    <span class="fw-bold fs-15 lh-sm text-start d-none d-md-block">{{ Auth::user()->name }}</span>--}}
                 </a>
                 <div class="dropdown-menu new-dropdown shadow py-1">
@@ -102,7 +110,7 @@ if( $user && $user->roles->contains('color', 'admin') ){
                             <i class="fa-solid fa-user fs-16"></i> Switch to <span class="text-primary text-decoration-underline mx-2" id="dashboard-type">{{  $dashboardType == 'manager' ? 'Employee' : 'Manager' }}</span> dashboard
                         </a>
                     @endif
-                    <a class="dropdown-item d-inline-flex align-items-center p-0 py-2 my-2 fs-12" href="/dashboard/profile">
+                    <a class="dropdown-item d-inline-flex align-items-center p-0 py-2 my-2 fs-12" href="{{ route('employee.profile') }}">
                         <i class="fa-solid fa-user fs-16"></i></i>My Profile
                     </a>
                     <a class="dropdown-item d-inline-flex align-items-center p-0 py-2 pt-4 fs-12" href="{{route('logout')}}">
