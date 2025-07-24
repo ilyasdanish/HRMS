@@ -186,6 +186,7 @@
                     },
                     columns: [
                         { data: 'name', name: 'name'},
+                        { data: 'color', name: 'color'},
                         { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
                     ],
 

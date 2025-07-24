@@ -57,6 +57,14 @@ class RoleController extends Controller
 
             return DataTables::of($roles)
                 ->addIndexColumn() // Automatically adds a serial number column
+                ->addColumn('color', function ($role){
+                    foreach(['default' => 'Default (Logo Blue)', 'admin' => 'Indigo (Purple)'] as $key => $color):
+                        if($role->color == $key )
+                           return $color;
+                    endforeach;
+
+                    return 'Default (Logo Blue)';
+                })
                 ->addColumn('action', function ($role) {
                     $actions = '';
 

@@ -16,6 +16,7 @@
     <thead class="table-light">
     <tr>
         <th>Name</th>
+        <th>Color Scheme</th>
         <th width="100px">Action</th>
     </tr>
     </thead>
