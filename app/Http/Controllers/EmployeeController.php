@@ -242,17 +242,19 @@ class EmployeeController extends Controller
         $dutyTypes = $this->publicFunctions->getDutyTypes();
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
         if($isAdmin){
             $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
-            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
             $employees->whereNotIn('status', [0]);
         }
 
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
 
-        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+        $shifts = $this->employeeServices->getShiftsByRegionId($currentRegion);
 
         $fieldsVisibility = [];
 
@@ -268,6 +270,17 @@ class EmployeeController extends Controller
         }
 
         $fieldsJson =   $fieldsVisibility;
+
+        // Step 1: Get max numeric part (right after "EMP-")
+        $maxNumber = Employee::select(DB::raw("MAX(CAST(SUBSTRING(employment_id, 5) AS UNSIGNED)) as max_number"))
+            ->value('max_number');
+
+        // Step 2: Increment it
+        $nextNumber = $maxNumber ? $maxNumber + 1 : 1;
+
+        // Step 3: Pad it with leading zeros (e.g., EMP-001)
+        $nextEmploymentId = 'EMP-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
 
         $pageTitle = "Create New Employee";
         return view("pages.{$this->viewName}.create",
@@ -291,7 +304,8 @@ class EmployeeController extends Controller
                 'fieldsJson',
                 'roles',
                 'currentRegion',
-                'row'
+                'row',
+                'nextEmploymentId'
             )
         );
     }
@@ -578,8 +592,8 @@ class EmployeeController extends Controller
         }
 
         // Roles
-        $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
-        $userRole = $row->user->roles->pluck('name','name')->all();
+        $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super user']);
+        $userRole = $row->user?->roles?->pluck('name','name')->all();
 
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 

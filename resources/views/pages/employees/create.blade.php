@@ -502,7 +502,7 @@
                     $thisForm = $($thisForm);
                     var url = "{!! $routeGetShiftsRoute !!}";
                     var data = {
-                        'region_id': $('select[name="region_id"]', $thisForm).val()
+                        'region_id': $(this).val()
                     };
 
                     const selectedRegion = $(this).val();

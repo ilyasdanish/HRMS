@@ -7,9 +7,9 @@
     <div class="modal fade" id="regionModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="regionModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-{{--                <div class="modal-header border-0">--}}
-{{--                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>--}}
-{{--                </div>--}}
+                <div class="modal-header border-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
                 <div class="modal-body">
                    <div class="row">
                        <div class="col-md-12">
@@ -20,7 +20,7 @@
                                    @foreach ( $regions as $region )
                                        <option
                                            data-name="{{ $region->name }}"
-                                           value="{{ $region->id }}" {{ $region->id == old('region_id', $row->region_id ?? '') ? 'selected' : ''}}>
+                                           value="{{ $region->id }}" {{ $region->id == old('region_id', $row->region_id ?? $currentRegion) ? 'selected' : ''}}>
                                            {{ $region->name }}
                                        </option>
                                    @endforeach
@@ -54,26 +54,35 @@
                 <div class="mb-3">
                     <label for="employment_id" class="form-label">Employee Id <span class="text-danger required-star"> *</span></label>
                     <input type="text" name="employment_id" id="field_employment_id"
-                           value="{{  old('employment_id', $row->employment_id ?? '') }}" placeholder="EMP-0001"
+                           value="{{  old('employment_id', $row->employment_id ?? $nextEmploymentId ?? '') }}" placeholder="EMP-0001"
                            class="form-control  required-field">
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="mb-3">
                     <label for="field_first_name" class="form-label">First Name<span class="text-danger required-star"> *</span></label>
                     <input type="text" name="first_name" id="field_first_name"
                            value="{{ old('first_name', $row->first_name ?? '') }}" placeholder="First name "
-                           class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off">
+                           class="form-control  required-field" aria-describedby="firstNameHelp" autocomplete="off">
 
                 </div>
             </div>
-            <div class="col-md-6 show_hide_field" data-field="last_name">
+            <div class="col-md-4 show_hide_field" data-field="middle_name">
+                <div class="mb-3">
+                    <label for="field_middle_name" class="form-label">Middle Name<span class="text-danger required-star"> *</span></label>
+                    <input type="text" name="middle_name" id="field_middle_name"
+                           value="{{ old('middle_name', $row->middle_name ?? '') }}" placeholder="Middle name "
+                           class="form-control" aria-describedby="middleNameHelp" autocomplete="off">
+
+                </div>
+            </div>
+            <div class="col-md-4 show_hide_field" data-field="last_name">
                 <div class="mb-3">
                     <label for="field_last_name" class="form-label">Surname<span class="text-danger required-star"> *</span></label>
                     <input type="text" name="last_name" id="field_last_name"
                            value="{{ old('last_name', $row->last_name ?? '') }}" placeholder="Last name "
 
-                           class="form-control" aria-describedby="emailHelp" autocomplete="off">
+                           class="form-control" aria-describedby="lastNameHelp" autocomplete="off">
 
                 </div>
             </div>

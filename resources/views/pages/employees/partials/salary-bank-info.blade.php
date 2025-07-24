@@ -20,7 +20,7 @@
                 <div class="mb-3">
                     <label for="field_shift_id" class="form-label">Working Shift<span class="text-danger required-star"> *</span></label>
                     <select name="shift_id" id="field_shift_id" class="form-select"
-                            required="" {{ !$row ? 'disabled' : '' }}>
+                            >
                         @foreach( $shifts as $shift)
                             <option
                                 value="{{ $shift->id }}" {{ $shift->id == old('shift_id', $row->shift_id ?? '') ? 'selected' : ''}}>{{ $shift->name }}</option>

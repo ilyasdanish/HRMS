@@ -27,19 +27,15 @@
             <div class="col-md-6" >
                 <div class="mb-3">
                     <label for="region_id" class="form-label">Employer (Office)<span class="text-danger required-star"> *</span></label>
-                    @if( $isUpdate )
                         <select class="form-select select2 basic-select2 required-field" id="region_id" name="region_id" placeholder="Choose office">
                             <option value="">Select as option</option>
                             @foreach ( $regions as $region )
                                 <option
-                                    value="{{ $region->id }}" {{ $region->id == old('region_id', $row->region_id ?? '') ? 'selected' : ''}}>
+                                    value="{{ $region->id }}" {{ $region->id == old('region_id', $row->region_id ?? $currentRegion ?? '') ? 'selected' : ''}}>
                                     {{ $region->name }}
                                 </option>
                             @endforeach
                         </select>
-                    @else
-                        <input type="text" disabled readonly class="form-control" id="region_value" value="{{ $row->region?->name ?? '' }}">
-                    @endif
 
                 </div>
             </div>
