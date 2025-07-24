@@ -22,6 +22,7 @@
             <tr>
                 <th width="70px">No</th>
                 <th>Name</th>
+                <th>Color Scheme</th>
                 <th width="100px">Action</th>
             </tr>
             </thead>
@@ -46,6 +47,7 @@
                     columns: [
                         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Serial Number
                         { data: 'name', name: 'name' },
+                        { data: 'color', name: 'color' },
                         { data: 'action', name: 'action', orderable: false, searchable: false }
                     ]
                 });

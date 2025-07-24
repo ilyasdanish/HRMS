@@ -207,6 +207,8 @@ Route::group([
     // Salary chart
     Route::get('/salary/{uuid}/chart', [PayrollController::class , 'salaryChart'])->name('payroll.salary.chart.list');
     Route::get('/salary/{uuid}/chart/data', [PayrollController::class , 'getChartAjaxData'])->name('payroll.chart.data');
+    Route::get('/wps/{uuid}/sheet', [PayrollController::class , 'wpsSheet'])->name('payroll.salary.wps.sheet');
+    Route::get('/wps/{uuid}/export', [PayrollController::class , 'exportWpsSheet'])->name('payroll.salary.wps.sheet.export');
 
     // Payslip
     Route::get('/manage/salaries', [PayrollController::class , 'salaries'])->name('payroll.manage.salaries');
