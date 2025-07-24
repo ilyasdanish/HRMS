@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\SalaryChartExport;
 use App\Http\Services\EmployeeServices;
 use App\Http\Services\PayrollServices;
 use App\Http\Services\PublicFunctions;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Maatwebsite\Excel\Facades\Excel;
 use NumberFormatter;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -129,6 +131,7 @@ class PayrollController extends Controller
         $this->middleware('permission:' . self::EDIT_PERMISSION, ['only' => ['edit', 'update']]);
         $this->middleware('permission:' . self::DELETE_PERMISSION, ['only' => ['destroy']]);
         $this->middleware('permission:' . self::SALARY_CHART_PERMISSION, ['only' => ['salaryChart']]);
+        $this->middleware('permission:' . self::APPROVE_PERMISSION . '|' . self::SALARY_CHART_PERMISSION, ['only' => ['wpsSheet', 'exportWpsSheet']]);
         $this->middleware('permission:' . self::LIST_PERMISSION_OWN, ['only' => ['mySalaries']]);
         $this->middleware('permission:' . self::APPROVE_PERMISSION, ['only' => ['approve']]);
         $this->_dbModel = $payroll;
@@ -319,6 +322,17 @@ class PayrollController extends Controller
                         title="Employee salary chart"
                         >
                            <i class="fa fa-list"></i>
+                        </a>';
+                    }
+
+                    if (($isAdmin || $user->can($permissionApprove) || $user->can($permissionSalaryChart) && $row->status)) {
+                        $actions .= '<a href="' . route("{$this->routeName}.salary.wps.sheet", $row->uuid) . '"
+                        class="btn btn-primary-soft btn-sm me-1"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Download for WPS"
+                        >
+                           <i class="fa fa-download"></i>
                         </a>';
                     }
 
@@ -555,9 +569,9 @@ class PayrollController extends Controller
      *
      * @param $uuid
      * @param Request $request
-     * @return View
+     * @return array
      */
-    public function salaryChart($uuid, Request $request): View
+    public function salaryChartElements($uuid, Request $request): array
     {
 
         $user = auth()->user();
@@ -576,21 +590,58 @@ class PayrollController extends Controller
         $netSalaryInWords = ucfirst(numberToWordsWithDecimal($netSalary));
 
         $routeName = $this->routeName;
-        $pageTitle = "Employee salary chart for " . date('F, Y', strtotime($row->name));
+        $pageTitle = $request['pageTitle'] ?? "Employee salary chart for " . date('F, Y', strtotime($row->name));
+
+        return compact(
+
+            'permissionApprove',
+            'routeApprove',
+            'routeName',
+            'pageTitle',
+            'isAdmin',
+            'canApprove',
+            'row',
+            'totals',
+            'netSalaryInWords'
+        );
+
+    }
+
+    public function salaryChart($uuid, Request $request): View
+    {
+        $allElements = $this->salaryChartElements($uuid, $request);
+
         $viewPage = "pages.{$this->viewName}.chart.index";
         return view($viewPage,
-            compact(
+            $allElements
+        );
+    }
 
-                'permissionApprove',
-                'routeApprove',
-                'routeName',
-                'pageTitle',
-                'isAdmin',
-                'canApprove',
-                'row',
-                'totals',
-                'netSalaryInWords'
-            )
+    public function wpsSheet($uuid, Request $request): View
+    {
+        $allElements = $this->salaryChartElements($uuid, $request);
+
+        $viewPage = "pages.{$this->viewName}.chart.wps";
+        return view($viewPage,
+            $allElements
+        );
+    }
+
+    public function exportWpsSheet($uuid, Request $request)
+    {
+        $row = $this->_dbModel::with([
+            'payrollMetas', 'region', 'user',
+            'payslips.meta', 'payslips.employee', 'payslips.employee'
+        ])->where('uuid', trim($uuid))->firstOrFail();
+
+        $totals = $row->payrollMetas->pluck('meta_value', 'meta_key')->toArray();
+
+        $netSalary = round($totals['net_salary'] ?? 0, 2);
+        $netSalaryInWords = ucfirst(numberToWordsWithDecimal($netSalary));
+
+        return Excel::download(
+            new SalaryChartExport($row->payslips, $netSalary, $netSalaryInWords),
+            $row->name . '-salaries-wps-file-export.xlsx'
         );
     }
 
@@ -608,7 +659,7 @@ class PayrollController extends Controller
 
         $user = auth()->user();
         $currentEmployee = $user->employee;
-        $currentEmployeeFields = $user->employee->meta_fields;
+        $currentEmployeeFields = $user->employee?->meta_fields;
         $employeeId = $currentEmployee->id;
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         $payslips = Payslips::with(['payroll', 'meta', 'employee'])
@@ -717,7 +768,7 @@ class PayrollController extends Controller
 
 
 
-        $employeeFields = $payslip->employee->meta_fields;
+        $employeeFields = $payslip->employee?->meta_fields;
         $payslipMeta = $payslip->meta->pluck('meta_value', 'meta_key')->toArray();
 
         $additions = $payrollItems->where('type', '!=', 'Deduction');

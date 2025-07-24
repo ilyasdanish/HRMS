@@ -34,7 +34,7 @@
             <th>Status</th>
             <th>Approved on</th>
             <th>Approved by</th>
-            <th width="150px" class="text-center">Action</th>
+            <th width="170px" class="text-center">Action</th>
         </tr>
     </thead>
 </table>

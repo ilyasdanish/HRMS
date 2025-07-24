@@ -80,6 +80,7 @@ class PayrollServices
 
         foreach ($employees as $employee) {
             $fields = $employee->meta_fields;
+            $bank = $employee->bank;
             $salary = $this->calculateEmployeeSalary($fields);
             $totalGross->push($salary);
 
@@ -107,6 +108,12 @@ class PayrollServices
             $totalDeduct->push($totalEmployeeDeductions);
 
             $meta = array_filter([
+                'employment_id' => $employee->employment_id ?? '',
+                'employee_name' => $employee->full_name,
+                'labour_card_no' => $fields['labour_card_no'] ?? '',
+                'employee_bank' => $bank?->name ?? '',
+                'iban_num' => $fields['iban_num'] ?? '',
+                'account_number' => $fields['account_number'] ?? '',
                 'gross_salary' => $salary,
                 'basic_salary' => $fields['basic_salary'] ?? 0,
                 'housing_allowance' => $fields['housing_allowance'] ?? 0,

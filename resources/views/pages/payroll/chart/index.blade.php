@@ -17,8 +17,8 @@
             </div>
         </div>
         <div class="card-body">
-            <table id="dataTable" class="table table-hover table-bordered  align-middle dataTable no-footer">
-                <thead>
+            <table id="dataTable" class="table  align-middle dataTable no-footer">
+                <thead class="table-light">
                 <tr>
                     <th>Employee</th>
                     <th>Basic Salary</th>
@@ -36,7 +36,7 @@
                         @php
                             $payslipMeta = $salary->meta->pluck('meta_value', 'meta_key')->toArray();
                             $employee = $salary->employee;
-                            $employeeFields = $employee->meta_fields;
+                            $employeeFields = $employee?->meta_fields;
                             $totalBenefits = collect();
 
                             if(!empty($payslipMeta['housing_allowance']))
@@ -46,7 +46,7 @@
 
                         @endphp
                         <tr>
-                            <td>{{ $employee->full_name }}</td>
+                            <td>{{ $employee->full_name ?? $payslipMeta['employee_name'] ?? 'N/A' }}</td>
                             <td class="text-end">{{ $payslipMeta['basic_salary'] ?? '0' }}</td>
                             <td class="text-end">{{ $totalBenefits->sum()}}</td>
                             <td class="text-end">{{ $payslipMeta['gross_salary'] ?? '0' }}</td>
@@ -99,7 +99,7 @@
 
                         <td class="border-0 pt-5" colspan="3">
                             <div class="border-top mx-5 text-center">Prepared by:
-                                <b>{{ $row->user->name }}</b>
+                                <b>{{ $row->user?->name ?? 'N/A' }}</b>
                             </div></td>
                         <td class="border-0 pt-5" colspan="3">
                             <div class="border-top mx-5 text-center">Checked by</div>

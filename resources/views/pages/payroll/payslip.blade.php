@@ -33,18 +33,18 @@
                         <tbody>
                         <tr class="text-start">
                             <th width="150px" class="table-light">Employee name</th>
-                            <td>{{ $payslip->employee->full_name }}</td>
+                            <td>{{ $payslip->employee?->full_name ??  $payslipMeta['employee_name'] ?? 'N/A'}}</td>
                         </tr>
                         <tr class="text-start">
                             <th class="table-light">Position</th>
                             <td>
-                                {{ $payslip->employee->position->name }}
+                                {{ $payslip->employee?->position?->name ?? 'N/A' }}
                             </td>
                         </tr>
                         <tr class="text-start">
                             <th class="table-light">Department</th>
                             <td>
-                                {{ $payslip->employee->department->name ?? 'N/A' }}
+                                {{ $payslip->employee?->department?->name ?? 'N/A' }}
                             </td>
                         </tr>
                         <tr class="text-start">
