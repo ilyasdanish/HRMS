@@ -64,7 +64,6 @@
                     <input type="text" name="first_name" id="field_first_name"
                            value="{{ old('first_name', $row->first_name ?? '') }}" placeholder="First name "
                            class="form-control  required-field" aria-describedby="firstNameHelp" autocomplete="off">
-
                 </div>
             </div>
             <div class="col-md-4 show_hide_field" data-field="middle_name">
@@ -84,6 +83,13 @@
 
                            class="form-control" aria-describedby="lastNameHelp" autocomplete="off">
 
+                </div>
+            </div>
+            <div class="col-md-6 show_hide_field" data-field="preferred_name">
+                <div class="mb-3">
+                    <label for="field_preferred_name" class="form-label">Preferred name<span class="text-danger required-star"> *</span></label>
+                    <input type="text" name="preferred_name" id="field_preferred_name" value="{{ old('preferred_name', $row->preferred_name ?? '') }}"
+                           placeholder="Preferred name" class="form-control" >
                 </div>
             </div>
             <div class="col-md-6 show_hide_field" data-field="email">
@@ -181,7 +187,7 @@
                         <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->profile_image)]) }}"
                              class="img-fluid rounded-circle" alt="{{ $row->full_name }}">
                     @else
-                        <img class="admin-img me-1 me-sm-2 rounded-circle" src="{{ Vite::image('avatar.jpg') }}"
+                        <img class="admin-img rounded-circle" src="{{ Vite::image('avatar.jpg') }}"
                              alt="Profile picture">
                     @endif
                 </div>

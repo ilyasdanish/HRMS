@@ -14,7 +14,6 @@
             </div>
         </div>
     </div>
-
     <form method="POST" action="{{ $routeStore }}" class="needs-validation employee-form" enctype="multipart/form-data">
             <div class="card-body">
                 @csrf
@@ -123,15 +122,11 @@
                 regionId = regionId.toString(); // <-- ensure string key
                 const settings = fieldSettings[regionId] || {};
 
-                console.log(regionId);
-
                 $('.show_hide_field').each(function () {
                     const $wrapper = $(this);
                     const fieldName = $wrapper.data('field');
 
                     const config = settings[fieldName] || {visibility: 0, required: 0};
-
-                    console.log(fieldName, config)
 
                     const input = $wrapper.find('input, select, textarea');
                     const requiredStar = $wrapper.find('.required-star');
@@ -159,8 +154,22 @@
                     }
                 });
 
+                const bankSelect = document.querySelector('select[name="bank_id"]');
+                filterBanksByRegion(bankSelect, regionId);
                 toolTipReInitialize();
                 select2Initialize();
+            }
+
+            function filterBanksByRegion(bankSelect, regionId) {
+                bankSelect.querySelectorAll('option').forEach(option => {
+                    const regionIds = (option.dataset.bankRegion || '').split(',');
+                    option.style.display = regionIds.includes(regionId) ? 'block' : 'none';
+                });
+
+                // Optional: reset selection if hidden
+                if (bankSelect.selectedOptions[0]?.style.display === 'none') {
+                    bankSelect.value = '';
+                }
             }
 
             jQuery(document).ready(function () {
@@ -282,7 +291,9 @@
 
                     // fields validation
                     parent_fieldset.find(".required-field").each(function () {
-                        if ($(this).val() === "") {
+                        const $input = $(this);
+                        const value = ($input.val() || "").toString().trim();
+                        if (value === "") {
                             $(this).addClass("input-error");
                             console.log(this);
                             next_step = false;
@@ -373,8 +384,11 @@
                         var current_active_step_index = current_active_step.index();
                         let activeSection = document.querySelector('input[name="active_section"]');
                         let redirectToNext = document.querySelector('input[name="redirect_to_current"]');
-                        activeSection.value = current_active_step_index ?? 0;
-                        redirectToNext.value = 1;
+                        if(activeSection)
+                            activeSection.value = current_active_step_index ?? 0;
+                        if(redirectToNext)
+                            redirectToNext.value = 1;
+
                         $(".employee-form").addClass('no-need-required-fields-check');
                     }
                 });
@@ -383,44 +397,84 @@
                     if(!$(this).hasClass('btn-update-next')) {
                         let activeSection = document.querySelector('input[name="active_section"]');
                         let redirectToNext = document.querySelector('input[name="redirect_to_current"]');
-                        activeSection.value = 0;
-                        redirectToNext.value = 0;
+
+                        if (activeSection) {
+                            activeSection.value = 0;
+                        }
+
+                        if (redirectToNext) {
+                            redirectToNext.value = 0;
+                        }
                     }
                 });
 
                 // submit
                 $(".employee-form").on("submit", function (e) {
-                    // fields validation
                     const $form = $(this);
-                    var valid = false;
-                    var submitButton = this.querySelector('button[type="submit"], input[type="submit"]');
+                    let valid = false;
+                    const submitButton = this.querySelector('button[type="submit"], input[type="submit"]');
+
                     if (submitButton) {
                         submitButton.disabled = true;
                     }
-                    if(!$form.hasClass('no-need-required-fields-check')) {
-                        $form.find(".required-field")
-                            .each(function () {
-                                if ($(this).val() === "") {
-                                    console.log(this);
-                                    e.preventDefault();
-                                    $(this).addClass("input-error");
-                                    valid = true;
-                                } else {
-                                    $(this).removeClass("input-error");
+
+                    if (!$form.hasClass('no-need-required-fields-check')) {
+                        $form.find(".required-field").each(function () {
+                            const $input = $(this);
+
+                            const value = ($input.val() || "").toString().trim();
+                            if (value === "") {
+                                e.preventDefault();
+                                valid = true;
+
+                                console.log($input);
+
+                                // Find the closest section (fieldset) and its title
+                                const $fieldset = $input.closest("fieldset");
+                                const sectionTitle = $fieldset.find("h5").first().text().trim();
+
+                                // Try to get the label text
+                                let labelText = "";
+                                const id = $input.attr("id");
+                                if (id) {
+                                    labelText = $(`label[for="${id}"]`).text().trim();
                                 }
-                            });
-                        // fields validation
+
+                                // Fallback if no label found — use name or placeholder
+                                if (!labelText) {
+                                    const rawName = $input.attr("name") || $input.attr("placeholder") || "This field";
+                                    labelText = rawName
+                                        .replace(/[_\-]+/g, " ") // Replace underscores/hyphens with space
+                                        .replace(/\b\w/g, c => c.toUpperCase()); // Capitalize each word
+                                }
+
+                                // Remove * and extra space
+                                labelText = labelText.replace(/\*/g, "").trim();
+
+                                // Mark as error
+                                $input.addClass("input-error");
+                                $form.removeClass('was-validated');
+
+                                // Show toast message
+                                showToast(`Section "${sectionTitle}": "${labelText}" is required.`, 'error');
+
+                                // Stop loop after first error
+                                return false;
+                            } else {
+                                $input.removeClass("input-error");
+                            }
+                        });
                     }
 
                     if (valid) {
-                        showToast('Error: Please fill the required field first. (Maybe in the previous sections)', 'error');
-                        $form.removeClass('was-validated');
+                        e.preventDefault();
                         if (submitButton) {
                             submitButton.disabled = false;
                         }
                     }
-                    // e.preventDefault();
+
                 });
+
 
                 //show and hide disability input
                 $(".disabilities_desc").parent().closest(".cust_border").hide();
@@ -508,8 +562,10 @@
                     const selectedRegion = $(this).val();
                     applyRegionSettings(selectedRegion);
 
+
                     if(regionModal) {
                         hideBootstrapModel(regionModal, 'hide');
+                        $thisForm.find('select[name="region_id"]').val($(this).val())
                     }
 
                     var regionInput = $('[id="region_value"]', $thisForm);
@@ -596,6 +652,34 @@
                             $statusEl.removeClass('w-100 text-danger').addClass('w-100 text-success').text(file.name);
                         };
 
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                $('#profile_image').on('change', function () {
+                    let file = this.files[0];
+                    // let formData = new FormData();
+                    // formData.append('profile_image', file);
+
+                    if (file) {
+                        // Validate file type
+                        let allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                        if (!allowedTypes.includes(file.type)) {
+                            $('.profile-upload .image-status').removeClass('text-success').addClass('text-danger').text('Invalid file type. Please upload an image (JPG, PNG, GIF, WebP).');
+                            $('#profile_image').val('');
+                            return;
+                        }
+
+                        // Validate file size (max 1MB)
+                        if (file.size > 1 * 1024 * 1024) {
+                            $('.profile-upload .image-status').removeClass('text-success').addClass('text-danger').text('File is too large. Please upload a file below 1MB.');
+                            return;
+                        }
+
+                        let reader = new FileReader();
+                        reader.onload = function (e) {
+                            $('.avatar img').attr('src', e.target.result);
+                        };
                         reader.readAsDataURL(file);
                     }
                 });

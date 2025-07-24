@@ -209,25 +209,26 @@ class EmployeeController extends Controller
         $routeGetSelect2Route = route("{$this->routeName}.select2.data");
         $routeGetShiftsRoute = route("{$this->routeName}.shift.data");
 
+        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
         // Departments
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->formatValuesForSelect($departments);
 
+        
         // banks
-        $banks = Bank::orderBy('name')->get();
-        $groupedBanks = $this->formatValuesForSelect($banks);
+        $banks = Bank::with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
+        $groupedBanks = $banks;
 
         // countries
         $groupedCountries = config('constants.countries');
 
-        // Shifts
-        $shifts = [];
+
 
         $row = $this->_dbModel::find(0);
-
-        // Regions
-        $regions = $this->employeeServices->getRegions();
-
         // Positions
         $positions = Position::orderBy('name')->get();
         $groupedPositions = $this->formatValuesForSelect($positions);
@@ -242,9 +243,6 @@ class EmployeeController extends Controller
         $dutyTypes = $this->publicFunctions->getDutyTypes();
 
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
-
-        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-
         if($isAdmin){
             $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
@@ -252,7 +250,7 @@ class EmployeeController extends Controller
             $employees->whereNotIn('status', [0]);
         }
 
-        $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super Admin']);
+        $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super user']);
 
         $shifts = $this->employeeServices->getShiftsByRegionId($currentRegion);
 
@@ -352,8 +350,8 @@ class EmployeeController extends Controller
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->formatValuesForSelect($departments, null, 0, $departmentId);
 
-        $banks = Bank::orderBy('name')->get();
-        $groupedBanks = $this->formatValuesForSelect($banks, null, 0, $bankId);
+        //$banks = Bank::orderBy('name')->get();
+
 
         $positions = Position::orderBy('name')->get();
         $groupedPositions = $this->formatValuesForSelect($positions, null, 0, $positionId);
@@ -380,12 +378,12 @@ class EmployeeController extends Controller
             ->orderBy('name')
             ->get();
 
+        $groupedBanks = $this->formatValuesForSelect($banks, null, 0, $bankId);
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         if($isAdmin){
             $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
-            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-            $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
+            $employees = $this->employeeServices->getEmployeesByRegion($regionId);
             $employees->whereNotIn('status', [0]);
         }
 
@@ -524,31 +522,6 @@ class EmployeeController extends Controller
         // Merge meta fields into the row
         $row = array_merge($row->toArray(), $metaFields);
 
-//        if (!empty($row['profile_image'])) {
-//            $row['profile_image'] = Storage::url($row['profile_image']); // Generates the public URL
-//            // Use $fileUrl in your view or response
-//        }
-//
-//        if (!empty($row['passport_copy'])) {
-//            $row['passport_copy'] = Storage::url($row['passport_copy']); // Generates the public URL
-//            // Use $fileUrl in your view or response
-//        }
-//
-//        if (!empty($row['license_copy'])) {
-//            $row['license_copy'] = Storage::url($row['license_copy']); // Generates the public URL
-//            // Use $fileUrl in your view or response
-//        }
-//
-//        if (!empty($row['national_id_copy'])) {
-//            $row['national_id_copy'] = Storage::url($row['national_id_copy']); // Generates the public URL
-//            // Use $fileUrl in your view or response
-//        }
-//
-//        if (!empty($row['labour_card_copy'])) {
-//            $row['labour_card_copy'] = Storage::url($row['labour_card_copy']); // Generates the public URL
-//            // Use $fileUrl in your view or response
-//        }
-
 
         // Convert back to an object (stdClass or Eloquent model)
         $rowModel = $this->_dbModel::find(trim($id));
@@ -561,14 +534,19 @@ class EmployeeController extends Controller
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->formatValuesForSelect($departments, null, 0, $departmentId);
 
-        $banks = Bank::orderBy('name')->get();
+        $banks = Bank::whereHas('regions', function ($query) use ($regionId) {
+            $query->where('regions.id', $regionId);
+        })
+            ->with('regions')
+            ->where('status', 1)
+            ->orderBy('name')
+            ->get();
         $groupedBanks = $this->formatValuesForSelect($banks, null, 0, $bankId);
 
         $positions = Position::orderBy('name')->get();
         $groupedPositions = $this->formatValuesForSelect($positions, null, 0, $positionId);
 
         $groupedCountries = config('constants.countries');
-        $regions = $this->employeeServices->getRegions();
 
         $shifts = $this->employeeServices->getShiftsByRegionId($regionId);
 
@@ -586,8 +564,7 @@ class EmployeeController extends Controller
         if($isAdmin){
             $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
-            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-            $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);
+            $employees = $this->employeeServices->getEmployeesByRegion($regionId);
             $employees->whereNotIn('status', [0]);
         }
 
@@ -595,7 +572,7 @@ class EmployeeController extends Controller
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super user']);
         $userRole = $row->user?->roles?->pluck('name','name')->all();
 
-        $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+        $currentRegion = $regionId;
 
         $fieldsVisibility = [];
 
@@ -694,7 +671,7 @@ class EmployeeController extends Controller
                     ->with('success', 'Employee details updated successfully.');
             }
 
-            return redirect()->route("{$this->routeName}.list")
+            return redirect()->back()
                 ->with('success', 'Employee details updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -778,7 +755,7 @@ class EmployeeController extends Controller
         $hasNoEditPermission = !$currentUser->can(self::EDIT_PERMISSION);
         $isDifferentRegion = $currentUserEmployee->region_id !== $employee->region_id;
 
-        // If user is not the same, not a Super Admin, and either:
+        // If user is not the same, not a Super user, and either:
         // 1. Lacks edit permission
         // 2. Has edit permission but belongs to a different region
         if ($isNotSameUser && $isNotSuperAdmin && ($hasNoEditPermission || $isDifferentRegion)) {
@@ -877,7 +854,7 @@ class EmployeeController extends Controller
         $hasNoEditPermission = !$currentUser->can(self::EDIT_PERMISSION);
         $isDifferentRegion = $currentUserEmployee->region_id !== $employee->region_id;
 
-        // If user is not the same, not a Super Admin, and either:
+        // If user is not the same, not a Super user, and either:
         // 1. Lacks edit permission
         // 2. Has edit permission but belongs to a different region
         if ($isNotSameUser && $isNotSuperAdmin && ($hasNoEditPermission || $isDifferentRegion)) {

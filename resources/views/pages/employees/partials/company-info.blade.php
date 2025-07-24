@@ -27,7 +27,7 @@
             <div class="col-md-6" >
                 <div class="mb-3">
                     <label for="region_id" class="form-label">Employer (Office)<span class="text-danger required-star"> *</span></label>
-                        <select class="form-select select2 basic-select2 required-field" id="region_id" name="region_id" placeholder="Choose office">
+                        <select class="form-select select2 basic-select2" id="region_id" name="region_id" placeholder="Choose office">
                             <option value="">Select as option</option>
                             @foreach ( $regions as $region )
                                 <option
@@ -43,7 +43,7 @@
                 <div class="mb-3">
                     <label for="field_location" class="form-label">Location<span class="text-danger required-star"> *</span></label>
                     <input type="text" name="location" id="field_location" value="{{ old('location', $row->location ?? '') }}"
-                           placeholder="Edit text" class="form-control  required-field">
+                           placeholder="Edit text" class="form-control">
                 </div>
             </div>
             <div class="col-md-6 show_hide_field" data-field="duty_type_id"  >
@@ -80,7 +80,7 @@
             <div class="col-md-6 show_hide_field" data-field="report_to"  >
                 <div class="mb-3">
                     <label for="report_to" class="form-label">Report To<span class="text-danger required-star"> *</span></label>
-                    <select class="form-select select2 basic-select2 {{ !empty($employees) && $employees->isNotEmpty() ? 'required-field' : ''}} " id="report_to" name="report_to">
+                    <select class="form-select select2 basic-select2 " id="report_to" name="report_to">
                         <option value="">Select an option</option>
                         @foreach( $employees as $employee )
                             <option value="{{ $employee->id }}" {{ old('report_to', $row->report_to ??  '') == $employee->id ? 'selected' : '' }}>
@@ -104,7 +104,7 @@
             <div class="col-md-6 show_hide_field" data-field="roles"  >
                 <div class="mb-3">
                     <label for="role" class="form-label">User Role<span class="text-danger required-star"> *</span></label>
-                    <select id="role" name="roles[]" class="form-select select2 basic-select2" multiple="multiple" required>
+                    <select id="role" name="roles[]" class="form-select select2 basic-select2" multiple="multiple">
                         <option value="">Select an option</option>
                         @foreach( $roles as  $value => $label )
                             <option value="{{ $value }}" {{ isset($userRole[$value]) ? 'selected' : '' }}>
@@ -118,8 +118,7 @@
             <div class="col-md-6 show_hide_field" data-field="probation_period"  >
                 <div class="mb-3">
                     <label for="field_probation_period" class="form-label">Probation Period<span class="text-danger required-star"> *</span></label>
-                    <select name="probation_period" id="field_probation_period" class="form-select required-field"
-                            required>
+                    <select name="probation_period" id="field_probation_period" class="form-select">
                         @foreach (range(1, 6) as $month)
                             <option
                                 value="{{ $month }}" {{ $month == old('probation_period', $row->probation_period ?? '6') ? 'selected' : ''}}>{{ $month }} {{ $month == 1 ? 'Month' : 'Months' }}</option>
@@ -134,7 +133,7 @@
                 <div class="mb-3">
                     <label for="field_company_email" class="form-label">Company Email<span class="text-danger required-star"> *</span></label>
                     <input type="email" name="company_email" id="field_company_email" value="{{ old('company_email', $row->company_email ?? '') }}"
-                           placeholder="Company email" class="form-control  required-field">
+                           placeholder="Company email" class="form-control">
                 </div>
             </div>
 
@@ -142,7 +141,7 @@
                 <div class="mb-3">
                     <label for="field_company_phone_number" class="form-label">Company Tel Number<span class="text-danger required-star"> *</span></label>
                     <input type="tel" name="company_phone_number" id="field_company_phone_number" value="{{ old('company_phone_number', $row->company_phone_number ?? '') }}"
-                           class="form-control  required-field">
+                           class="form-control">
                 </div>
             </div>
 
@@ -151,7 +150,7 @@
                     <label for="field_joining_date" class="form-label">Joining Date<span class="text-danger required-star"> *</span></label>
                     <input type="date" name="joining_date" id="field_joining_date"
                            value="{{ old('joining_date', $row->joining_date ??  '') }}" placeholder="mm/dd/yyyy"
-                           class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off">
+                           class="form-control " aria-describedby="emailHelp" autocomplete="off">
                 </div>
             </div>
             <div class="col-md-6 show_hide_field" data-field="hire_date"  >
@@ -159,7 +158,7 @@
                     <label for="field_hire_date" class="form-label">Hire Date <span class="text-danger required-star"> *</span></label>
                     <input type="date" name="hire_date" id="field_hire_date"
                            value="{{ old('hire_date', $row->hire_date ??  '') }}" placeholder="mm/dd/yyyy"
-                           class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off">
+                           class="form-control" aria-describedby="emailHelp" autocomplete="off">
                 </div>
             </div>
             <div class="col-md-6 show_hide_field" data-field="termination_date"  >

@@ -32,7 +32,7 @@
             <div class="col-md-5 show_hide_field" data-field="working_days">
                 <div class="mb-3">
                     <label for="field_working_days" class="form-label">Working Days<span class="text-danger required-star"> *</span></label>
-                    <select name="working_days[]" id="field_working_days" class="form-select required-field select2 basic-select2" multiple required >
+                    <select name="working_days[]" id="field_working_days" class="form-select required-field select2 basic-select2" multiple >
                         @php
                             $days = [
                                 0 => 'Sunday',
@@ -87,7 +87,7 @@
                 </label>
                 <input type="number" name="gross_salary" id="field_gross_salary" min="0" step="0.01"
                        value="{{ $row->gross_salary ??  old('gross_salary') }}" placeholder="Gross salary "
-                       class="form-control  required-field gross_salary calculate-salary" aria-describedby="emailHelp"
+                       class="form-control  gross_salary calculate-salary" aria-describedby="emailHelp"
                        autocomplete="off">
             </div>
             <div class="order-5 order-md-1 col-md-6 mb-3 show_hide_field" data-field="paid_currency">
@@ -156,7 +156,17 @@
                 </label>
                 <div class="selectBoxDropdown" data-bs-ajax-url="{{ $routeGetSelect2Route ?? "" }}"
                      data-bs-ajax-method="GET">
-                    @include('partials.selectbox', ['values' => $groupedBanks, 'select_name' => 'bank_id'])
+{{--                    @include('partials.selectbox', ['values' => $groupedBanks, 'select_name' => 'bank_id'])--}}
+                    <select name="bank_id" class="form-select " id="bank_id">
+                    @foreach( $groupedBanks as $bank)
+                        @php
+                            $bankRegions = $bank->regions->pluck('id')->toArray();
+                        @endphp
+                        <option value="{{ $bank->id }}" {{ $bank->id == old('bank_id', $row->bank_id ?? '') ? 'selected' : '' }} data-bank-region="{{ implode(',' , $bankRegions) }}" style="display:  {{ in_array($currentRegion, old('region_id', $row->region_id ?? $bankRegions ) ) ? 'block' : 'none' }}">
+                            {{  $bank->name }}
+                        </option>
+                    @endforeach
+                    </select>
                 </div>
             </div>
             <div class="col-md-6 mb-3 show_hide_field" data-field="account_number">

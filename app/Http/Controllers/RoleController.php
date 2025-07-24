@@ -73,7 +73,7 @@ class RoleController extends Controller
                     if (auth()->user()->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route('roles.edit',$role->id) . '" class="btn btn-primary-soft btn-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Role"><i class="fa fa-edit"></i></a> ';
                     }
-                    if (auth()->user()->can(self::DELETE_PERMISSION) && $role->name != 'Super Admin') {
+                    if (auth()->user()->can(self::DELETE_PERMISSION) && $role->name != 'Super user') {
                         $actions .= '<button data-route="' . route('roles.destroy',$role->id) . '"
                                              data-csrf="'.csrf_token().'"
                                              class="btn btn-danger-soft btn-sm me-1 delete-confirm"
@@ -191,7 +191,7 @@ class RoleController extends Controller
         $role = Role::find($id);
 
         if ($request->ajax()) {
-            if ($role->name == 'Super Admin') {
+            if ($role->name == 'Super user') {
                 return response()->json(['error' => 'Role can not be deleted']);
             }
             $role->delete();
@@ -200,7 +200,7 @@ class RoleController extends Controller
 
         // Without ajax call
 
-        if ($role->name == 'Super Admin') {
+        if ($role->name == 'Super user') {
             return redirect()->route('roles.index')
                 ->with('error', 'Role can not be deleted');
         }

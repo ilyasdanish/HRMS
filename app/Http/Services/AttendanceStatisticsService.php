@@ -433,10 +433,10 @@ class AttendanceStatisticsService
 
         $parts = [];
         if ($hours > 0) {
-            $parts[] = $hours . 'h';
+            $parts[] = $hours . ' h';
         }
         if ($remainingMinutes > 0) {
-            $parts[] = $remainingMinutes . 'm';
+            $parts[] = $remainingMinutes . ' mins';
         }
 
         return implode(' ', $parts);

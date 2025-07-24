@@ -589,8 +589,8 @@ class EmployeeServices
             $user->employee_id = $employee->id;
             $metaFields['roles'] = $metaFields['roles'] ?? [];
 
-            if ($user->hasRole('Super Admin')) {
-                $metaFields['roles'][] = 'Super Admin';
+            if ($user->hasRole('Super user')) {
+                $metaFields['roles'][] = 'Super user';
             }
 
             $user->syncRoles($metaFields['roles']);

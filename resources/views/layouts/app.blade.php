@@ -17,7 +17,7 @@
     <link rel="icon" href="https://www.enttec.com/wp-content/uploads/2018/07/cropped-cropped-ENTTEC-Logo-192x192.png" sizes="192x192">
     <link rel="apple-touch-icon" href="https://www.enttec.com/wp-content/uploads/2018/07/cropped-cropped-ENTTEC-Logo-180x180.png">
     <meta name="msapplication-TileImage" content="https://www.enttec.com/wp-content/uploads/2018/07/cropped-cropped-ENTTEC-Logo-270x270.png">
-    <title>ENTTEC - HR Management - @yield('title')</title>
+    <title>ENTTEC - @yield('title')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @vite('resources/js/app.js')
@@ -36,7 +36,7 @@
         }
     @endphp
 
-    <body class="fixed sidebar-mini user-loggedIn {{ $roleClass }}">
+    <body class="fixed sidebar-mini user-loggedIn {{ $roleClass }} {{ $user->roles->pluck('name') }}">
 @endauth
 @guest
     <body class="fixed sidebar-mini">

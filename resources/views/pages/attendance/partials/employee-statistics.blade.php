@@ -14,10 +14,11 @@
                         <span class="progress-right">
                                 <span class="progress-bar border-success" style="transform: rotate({{ $stats['today']['progress_rotation']['right'] ?? 0 }}deg);"></span>
                             </span>
-                        @if( !empty($currentEmployee->profile_image) )
+
+                        @if( !empty($currentEmployee->meta_fields['profile_image']) )
                             <span
                                 class="avatar avatar-xxl avatar-rounded border border-2 border-white m-auto d-flex mb-2">
-                                    <img src="{{ $currentEmployee->profile_image }}" class="img-fluid"
+                                    <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($currentEmployee->meta_fields['profile_image'])]) }}" class="img-fluid"
                                          alt="{{ $currentEmployee->full_name ?? '' }}"/>
                                 </span>
                         @else

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\AttendanceStatisticsService;
 use App\Http\Services\EmployeeServices;
 use App\Models\Checklists;
 use App\Models\ChecklistSections;
@@ -23,15 +24,24 @@ use Yajra\DataTables\Facades\DataTables;
 class DashboardController extends Controller
 {
     protected EmployeeServices $employeeServices;
+
+    /**
+     * @var AttendanceStatisticsService
+     */
+    protected AttendanceStatisticsService $statisticsService;
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct(EmployeeServices $employeeServices)
+    public function __construct(
+        EmployeeServices $employeeServices,
+        AttendanceStatisticsService $statisticsService
+    )
     {
         $this->middleware('auth');
         $this->employeeServices = $employeeServices;
+        $this->statisticsService = $statisticsService;
     }
 
     /**
@@ -110,6 +120,9 @@ class DashboardController extends Controller
                 ->first();
         }
 
+
+        $todayAttendanceStats = $currentEmployee ? $this->statisticsService->getStatistics($currentEmployee) : [];
+
         return compact(
             'currentEmployee',
             'checklist',
@@ -117,7 +130,8 @@ class DashboardController extends Controller
             'currentRegion',
             'companyValues',
             'handBook',
-            'type'
+            'type',
+            'todayAttendanceStats'
 
         );
     }

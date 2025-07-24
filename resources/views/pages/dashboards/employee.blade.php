@@ -23,13 +23,38 @@
                     </div>
                 </div>
                 <div class="card border-0 bg-lighter p-2 d-flex flex-column text-center justify-content-center">
-                    <div class="text-success fs-20 fw-bold">
-                        4 H 32 MINS
-                    </div>
-                    <p>Clocked in today @8:04 AM</p>
+                    @if( !empty($todayAttendanceStats['today']['worked_hours']))
+                        <div class="text-success fs-20 fw-bold text-uppercase">
+                            {{ $todayAttendanceStats['today']['productive_formatted'] ?? '' }}
+                        </div>
+
+                        @if( $todayAttendanceStats['today']['isClockOut'] )
+                            <p class="d-flex align-items-center justify-content-center mb-3">
+                                <i class="ti ti-fingerprint text-primary me-1"></i>
+                                Punch out today @ {{ date('h:i A', strtotime($todayAttendanceStats['today']['clockOut'])) }}
+                            </p>
+                        @elseif( $todayAttendanceStats['today']['isClockIn'] )
+                            <p class="d-flex align-items-center justify-content-center mb-3">
+                                <i class="ti ti-fingerprint text-primary me-1"></i>
+                                Punch in today @   {{ date('h:i A', strtotime($todayAttendanceStats['today']['clockIn'])) }}
+                            </p>
+
+                        @else
+                            <p class="d-flex align-items-center justify-content-center mb-3">
+                                <i class="ti ti-fingerprint text-primary me-1"></i>
+                                Punch in today @ {{ date('h:i A') }}
+                            </p>
+                        @endif
+                    @else
+                        Please Mark your Attendance
+                    @endif
+
                 </div>
                 <a href="#" class="btn btn-success w-100 my-3"><i class="fa fa-plus-circle"></i> Add/Edit weekly report</a>
-                <a href="{{ route('attendance.clock.inout') }}" class="btn btn-outline-success w-100 mb-0" ><i class="fa fa-clock"></i> Record attendance</a>
+                <a href="{{ route('attendance.clock.inout') }}" class="btn btn-outline-success w-100 mb-0" ><i class="fa fa-clock"></i>
+                    {{ $todayAttendanceStats['today']['isClockOut'] ?  'Punch In' : ($todayAttendanceStats['today']['isClockIn'] ? 'Punch Out' : 'Record attendance')  }}
+                </a>
+
 
 {{--                <div class="text-center">--}}
 {{--                    <div class="badge badge-md p-2 bg-warning mb-3">{!! $stats['today']['worked_hours'] ? 'Production : ' . $stats['today']['worked_hours'] . ' hrs' : 'Absent' !!}</div>--}}

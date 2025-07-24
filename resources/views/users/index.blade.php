@@ -51,7 +51,7 @@
                             @if( isset($row->employee))
                                 @if( isset($employeeImage) )
                                     <a href="{{ $employeeUrl }}" class="avatar avatar-md ">
-                                        <img src="{{ $employeeImage }}" class="img-fluid rounded-circle" alt="{{ $employeeName }}">
+                                        <img src="{{ URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($employeeImage)]) }}" class="img-fluid rounded-circle" alt="{{ $employeeName }}">
                                     </a>
                                 @else
                                     <div class="d-flex align-items-center justify-content-center avatar avatar-l rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">

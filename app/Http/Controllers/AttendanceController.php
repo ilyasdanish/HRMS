@@ -882,7 +882,7 @@ class AttendanceController extends Controller
         //$employees = Employee::with('fields')->where('status', 1)->orderBy('employment_id')->get();
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         if($isAdmin){
-            $employees = Employee::where('status', 1)->orderBy('employment_id')->get();
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
         }else{
             $currentRegion = $this->employeeServices->getCurrentUserRegionId();
             $employees = $this->employeeServices->getEmployeesByRegion($currentRegion);

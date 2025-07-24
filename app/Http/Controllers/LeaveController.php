@@ -656,8 +656,8 @@ class LeaveController extends Controller
         $countApproved = $approvals->where('status', 'approved')->count();
         $countRejected = $approvals->where('status', 'rejected')->count();
 
-        // **Exclude approvals from Super Admins when counting pending approvals**
-        $countPending = $approvals->reject(fn($a) => $a->user->hasRole('Super Admin'))
+        // **Exclude approvals from Super user when counting pending approvals**
+        $countPending = $approvals->reject(fn($a) => $a->user->hasRole('Super user'))
             ->where('status', 'pending')
             ->count();
 

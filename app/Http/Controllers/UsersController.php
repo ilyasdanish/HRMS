@@ -262,7 +262,7 @@ class UsersController extends Controller
         // Find the user by UUID
         $user = User::where('uuid', $uuid)->firstOrFail();
 
-        // Check if 'Super Admin' role is being removed and prevent it if it's the last one
+        // Check if 'Super user' role is being removed and prevent it if it's the last one
         if (!in_array('Super user', $request->input('roles'))) {
             $superAdminCount = User::role('Super user')->count();
             if ($superAdminCount <= 1) {
