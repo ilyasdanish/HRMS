@@ -156,18 +156,10 @@
                 </label>
                 <div class="selectBoxDropdown" data-bs-ajax-url="{{ $routeGetSelect2Route ?? "" }}"
                      data-bs-ajax-method="GET">
-{{--                    @include('partials.selectbox', ['values' => $groupedBanks, 'select_name' => 'bank_id'])--}}
-                    <select name="bank_id" class="form-select " id="bank_id">
-                    @foreach( $groupedBanks as $bank)
-                        @php
-                            $bankRegions = $bank->regions->pluck('id')->toArray();
-                        @endphp
-                        <option value="{{ $bank->id }}" {{ $bank->id == old('bank_id', $row->bank_id ?? '') ? 'selected' : '' }} data-bank-region="{{ implode(',' , $bankRegions) }}" style="display:  {{ in_array($currentRegion, old('region_id', $row->region_id ?? $bankRegions ) ) ? 'block' : 'none' }}">
-                            {{  $bank->name }}
-                        </option>
-                    @endforeach
+                    <select name="bank_id" class="form-select select2" id="bank_id">
                     </select>
                 </div>
+                <input type="text" name="custom_bank_name" id="custom_bank_name" class="form-control" placeholder="Enter bank name manually" style="display: none;">
             </div>
             <div class="col-md-6 mb-3 show_hide_field" data-field="account_number">
                 <label for="account_number" class="col-form-label ps-0 label_account_number">

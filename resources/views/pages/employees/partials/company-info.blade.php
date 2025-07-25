@@ -27,6 +27,7 @@
             <div class="col-md-6" >
                 <div class="mb-3">
                     <label for="region_id" class="form-label">Employer (Office)<span class="text-danger required-star"> *</span></label>
+                    @if( $isUpdate )
                         <select class="form-select select2 basic-select2" id="region_id" name="region_id" placeholder="Choose office">
                             <option value="">Select as option</option>
                             @foreach ( $regions as $region )
@@ -36,7 +37,20 @@
                                 </option>
                             @endforeach
                         </select>
+                    @else
+                        <div class="d-flex gap-3">
+                            <input type="text" disabled readonly class="form-control" id="region_value" value="{{ $row->region?->name ?? '' }}">
+                            <button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#regionModal"
+                            >
+                                Change
+                            </button>
+                        </div>
 
+                    @endif
                 </div>
             </div>
             <div class="col-md-6 show_hide_field" data-field="location"  >

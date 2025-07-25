@@ -117,6 +117,9 @@
             }
 
             const fieldSettings = @json($fieldsJson); // loaded from controller
+            const banksJson = @json( $groupedBanks ); // loaded from controller
+
+            console.log(banksJson);
 
             function applyRegionSettings(regionId) {
                 regionId = regionId.toString(); // <-- ensure string key
@@ -154,23 +157,41 @@
                     }
                 });
 
-                const bankSelect = document.querySelector('select[name="bank_id"]');
-                filterBanksByRegion(bankSelect, regionId);
+                loadBanksForRegion(regionId)
                 toolTipReInitialize();
                 select2Initialize();
             }
 
-            function filterBanksByRegion(bankSelect, regionId) {
-                bankSelect.querySelectorAll('option').forEach(option => {
-                    const regionIds = (option.dataset.bankRegion || '').split(',');
-                    option.style.display = regionIds.includes(regionId) ? 'block' : 'none';
+            const currentBankId = @json(old('bank_id', $row->bank_id ?? ''));
+            function loadBanksForRegion(regionId) {
+                const $bankSelect = $('#bank_id');
+                const $bankSelectContainer = $bankSelect.parents('.selectBoxDropdown');
+                const $customBankInput = $('#custom_bank_name');
+
+                $bankSelect.empty().append('<option value="">Select a Bank</option>');
+
+                const matchingBanks = banksJson.filter(bank => {
+                    const regionIds = bank.regions.map(r => r.id);
+                    return regionIds.includes(regionId);
                 });
 
-                // Optional: reset selection if hidden
-                if (bankSelect.selectedOptions[0]?.style.display === 'none') {
-                    bankSelect.value = '';
+                if (matchingBanks.length > 0) {
+                    matchingBanks.forEach(bank => {
+                        const selected = bank.id === currentBankId ? 'selected' : '';
+                        $bankSelect.append(`<option value="${bank.id}" ${selected}>${bank.name}</option>`);
+                    });
+
+                    $bankSelectContainer.show();
+                    $bankSelect.show().select2();
+                    $customBankInput.hide().val('');
+                } else {
+                    $bankSelectContainer.hide();
+                    $bankSelect.hide().val('').trigger('change');
+                    $customBankInput.show();
                 }
             }
+
+
 
             jQuery(document).ready(function () {
 

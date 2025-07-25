@@ -487,67 +487,68 @@ class EmployeeServices
      */
     public function saveEmployeeMeta($employee, $metaData, $request = null): void
     {
-        // Log::info(print_r($metaData, true));
         foreach ($metaData as $key => $value) {
-            if(in_array($key, ['_token', '_method', 'redirect_to_current', 'active_section'])) continue;
-            if (( $key === 'other_docs' || $key === 'educations' ) && is_array($value)) {
-                // Ensure other_docs is stored as a JSON array
-                foreach ($value as $index => $doc) {
-                    // Handle file uploads within other_docs
-                    if (isset($doc['copy']) && $request && $request->hasFile("{$key}.{$index}.copy")) {
+            if (in_array($key, ['_token', '_method', 'redirect_to_current', 'active_section'])) continue;
+
+            $meta_value = null;
+
+            // Handle 'other_docs' or 'educations' with files
+            if (in_array($key, ['other_docs', 'educations']) && is_array($value)) {
+                foreach ($value as $index => &$doc) {
+                    if ($request && $request->hasFile("{$key}.{$index}.copy")) {
                         $file = $request->file("{$key}.{$index}.copy");
-                        $name = $file->getClientOriginalName();
-                        $doc['copy'] = $file->storeAs('uploads/employees', $name);
-                    } else if (!empty($doc['old_copy'])) {
+                        $doc['copy'] = $file->storeAs('uploads/employees', $file->getClientOriginalName());
+                    } elseif (!empty($doc['old_copy'])) {
                         $doc['copy'] = $doc['old_copy'];
                         unset($doc['old_copy']);
                     }
-
-                    $value[$index] = $doc; // Update the array with file paths
                 }
-
                 $meta_value = json_encode($value);
-            }else if ($request && $request->hasFile($key)) {
+            }
+
+            // Handle single/multiple file uploads
+            elseif ($request && $request->hasFile($key)) {
                 $postFiles = $request->file($key);
-
                 if (is_array($postFiles)) {
-                    // Multiple files
-                    $files = [];
-                    foreach ($postFiles as $file) {
-                        $name = $file->getClientOriginalName();
-                        $storedName = $file->storeAs('uploads/employees', $name);
-                        $files[] = $storedName; // Store multiple file paths in an array
-                    }
-
+                    $files = array_map(fn($file) => $file->storeAs('uploads/employees', $file->getClientOriginalName()), $postFiles);
                     $meta_value = json_encode($files);
                 } else {
-                    // Single file
-                    $name = $postFiles->getClientOriginalName();
-                    $storedName = $postFiles->storeAs('uploads/employees', $name);
-                    $meta_value = $storedName;
+                    $meta_value = $postFiles->storeAs('uploads/employees', $postFiles->getClientOriginalName());
                 }
+            }
 
+            // Default or specific handling
+            else {
+                $meta_value = is_array($value) ? json_encode($value) : $value;
+            }
+
+            // Store meta
+            EmployeeMeta::updateOrCreate(
+                ['employee_id' => $employee->id, 'meta_key' => $key],
+                ['meta_value' => $meta_value]
+            );
+        }
+
+        // Handle custom bank entry
+        $bankId = $request->input('bank_id');
+        $customBank = $request->input('custom_bank_name');
+
+        if (empty($bankId) && !empty($customBank)) {
+            $bank = Bank::whereRaw('LOWER(name) = ?', [strtolower($customBank)])->first();
+
+            if ($bank) {
+                $bank->regions()->sync($request->input('region_id', []));
             } else {
-                $meta_value = isset($value) && is_array($value) ? json_encode($value) : $value ?? null;
+                $bank = Bank::create(['name' => $customBank, 'status' => 1]);
             }
 
-            $meta = [
-                'employee_id' => $employee->id,
-                'meta_key'    => $key,
-                'meta_value'  => $meta_value,
-            ];
-
-            $employee_meta = EmployeeMeta::where([
-                ['employee_id', '=', $employee->id],
-                ['meta_key', '=', $key],
-            ])->first();
-            if($employee_meta){
-                $employee_meta->update($meta);
-            }else{
-                EmployeeMeta::create($meta);
-            }
+            EmployeeMeta::updateOrCreate(
+                ['employee_id' => $employee->id, 'meta_key' => 'bank_id'],
+                ['meta_value' => $bank->id]
+            );
         }
     }
+
 
     public function changeStatus($employee_id, $status, Request $request)
     {
