@@ -3455,13 +3455,14 @@ z-index: 2;
 
 .step.active {
 .circle {
-    background-color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb, var(--bs-bg-opacity)));
 }
 .title {
-    color: var(--bs-primary);
+    color: var(--bs-link-color);
 }
 }
-.progress-bar {
+
+.progress-bar:not([role="progressbar"]) {
 position: absolute;
 top: 50%;
 left: 0;
@@ -3474,7 +3475,7 @@ transform: translateY(-50%);
 
 .progress-fill {
 height: 6px;
-background-color: var(--bs-primary);
+background-color: rgba(var(--bs-primary-rgb, var(--bs-bg-opacity)));
 width: 0%;
 transition: width 0.3s ease;
 }
