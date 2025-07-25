@@ -10,6 +10,8 @@ use App\Models\CompanyValues;
 use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\Holiday;
+use App\Models\Leave;
+use App\Models\LeaveTypes;
 use App\Models\Region;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
@@ -123,6 +125,10 @@ class DashboardController extends Controller
 
         $todayAttendanceStats = $currentEmployee ? $this->statisticsService->getStatistics($currentEmployee) : [];
 
+        $leaveBalanceStats = $this->leaveBalance($currentEmployee, $currentRegion);
+
+        $lastLeaveStatus = $this->lastLeaveStatus($currentEmployee);
+
         return compact(
             'currentEmployee',
             'checklist',
@@ -131,8 +137,9 @@ class DashboardController extends Controller
             'companyValues',
             'handBook',
             'type',
-            'todayAttendanceStats'
-
+            'todayAttendanceStats',
+            'leaveBalanceStats',
+            'lastLeaveStatus'
         );
     }
 
@@ -241,5 +248,48 @@ class DashboardController extends Controller
             })
             ->rawColumns(['employee', 'action']) // Allow raw HTML in action column
             ->make(true);
+    }
+
+    public function leaveBalance($currentEmployee, $currentRegion){
+        // Check eligibility
+        $leaveTypes = LeaveTypes::with(['conditions.regions']) // eager load nested relations
+            ->where('status', 1)
+            ->where(function ($query) use ($currentRegion) {
+                $query
+                    ->whereHas('conditions.regions', function ($q) use ($currentRegion) {
+                        $q->where('regions.id', $currentRegion);
+                    })
+                    ->orWhereDoesntHave('conditions.regions');
+            })
+            ->where(function ($query) {
+                $query->whereRaw('LOWER(name) LIKE ?', ['%annual%'])
+                    ->orWhereRaw("LOWER(name) LIKE ?", ['%sick%']);
+            })
+            ->orderBy('name')
+            ->get();
+
+        $annualBalance = collect();
+        $sickBalance = collect();
+
+
+        foreach ($leaveTypes as $leaveType) {
+            if ($leaveType) {
+                if ($leaveType->short_name === 'AL' || strpos(strtolower($leaveType->name), 'annual') !== false)
+                    $annualBalance->push($this->employeeServices->annualLeaveBalance($currentEmployee, $leaveType));
+                else
+                    $sickBalance->push($this->employeeServices->sickLeaveBalance($currentEmployee, $leaveType));
+            }
+        }
+
+        return ['annual' => $annualBalance, 'sick' => $sickBalance];
+    }
+
+    public function lastLeaveStatus($currentEmployee){
+        $leave =  Leave::where('employee_id', $currentEmployee->id)->whereNot('status', 'canceled')->orderByDesc('submit_date')->first();
+        if($leave){
+            return $leave->status;
+        }
+
+        return '';
     }
 }

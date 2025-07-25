@@ -94,21 +94,38 @@
                     <div class="card-body pb-0 d-flex flex-row gap-3">
                         <div class="d-flex flex-column ">
                             <span class="text-primary fs-14">Annual leave</span>
-                            <span class="text-dark fw-bold fs-20">25</span>
+                            <span class="text-dark fw-bold fs-20">{{ $leaveBalanceStats['annual'][0]['balance'] ?? 0 }}</span>
                             <span class="text-muted fs-12">days available</span>
                         </div>
                         <div style="width: 5px;" class="py-2"><div class="bg-light bg-gradient rounded h-75"></div></div>
                         <div class="d-flex flex-column flex-grow-1">
                             <span class="text-primary fs-14">Sick leave</span>
-                            <span class="text-dark fw-bold fs-20">12</span>
-                            <span class="text-muted fs-12 pb-2">days available</span>
+                            @php
+                                $sickLeaveBalance = 0;
+                                $sickLeaveDaysAvailableText = 'days available';
+                                if( !empty($leaveBalanceStats['sick']) && !empty($leaveBalanceStats['sick'][0]['remaining_full_pay_days']) ) {
+                                    $sickLeaveBalance = $leaveBalanceStats['sick'][0]['remaining_full_pay_days'];
+                                }else if( !empty($leaveBalanceStats['sick']) && !empty($leaveBalanceStats['sick'][0]['remaining_half_pay_days']) ) {
+                                    $sickLeaveBalance = $leaveBalanceStats['sick'][0]['remaining_half_pay_days'];
+                                    $sickLeaveDaysAvailableText = 'Half pay days available';
+                                }else if( !empty($leaveBalanceStats['sick']) && !empty($leaveBalanceStats['sick'][0]['remaining_no_pay_days']) ) {
+                                    $sickLeaveBalance = $leaveBalanceStats['sick'][0]['remaining_no_pay_days'];
+                                    $sickLeaveDaysAvailableText = 'No pay days available';
+                                }
+                            @endphp
+
+                            <span class="text-dark fw-bold fs-20">{{ $sickLeaveBalance }}</span>
+                            <span class="text-muted fs-12 pb-2">{{ $sickLeaveDaysAvailableText }}</span>
                         </div>
                     </div>
                 </div>
-                <div class="card border-0 bg-lighter p-2 d-flex flex-row text-center justify-content-center mb-3">
-                    Your last leave request is <span class="text-success">confirmed!</span> 🎉
-                </div>
-                <a href="#" class="btn btn-primary d-block"><i class="fa fa-paper-plane"></i> Apply for leave</a>
+                @if(!empty($lastLeaveStatus))
+                    <div class="card border-0 bg-lighter p-2 d-flex flex-row text-center justify-content-center mb-3">
+                        Your last leave request is {!! $lastLeaveStatus == 'approved' ? '<span class="text-success mx-1">confirmed!</span> 🎉' : ($lastLeaveStatus == 'pending' ? '<span class="text-warning  mx-1">pending!</span> <i class="fa fa-face-frown"></i>' : '<span class="text-danger  mx-1">rejected!</span> <i class="fa face-frown"></i>') !!}
+                    </div>
+                @endif
+
+                <a href="{{ route('leave.list') }}" class="btn btn-primary d-block"><i class="fa fa-paper-plane"></i> Apply for leave</a>
             </div>
         </div>
     </div>
