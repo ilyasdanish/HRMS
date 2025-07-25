@@ -522,6 +522,12 @@ class AdvanceSalaryController extends Controller
                             'actions' => []
                         ]);
 
+                        $this->employeeServices->createTodo([
+                            'question' => "New advance salary request from <span class='text-primary'>{$receiver->name}</span>",
+                            'user' => $receiver,
+                            'display' => 'dashboard',
+                        ]);
+
                         $notificationData = ['content' => implode('', $notificationData)];
 
                         $this->publicFunctions->sendNotification($receiver->email, "A new advance salary request has been added for approval.", $notificationData);
@@ -623,9 +629,7 @@ class AdvanceSalaryController extends Controller
         $countRejected = $approvals->where('status', 'rejected')->count();
 
         // **Exclude approvals from Super user when counting pending approvals**
-        $countPending = $approvals->reject(fn($a) => $a->user->hasRole('Super user'))
-            ->where('status', 'pending')
-            ->count();
+        $countPending = $approvals->where('status', 'pending')->count();
 
         if ($countPending === 0) {
             // If any of the approver can reject the application make the main request rejected
