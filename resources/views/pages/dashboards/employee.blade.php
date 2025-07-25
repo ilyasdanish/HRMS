@@ -384,7 +384,7 @@
                                 <p class="mb-0 text-white">{{ $handBook->name ?? 'Employee Handbook' }}</p>
                                 <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y', strtotime($handBook->updated_at ?? now()))  }}</span>
                             </div>
-                            <div class="flex-grow-1 text-end"><a href="{{ !empty($handBook) && $handBook->attachments?->first()->path ? URL::signedRoute('secure.download' , ['uuid' => $handBook->attachments?->first()->uuid]) : Vite::image('company-brochure.pdf') }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
+                            <div class="flex-grow-1 text-end"><a href="{{ !empty($handBook) && $handBook->attachments?->first()->path ? URL::signedRoute('secure.download' , ['uuid' => $handBook->attachments?->first()->uuid]) : '' }}" target="_blank" class="btn btn-primary btn-sm">View</a></div>
 
                         </div>
                     </div>
