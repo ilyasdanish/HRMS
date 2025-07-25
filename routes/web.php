@@ -654,8 +654,8 @@ Route::group([
     Route::put('/profile/update/emergency/contact/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.emergency.contact');
     Route::put('/profile/update/info/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.info');
     Route::post('/profile/image/upload/{id}', [EmployeeController::class, 'uploadProfileImage'])->name('employee.update.profile.image');
+    Route::get('/department-leaves', [DashboardController::class, 'getLeaves'])->name('calendar.leaves');
 });
-
 
 Route::group([
     'prefix' => 'onboarding',

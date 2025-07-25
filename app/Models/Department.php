@@ -41,6 +41,18 @@ class Department extends Model
         return $this->hasMany(Department::class, 'parent_id');
     }
 
+
+    public function getAllChildrenIds()
+    {
+        $ids = collect([$this->id]);
+
+        foreach ($this->children as $child) {
+            $ids = $ids->merge($child->getAllChildrenIds());
+        }
+
+        return $ids;
+    }
+
     public function polices()
     {
         return $this->belongsToMany(Policy::class, 'policy_department');

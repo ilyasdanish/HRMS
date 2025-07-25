@@ -5,6 +5,7 @@ namespace App\Http\Services;
 use App\Models\Attendance;
 use App\Models\Bank;
 use App\Models\Checklists;
+use App\Models\Department;
 use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
@@ -76,6 +77,27 @@ class EmployeeServices
             ->whereHas('fields', function ($query) use ($region_id) {
                 $query->where('meta_key', 'region_id')
                     ->where('meta_value', $region_id);
+            });
+    }
+
+    /**
+     * @param $department_id
+     * @param $includesChildes /* Include children
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function getEmployeesByDepartmentQuery($department_id, $includesChildren = false): \Illuminate\Database\Eloquent\Builder
+    {
+        $allDepartmentIds = [$department_id];
+        if($includesChildren) {
+            $department = Department::with('children')->findOrFail($department_id);
+            $allDepartmentIds = $department->getAllChildrenIds();
+        }
+
+
+        return Employee::with('fields')
+            ->whereHas('fields', function ($query) use ($allDepartmentIds) {
+                $query->where('meta_key', 'department_id')
+                    ->whereIn('meta_value', $allDepartmentIds);
             });
     }
 

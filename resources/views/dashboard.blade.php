@@ -223,7 +223,6 @@
                         emptyTable: "No birthdays found"
                     }
                 });
-
                 // Team Members
                 {{--$('#teamMembersDataTable').DataTable({--}}
                 {{--    processing: true,--}}
@@ -242,6 +241,8 @@
                 {{--        emptyTable: "No member found"--}}
                 {{--    }--}}
                 {{--});--}}
+
+
 
             });
         });

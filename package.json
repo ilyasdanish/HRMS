@@ -18,6 +18,10 @@
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^6.7.1",
+        "@fullcalendar/core": "^6.1.18",
+        "@fullcalendar/daygrid": "^6.1.18",
+        "@fullcalendar/interaction": "^6.1.18",
+        "@fullcalendar/list": "^6.1.18",
         "@tabler/icons": "^3.30.0",
         "bootstrap5-toggle": "^5.1.1",
         "datatables.net-autofill-bs5": "^2.7.0",

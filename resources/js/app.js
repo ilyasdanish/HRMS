@@ -84,6 +84,10 @@ import.meta.glob([
     '../fonts/**',
 ]);
 
+import { Calendar } from '@fullcalendar/core';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction'; // Optional
+
 document.addEventListener('DOMContentLoaded', () => {
     new MetisMenu('#menu-id'); // Initialize MetisMenu for your menu element
 });
@@ -119,6 +123,9 @@ $(document).ready(function () {
 
         // Initialize editor
         initializeQuillEditor();
+
+        // Initializ Calendar
+        calendarInitialize();
 
 
     }, 500)
@@ -308,6 +315,83 @@ function select2Initialize(){
             dropdownParent: parentModel,
             minimumResultsForSearch: 10 // at least 10 results must be displayed
         });
+    });
+}
+
+function calendarInitialize(){
+
+    // reInitialize calendar
+    const calendars = Array.from(document.querySelectorAll('.calendar'));
+
+    console.log(calendars);
+    calendars.forEach(function (calendarEl) {
+        if (calendarEl) {
+            const url = calendarEl.getAttribute('data-url') || 'dashboard/department-leaves';
+            const calendarTitle = calendarEl.getAttribute('data-title') || 'Calendar';
+            const calendar = new Calendar(calendarEl, {
+                plugins: [dayGridPlugin],
+                initialView: 'dayGridMonth',
+                events: url,
+                // header: {
+                //     left: 'prev,next',
+                //     center: 'title',
+                //     right: 'month,agendaWeek,agendaDay,listWeek'
+                // },
+
+                headerToolbar: {
+                    end: 'prev,next',  // arrows on the left or right
+                    center: 'title',     // title in the center
+                    start: ''              // keep empty or use extra buttons if needed
+                },
+
+                eventContent: function(arg) {
+                    console.log(arg.event);
+                    return {
+                        html: `<div style="font-size: 0.85em; --bs-bg-opacity: 0.4;" class="bg-primary text-dark" ><span style=" background: var(--bs-primary); border-radius: 50%; width: 8px; height: 8px; display: inline-block; margin-right: 4px; margin-left: 4px;"></span>${arg.event.title}</div>`
+                    };
+                },
+                datesSet: function(dateInfo) {
+                    const monthYear = new Date(dateInfo.start).toLocaleString('default', { month: 'long', year: 'numeric' });
+                    const customTitle = `<span class="text-primary">${calendarTitle}</span> Leave Calendar • ${monthYear}`;
+
+
+                    const titleEl = calendarEl.closest('.fc').querySelector('.fc-toolbar-title');
+                    if (titleEl) {
+                        titleEl.innerHTML  = customTitle;
+                    }
+
+                    // ✅ Customize buttons here after each render
+                    const prevBtn = calendarEl.querySelector('.fc-prev-button');
+                    const nextBtn = calendarEl.querySelector('.fc-next-button');
+
+                    [prevBtn, nextBtn].forEach(btn => {
+                        //btn.className = ''; // remove all classes
+                        btn.classList.remove('fc-button-primary'); // your custom classes
+                    });
+
+                    prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                    nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                },
+                // ✅ Add class to weekends
+                dayCellDidMount: function(info) {
+                    const date = info.date;
+                    const day = date.getDay(); // 0 = Sunday, 6 = Saturday
+
+                    if (day === 0 || day === 6) {
+                        info.el.classList.add('bg-light');
+                        info.el.classList.add('bg-opacity-50');
+                    }
+                }
+            });
+
+            calendar.render();
+            // const buttons = calendarEl.querySelectorAll('.fc-button');
+            // buttons.forEach(function (button){
+            //     button.classList.remove('fc-button-primary');
+            // });
+            // calendarEl.querySelector('.fc-prev-button').innerHTML = '<i class="fas fa-chevron-left"></i>';
+            // calendarEl.querySelector('.fc-next-button').innerHTML = '<i class="fas fa-chevron-right"></i>';
+        }
     });
 }
 
@@ -738,3 +822,4 @@ window.isWithinDateRange = isWithinDateRange;
 window.parseDateFromD_M_Y = parseDateFromD_M_Y;
 window.generateDateArray = generateDateArray;
 window.paginatorInitialize = paginatorInitialize;
+window.calendarInitialize = calendarInitialize;

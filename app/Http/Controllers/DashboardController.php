@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Services\AttendanceStatisticsService;
 use App\Http\Services\EmployeeServices;
+use App\Http\Services\PublicFunctions;
 use App\Models\Checklists;
 use App\Models\ChecklistSections;
 use App\Models\CompanyValues;
@@ -26,6 +27,7 @@ use Yajra\DataTables\Facades\DataTables;
 class DashboardController extends Controller
 {
     protected EmployeeServices $employeeServices;
+    protected PublicFunctions $publicFunctions;
 
     /**
      * @var AttendanceStatisticsService
@@ -38,12 +40,14 @@ class DashboardController extends Controller
      */
     public function __construct(
         EmployeeServices $employeeServices,
-        AttendanceStatisticsService $statisticsService
+        AttendanceStatisticsService $statisticsService,
+        PublicFunctions $publicFunctions
     )
     {
         $this->middleware('auth');
         $this->employeeServices = $employeeServices;
         $this->statisticsService = $statisticsService;
+        $this->publicFunctions = $publicFunctions;
     }
 
     /**
@@ -128,7 +132,6 @@ class DashboardController extends Controller
         $leaveBalanceStats = $this->leaveBalance($currentEmployee, $currentRegion);
 
         $lastLeaveStatus = $this->lastLeaveStatus($currentEmployee);
-
         return compact(
             'currentEmployee',
             'checklist',
@@ -291,5 +294,47 @@ class DashboardController extends Controller
         }
 
         return '';
+    }
+
+    public function getLeaves(Request $request)
+    {
+
+        $user = auth()->user();
+        $currentEmployee = $user->employee;
+        if ($user && $user->roles->contains('color', 'admin')) {
+            $type = $request->cookie('dashboardType', 'manager');
+        }else {
+            $type = 'employee';
+        }
+
+        // Assuming user has a 'department_id'
+        $departmentId = $currentEmployee->meta_fields['department_id'];
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->pluck('id')->toArray();
+        }else{
+            // Get all employees in the department
+            $employeesQuery = $this->employeeServices->getEmployeesByDepartmentQuery($departmentId)
+                ->whereNotIn('status', [0]);
+            $employees = $employeesQuery->orderBy('employment_id')->pluck('id')->toArray();
+        }
+
+
+        // Get approved leaves for those employees
+        $leaves = Leave::whereIn('employee_id', $employees)
+            ->where('status', 'approved') // adjust if status is integer or constant
+            ->get();
+
+        // Format data for FullCalendar
+        $events = $leaves->map(function ($leave) use($type) {
+            return [
+                'title' => $leave->employee->full_name,
+                'start' => $leave->start_date,
+                'end' => $leave->end_date,
+                'color' => 'transparent' // optional styling
+            ];
+        });
+
+        return response()->json($events);
     }
 }

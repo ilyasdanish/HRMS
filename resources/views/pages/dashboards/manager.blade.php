@@ -83,7 +83,8 @@
     <div class="mb-4 col-12 col-lg-8">
         <div class="card shadow flex-fill h-100">
             <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                Calendar comming soon...
+
+                <div class="calendar w-100 h-100" data-url="{{route('calendar.leaves')}}" data-title="{{ $currentEmployee->department?->name }}"></div>
             </div>
         </div>
     </div>
