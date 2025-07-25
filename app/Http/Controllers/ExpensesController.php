@@ -541,7 +541,7 @@ class ExpensesController extends Controller
                     ]);
 
                     $this->employeeServices->createTodo([
-                        'question' => "Expense request added for approval By <span class='text-primary'>{$receiver->name}</span>",
+                        'question' => "New expense request from <span class='text-primary'>{$receiver->name}</span>",
                         'user' => $receiver,
                         'display' => 'dashboard',
                     ]);
