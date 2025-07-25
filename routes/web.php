@@ -268,7 +268,6 @@ Route::group([
     Route::post('/check/balance', [LeaveController::class , 'checkBalance'])->name('leave.check.balance');
 });
 
-
 Route::group([
     'prefix' => 'reports',
 ], function ($router) {
@@ -347,6 +346,12 @@ Route::group([
     Route::delete('/delete/{id}', [HolidayController::class, 'destroy'])->name('holiday.destroy');
     Route::get('/data', [HolidayController::class , 'getAjaxData'])->name('holiday.data');
     Route::post('/save-data', [HolidayController::class , 'saveAjaxData'])->name('holiday.save.data');
+});
+
+Route::group([
+    'prefix' => 'holidays',
+], function ($router) {
+    Route::get('/{type}/', [HolidayController::class , 'index'])->name('holidays.employee');
 });
 
 Route::group([

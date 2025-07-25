@@ -92,6 +92,7 @@ class SettingsController extends Controller
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->publicFunctions->formatValuesForSelect($departments);
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+        $type= '';
         return view("pages.settings.general",
             compact(
 
@@ -101,11 +102,11 @@ class SettingsController extends Controller
                 'timezones',
                 'isAdmin',
                 'groupedDepartments',
-                'nav'
+                'nav',
+                'type'
             )
         );
     }
-
     public function payroll(Request $request)
     {
         $pageTitle = "Payroll";

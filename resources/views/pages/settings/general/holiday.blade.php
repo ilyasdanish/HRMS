@@ -21,17 +21,18 @@
 @endif
 <table id="holidayDataTable"  class="table table-hover align-middle dataTable no-footer">
     <thead class="table-light">
-    <tr>
-        <th width="50px">No</th>
-        <th>Title</th>
-        <th>Start Date</th>
-        <th>End Date</th>
-        <th>No of Days</th>
-        <th>Description</th>
-        <th>Region</th>
-        <th width="130px">Action</th>
-    </tr>
-        </thead>
+        <tr>
+            <th width="50px">No</th>
+            <th>Title</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>No of Days</th>
+            <th>Description</th>
+            <th>Region</th>
+            <th>Status</th>
+            <th width="130px">Action</th>
+        </tr>
+    </thead>
 </table>
 <div class="modal fade" id="addEditFormHolidayModal" tabindex="-1" aria-labelledby="addEditFormHolidayModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -89,7 +90,8 @@
                     { data: 'days', name: 'days'},
                     { data: 'description', name: 'description'},
                     { data: 'region', name: 'region'},
-                    { data: 'action', name: 'action', orderable: false, searchable: false }
+                    { data: 'status', name: 'status', visible: {{ $type == 'employee' ? 'true' : 'false'}}},
+                    { data: 'action', name: 'action', orderable: false, searchable: false, visible: {{ $type == 'employee' && auth()->user()->cant('leave-holiday-create') ? 'false' : 'true'}}  }
                 ],
                 drawCallback: function (settings) {
                     // Select pagination and info elements specifically for this DataTable instance

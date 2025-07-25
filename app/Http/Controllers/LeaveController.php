@@ -148,9 +148,8 @@ class LeaveController extends Controller
             ->orderBy('name')
             ->get();
 
-
-
-        $pageTitle = "Leave Management";
+        $pageTitle = "Leave";
+        $pageDescription = "Manage your time off efficiently. Check leave balances, view department absence calendars, and stay informed about public holidays across all office locations.";
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -165,6 +164,7 @@ class LeaveController extends Controller
                 'employees',
                 'types',
                 'pageTitle',
+                'pageDescription',
                 'routeDeleteAttachment',
                 'routeCheckBalance',
                 'isSelf',

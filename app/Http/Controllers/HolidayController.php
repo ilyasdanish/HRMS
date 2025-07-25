@@ -66,7 +66,7 @@ class HolidayController extends Controller
      *
      * @return Response
      */
-    public function index(): View
+    public function index($type = ''): View
     {
         $permissionCreate = self::ADD_PERMISSION;
         $permissionEdit = self::EDIT_PERMISSION;
@@ -74,7 +74,9 @@ class HolidayController extends Controller
         $routeCreate = route("{$this->routeName}.create");
         $routeGetData = route("{$this->routeName}.data");
         $routeSave = route("{$this->routeName}.save.data");
-        $pageTitle = "Holidays Management";
+        $pageTitle = "Leave";
+        $pageDescription = "Manage your time off efficiently. Check leave balances, view department absence calendars, and stay informed about public holidays across all office locations.";
+
         $regions = Region::all();
         return view("pages.{$this->viewName}.index",
             compact(
@@ -85,13 +87,12 @@ class HolidayController extends Controller
                 'routeSave',
                 'routeGetData',
                 'pageTitle',
+                'pageDescription',
                 'regions',
+                'type'
             )
         );
     }
-
-
-
 
     /**
      * Fetch users data for DataTable.
@@ -121,6 +122,9 @@ class HolidayController extends Controller
                 ->addColumn('region', function ($row) {
                     $names = $row->regions->pluck('name')->toArray();
                     return implode(', ', array_map('e', $names)); // Escape for HTML
+                })
+                ->addColumn('status', function (){
+                    return '<span class="bg-success border-success px-3 py-1 border rounded text-white">Confirmed</span>';
                 })
                 ->addColumn('action', function ($row) {
                     $actions = '';

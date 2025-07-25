@@ -1,34 +1,39 @@
 @extends('layouts.app')
 @section('main-content')
-    <div class="card mb-4">
-        <div class="card-header py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="fs-17 fw-semi-bold mb-0">{{ $pageTitle }}</h6>
-                </div>
-                <div class="text-end">
-                    <div class="actions">
-                        @can($permissionCreate)
-                        <a class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addEditFormModal"
-                           data-bs-row-id=""
-                           data-bs-from=""
-                           data-bs-to=""
-                           data-bs-duration=""
-                           data-bs-employee="{{ $isSelf ? $currentEmployee->id : '' }}"
-                           data-bs-type=""
-                           data-bs-reason=""
-                           data-bs-days=""
-                           data-bs-attachments=""
-                           href="{{ e($routeCreate) }}"
-                        >
-                            <i class="fa-sharp fa-solid fa-circle-plus"></i> Add New
-                        </a>
-                        @endcan
-                    </div>
-                </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fs-17 fw-semi-bold">{{ $pageTitle }}</h2>
+            <h3 class="fs-14 fw-normal mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
+        </div>
+        <div class="text-end">
+            <div class="actions">
+                @can($permissionCreate)
+                    <a class="btn btn-primary btn-sm create-leave" data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                       data-bs-row-id=""
+                       data-bs-from=""
+                       data-bs-to=""
+                       data-bs-duration=""
+                       data-bs-employee="{{ $isSelf ? $currentEmployee->id : '' }}"
+                       data-bs-type=""
+                       data-bs-reason=""
+                       data-bs-days=""
+                       data-bs-attachments=""
+                       href="{{ e($routeCreate) }}"
+                    >
+                        <i class="fa-sharp fa-solid fa-paper-plane"></i> Apply for leave
+                    </a>
+                @endcan
             </div>
         </div>
-        <div class="card-body">
+    </div>
+    <nav>
+        <div class="nav nav-tabs" id="nav-tab" role="tablist">
+            <button class="nav-link active" id="nav-leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button" role="tab" aria-controls="nav-leaves" aria-selected="true">Overview</button>
+            <a href="{{ route('holidays.employee', ['employee']) }}" class="nav-link" id="nav-holidays-tab"  type="button" role="tab" aria-controls="nav-holidays" aria-selected="true">Holidays</a>
+        </div>
+    </nav>
+    <div class="tab-content" id="nav-tabContent">
+        <div class="tab-pane fade show active" id="leaves" role="tabpanel" aria-labelledby="nav-leaves-tab">
             <table id="dataTable" class="table table-hover table-bordered align-middle dataTable no-footer">
                 <thead class="table-light">
                 <tr>
@@ -47,6 +52,7 @@
                 </tr>
                 </thead>
             </table>
+
         </div>
     </div>
 
@@ -200,7 +206,14 @@
                             placeholder: 'Type search here...'
                         }
                     },
+                    topStart: {
+                        div: {
+                            className: 'h3 fs-16 mb-0',
+                            text: 'Leave Overview'
+                        }
+                    },
                 },
+
                 paging: true,
                 info: true,
                 ordering:  true,
@@ -216,7 +229,7 @@
                     { data: 'balance', name: 'balance', orderable: false, searchable: false },
                     { data: 'status', name: 'status'},
                     { data: 'attachments', name: 'attachments', orderable: false, className: 'text-center'},
-                    { data: 'action', name: 'action', orderable: false, searchable: false, className: "text-end" }
+                    { data: 'action', name: 'action', orderable: false, searchable: false, className: "text-end"}
                 ],
                 drawCallback: function (settings) {
                     // Select pagination and info elements specifically for this DataTable instance
@@ -239,6 +252,19 @@
                     }else{
                         dtInfo.show();
                         dtLength.show();
+                    }
+
+                    // Add column visibility button if it doesn't already exist
+                    const layoutEnd = dataTableEl.closest('.dt-container').find('.dt-layout-end:eq(0)');
+
+                    const filters = layoutEnd.find('.leave-filters');
+                    if (filters.length === 0) {
+                        $(layoutEnd).append($('.leave-filters').show());
+                    }
+
+                    const createButton = layoutEnd.find('.create-leave');
+                    if (createButton.length === 0) {
+                        $(layoutEnd).append($('.create-leave').show());
                     }
                 },
 
