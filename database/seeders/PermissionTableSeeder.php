@@ -125,6 +125,7 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'leave-cancel', 'title' => 'Cancel Pending Application', 'group_name' => 'Leave'],
             ['name' => 'leave-approve', 'title' => 'Approve Application', 'group_name' => 'Leave'],
             ['name' => 'leave-reject', 'title' => 'Reject Application', 'group_name' => 'Leave'],
+            ['name' => 'leave-notification-after-approval', 'title' => 'Can get notification after approved/rejected', 'group_name' => 'Leave'],
             ['name' => 'leave-type-list', 'title' => 'View Leave Categories', 'group_name' => 'Leave'],
             ['name' => 'leave-type-create', 'title' => 'Create Category', 'group_name' => 'Leave'],
             ['name' => 'leave-type-edit', 'title' => 'Edit Category', 'group_name' => 'Leave'],

@@ -67,14 +67,13 @@
                     </div>
                     <div class="modal-body pb-0">
                         <div class="row">
-                            <div class="col-md-12 {{ $isSelf ? 'sr-only' : '' }}">
+                            <div class="col-md-12 {{ $isSelf ? 'sr-only2' : '' }}">
                                 <div class="mb-3">
                                     <label class="form-label">Employee Name</label>
                                     <select name="employee_id" class="form-select select2 basic-select2" id="employee_id" required>
                                         <option value="">All</option>
                                         @foreach( $employees as $employee )
-
-                                            <option value="{{ $employee->id }}" data-joinDate="{{ $employee->meta_fields['joining_date'] }}">
+                                            <option value="{{ $employee->id }}" data-joinDate="{{ $employee->meta_fields['joining_date'] }}" data-region-id="{{ $employee->meta_fields['region_id'] }}">
                                                 {{ $employee->employment_id }} - {{ $employee->first_name }} {{ $employee->last_name }}
                                             </option>
                                         @endforeach
@@ -190,6 +189,7 @@
 <script>
 
     document.addEventListener('DOMContentLoaded', function () {
+        const typesJson = @json( $types ); // loaded from controller
         jQuery(document).ready(function ($) {
             const itemPerPage = 10;
             // Initialize DataTable
@@ -357,6 +357,13 @@
                     $('.is_medical_certificate_required').addClass('d-none');
                 }
 
+                const selectedEmployeeOption = $(modalBodyInputEmployee).find('option:selected')[0];
+                let regionId = selectedEmployeeOption ? modalBodyInputEmployee.getAttribute('data-region-id') : null;
+
+                if(!regionId)
+                    regionId = '{{ $currentRegion }}';
+                loadTypesForRegion(regionId);
+
 
                 // Enable submit button
                 submitButton.disabled = false;
@@ -500,6 +507,7 @@
             $(employeeIdEl).on('select2:select', function (e) {
                 const selectedOption = e.params.data.element;
                 const joinDate = selectedOption.getAttribute('data-joinDate');
+                const regionId = selectedOption.getAttribute('data-region-id');
                 if(joinDate != ''){
                     joinDateEl.value = joinDate
                 }else{
@@ -507,6 +515,7 @@
                 }
 
                 changeLeaveType();
+                loadTypesForRegion(regionId);
             });
 
             var modalForm = addEditFormModal.querySelector('form');
@@ -557,7 +566,6 @@
                         submitButton.disabled = false;
                     });
             }); // form closed
-
             function changeLeaveType(){
                 if(!employeeIdEl.value || !leaveTypeId.value) {
                     return;
@@ -616,6 +624,54 @@
                         submitButton.disabled = false;
                     });
             }
+            function loadTypesForRegion(regionId, currentTypeId = '') {
+
+                const $typeSelect = $(leaveTypeId);
+                $typeSelect.empty().append('<option value="">Select a Type</option>');
+
+                const matchingTypes = typesJson.filter(type => {
+                    if (!type.conditions || type.conditions.length === 0) return true;
+
+                    const hasGlobalCondition = type.conditions.some(condition =>
+                        !condition.regions || condition.regions.length === 0
+                    );
+
+                    const hasRegionMatch = type.conditions.some(condition =>
+                        condition.regions && condition.regions.some(region => region.id === regionId)
+                    );
+
+                    return hasGlobalCondition || hasRegionMatch;
+                });
+
+                if (matchingTypes.length > 0) {
+                    matchingTypes.forEach(type => {
+                        const selected = type.id === currentTypeId ? 'selected' : '';
+
+                        // Safely get values
+                        const allocation = type.allocation ?? '';
+                        const medical = type.conditions?.[0]?.medical_certificate_required ?? '';
+
+                        // Build option HTML
+                        const optionHtml = `
+                                            <option
+                                                value="${type.id}"
+                                                data-allocation="${allocation}"
+                                                data-medical="${medical}"
+                                                ${selected}
+                                            >
+                                                ${type.name}
+                                            </option>`;
+
+                        $typeSelect.append(optionHtml);
+                    });
+
+                    $typeSelect.select2();
+                } else {
+                    $typeSelect.val('').trigger('change');
+                }
+            }
+
+
         });
     });
 </script>

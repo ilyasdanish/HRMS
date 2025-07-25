@@ -40,6 +40,7 @@ class LeaveController extends Controller
     const LIST_OTHER_PERMISSION = self::PERMISSION_NAME . '-list-other';
     const DELETE_OTHER_PERMISSION = self::PERMISSION_NAME . '-delete-other';
     const CANCEL_PERMISSION = self::PERMISSION_NAME . '-cancel';
+    const NOTIFICATION_AFTER_APPROVAL_PERMISSION = self::PERMISSION_NAME . '-notification-after-approval';
 
     /**
      * @var Leave
@@ -137,14 +138,7 @@ class LeaveController extends Controller
         //$types = LeaveTypes::where('status', 1)->orderBy('name')->get();
 
         $types = LeaveTypes::with(['conditions.regions']) // eager load nested relations
-        ->where('status', 1)
-            ->where(function ($query) use ($currentRegion) {
-                $query
-                    ->whereHas('conditions.regions', function ($q) use ($currentRegion) {
-                        $q->where('regions.id', $currentRegion);
-                    })
-                    ->orWhereDoesntHave('conditions.regions');
-            })
+            ->where('status', 1)
             ->orderBy('name')
             ->get();
 
@@ -169,7 +163,8 @@ class LeaveController extends Controller
                 'routeCheckBalance',
                 'isSelf',
                 'isAdmin',
-                'currentEmployee'
+                'currentEmployee',
+                'currentRegion'
             )
         );
     }
@@ -490,7 +485,7 @@ class LeaveController extends Controller
             $employee = Employee::find($employee_id);
 
 
-            $leaveType = LeaveTypes::find($data['leave_type_id']);
+            $leaveType = LeaveTypes::with('conditions')->find($data['leave_type_id']);
 
             $checkEligibility = $this->employeeServices->canApplyForLeave($employee, $leaveType, $data['start_date'], $data['end_date']);
 
@@ -509,6 +504,15 @@ class LeaveController extends Controller
                     $row->update($data);
                 } else {
                     $row = $this->_dbModel::create($data);
+
+                    // Create todos if medical certificate required
+                    if($leaveType->conditions->first()?->medical_certificate_required) {
+                        $this->employeeServices->createTodo([
+                            'question' => "Upload your medical certificate",
+                            'user' => $employee->user,
+                            'display' => 'dashboard',
+                        ]);
+                    }
 
                     $regionEmployees = $this->employeeServices->getEmployeesByRegion($employee->region_id);
                     $notifiers = [];
@@ -559,6 +563,12 @@ class LeaveController extends Controller
                                 'user' => $receiver->name,
                                 'user_email' => $receiver->email,
                                 'actions' => []
+                            ]);
+
+                            $this->employeeServices->createTodo([
+                                'question' => "New leave request from <span class='text-primary'>{$receiver->name}</span>",
+                                'user' => $receiver,
+                                'display' => 'dashboard',
                             ]);
 
                             $notificationData = ['content' => implode('', $notificationData)];
@@ -657,9 +667,7 @@ class LeaveController extends Controller
         $countRejected = $approvals->where('status', 'rejected')->count();
 
         // **Exclude approvals from Super user when counting pending approvals**
-        $countPending = $approvals->reject(fn($a) => $a->user->hasRole('Super user'))
-            ->where('status', 'pending')
-            ->count();
+        $countPending = $approvals->where('status', 'pending')->count();
 
         if ($countPending === 0) {
             // If any of the approver can reject the application make the main request rejected
@@ -684,6 +692,9 @@ class LeaveController extends Controller
         if (!empty($notifiers)) {
 
             foreach ($notifiers as $receiver) {
+                // Stop if no permission
+                if($receiver->cant(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) continue;
+
                 $approver = auth()->user()->employee->position->name;
                 $notificationData = [];
                 $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
