@@ -215,7 +215,7 @@ class EmployeeController extends Controller
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->formatValuesForSelect($departments);
 
-        
+
         // banks
         $banks = Bank::with('regions')
             ->where('status', 1)
@@ -534,14 +534,11 @@ class EmployeeController extends Controller
         $departments = Department::orderBy('name')->get();
         $groupedDepartments = $this->formatValuesForSelect($departments, null, 0, $departmentId);
 
-        $banks = Bank::whereHas('regions', function ($query) use ($regionId) {
-            $query->where('regions.id', $regionId);
-        })
-            ->with('regions')
+        $banks = Bank::with('regions')
             ->where('status', 1)
             ->orderBy('name')
             ->get();
-        $groupedBanks = $this->formatValuesForSelect($banks, null, 0, $bankId);
+        $groupedBanks = $banks;
 
         $positions = Position::orderBy('name')->get();
         $groupedPositions = $this->formatValuesForSelect($positions, null, 0, $positionId);

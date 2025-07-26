@@ -171,8 +171,7 @@
                 $bankSelect.empty().append('<option value="">Select a Bank</option>');
 
                 const matchingBanks = banksJson.filter(bank => {
-                    const regionIds = bank.regions.map(r => r.id);
-                    return regionIds.includes(regionId);
+                    return (bank.regions || []).some(r => r.id === regionId);
                 });
 
                 if (matchingBanks.length > 0) {
