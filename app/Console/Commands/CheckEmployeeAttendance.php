@@ -17,12 +17,26 @@ class CheckEmployeeAttendance extends Command
     public function handle()
     {
         $employees = Employee::with(['shift', 'leaves'])->get();
-        $holidays = Holiday::all();
+
 
         foreach ($employees as $employee) {
             if (!$employee->shift) {
                 continue;
             }
+
+            //$holidays = Holiday::all();
+
+            $meta_fields = $employee->meta_fields;
+
+            $regionId = $meta_fields['region_id'];
+
+            $holidays = Holiday::where(function ($query) use ($regionId) {
+                $query->whereHas('regions', function ($q) use ($regionId) {
+                    $q->where('regions.id', $regionId);
+                })
+                    ->orWhereDoesntHave('regions'); // holidays with no region
+            })
+            ->get();
 
             $timezone = $employee->region?->timezone ?? config('app.timezone');
             $nowInZone = now()->setTimezone($timezone);
@@ -51,8 +65,8 @@ class CheckEmployeeAttendance extends Command
             }
 
             // Parse working days from employee's meta_fields
-            $workingDays = isset($employee->meta_fields['working_days'])
-                ? json_decode($employee->meta_fields['working_days'], true)
+            $workingDays = isset($meta_fields['working_days'])
+                ? json_decode($meta_fields['working_days'], true)
                 : [1, 2, 3, 4, 5]; // Default Mon–Fri
 
             $dayOfWeek = $nowInZone->dayOfWeek; // 0 (Sunday) to 6 (Saturday)
