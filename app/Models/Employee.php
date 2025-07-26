@@ -203,6 +203,10 @@ class Employee extends Model
         return $this->hasMany(AdvanceSalary::class, 'employee_id');
     }
 
+    public function LeaveBalance(){
+        return $this->hasMany(LeaveBalance::class, 'employee_id');
+    }
+
     // Optional: Define a relationship to signed_documents THROUGH the user
     public function signedDocuments()
     {

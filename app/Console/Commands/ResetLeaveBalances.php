@@ -30,15 +30,16 @@ class ResetLeaveBalances extends Command
      */
     public function handle()
     {
-        $employees = Employee::all();
+        $employees = Employee::with(['shift', 'leaves', 'LeaveBalance'])->get();
         $today = now();
         //$today = Carbon::parse('2025-04-03');
 
 
         foreach ($employees as $employee) {
            // Log::info("------------ " .  $employee->full_name . " ------------------");
-            $joinDate = Carbon::parse($employee->meta_fields['joining_date']);
-            $leaveBalances = LeaveBalance::where('employee_id', $employee->id)->get();
+            $meta_fields = $employee->meta_fields;
+            $joinDate = Carbon::parse($meta_fields['joining_date']);
+            $leaveBalances = $employee->LeaveBalance;
 
             foreach ($leaveBalances as $leaveBalance) {
                 $leaveType = LeaveTypes::find($leaveBalance->leave_type_id);
