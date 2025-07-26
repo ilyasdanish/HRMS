@@ -38,6 +38,7 @@ class IncidentServices
     const VIEW_REPORT_PERMISSION = self::PERMISSION_NAME . '-view-report';
     const APPROVE_PERMISSION = self::PERMISSION_NAME . '-approve';
     const APPROVE_OTHER_PERMISSION = self::PERMISSION_NAME . '-other-approve';
+    const NOTIFICATION_AFTER_APPROVAL_PERMISSION = self::PERMISSION_NAME . '-notification-after-approval';
 
     /**
      * @var Incidents
@@ -405,6 +406,7 @@ class IncidentServices
 
 
             $employee = $row->employee;
+            $meta_fields = $employee->meta_fields;
 
             $row->regions()->sync($employee->region_id, []);
             $row->witness()->sync($request->input('witness_id', []));
@@ -412,12 +414,12 @@ class IncidentServices
             if($sendNotification) {
                 $notifiers = [];
 
-                if (!empty($employee->meta_fields['report_to'])) {
-                    $reportedEmployeeAsManager = $this->employeeServices->getEmployeeById($employee->meta_fields['report_to']);
+                if (!empty($meta_fields['report_to'])) {
+                    $reportedEmployeeAsManager = $this->employeeServices->getEmployeeById($meta_fields['report_to']);
                     $reportedUser = $reportedEmployeeAsManager->user;
-                    if ($reportedUser->can(['', ''])) {
+                    //if ($reportedUser->canany([self::NOTIFICATION_PERMISSION, self::NOTIFICATION_OTHER_PERMISSION])) {
                         $notifiers[$reportedUser->id] = $reportedUser;
-                    }
+                    //}
                 }
 
                 $allEmployees = $this->employeeServices->getEmployees();
@@ -459,6 +461,13 @@ class IncidentServices
                         'user_email' => $receiver->email,
                         'actions' => []
                     ]);
+
+                    $this->employeeServices->createTodo([
+                        'question' => "New {$row->type} incident reported from <span class='text-primary'>{$employee->full_name}</span>",
+                        'user' => $receiver,
+                        'display' => 'dashboard',
+                    ]);
+
 
                     $notificationData = ['content' => implode('', $notificationData)];
 
@@ -598,13 +607,53 @@ class IncidentServices
     {
         $row = $this->_dbModel::where('uuid', $uuid)->first();
         $user = auth()->user();
+        $status = $request->input('status');
         if($row){
-            $row->status = $request->input('status') === 'approved' ? 3 : 0; // See the statuses
+            $row->status =  $status === 'approved' ? 3 : 0; // See the statuses
             $row->approver_id = $user->id;
             $row->approved_date = now();
             $row->approver_comments = $request->input('reason'); // See the statuses
             $row->save();
+
+            $notifiers[] =  $row->employee->user;
+
+            // Send Notification
+            /**
+             * send notification to employee
+             */
+
+            if (!empty($notifiers)) {
+
+                foreach ($notifiers as $receiver) {
+                    // Stop if no permission
+                    if($receiver->cant(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) continue;
+
+                    $approver = $user->employee?->position?->name;
+                    $approver = $approver ?? 'Manager';
+                    $notificationData = [];
+                    $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
+                    $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Your incident for {$row->type} has been <span style='color: #0d6efd;'>{$status}</span> by {$approver}.</h4>";
+                    if(!empty($data['reason'])) {
+                        $notificationData[] = "<p class=\"card-text\"><strong>Additional comments:</strong> " . $row->approver_comments . "</p>";
+                    }
+
+                    $this->publicFunctions->createNotification([
+                        'title' => "Your incident for {$row->type} has been {$status} by {$approver}",
+                        'type' => 'alert',
+                        'content' => implode('', $notificationData),
+                        'timestamp' => now(),
+                        'user' => $receiver->name,
+                        'user_email' => $receiver->email,
+                        'actions' => []
+                    ]);
+
+                    $notificationData = ['content' => implode('', $notificationData)];
+                    $this->publicFunctions->sendNotification($receiver->email, "Your incident for {$row->type} has been {$status} by {$approver}", $notificationData);
+                }
+            }
         }
+
+
 
         if ($row && $request->ajax()) {
             return response()->json(['success' => 'Record approved successfully']);

@@ -254,6 +254,65 @@ class ComplianceController extends Controller
         return $this->documentServices->getAjaxData($type, $request);
     }
 
+    public function safetyIncidentList(Request $request){
+
+        $fileTypes = $this->publicFunctions->getFileTypes();
+
+        $pageTitle = $request['pageTitle'] ?? "Safety Incidents";
+        $pageDescription = "View your  safety incident reports";
+
+        // Departments
+        $departments = Department::orderBy('name')->get();
+        $groupedDepartments = $this->formatValuesForSelect($departments);
+
+        // Positions
+        $positions = Position::orderBy('name')->get();
+        $groupedPositions = $this->formatValuesForSelect($positions);
+
+        // Regions
+        $regions = Region::orderBy('name')->get();
+        $groupedRegions = $this->formatValuesForSelect($regions);
+
+
+        //$documentStatuses = $this->documentServices->getStatuses();
+        $incidentStatuses = $this->incidentServices->getStatuses();
+        $incidentTypes = $this->incidentServices->getTypes();
+
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+        if($isAdmin){
+            $employees = Employee::whereNotIn('status', [0]);
+        }else{
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+            $employees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                ->whereNotIn('status', [0]);
+        }
+
+        // Include the specific employee (e.g., for editing a record)
+        if (!empty($row)) {
+            $employees->orWhere('id', $row->employee_id);
+        }
+
+        $employees = $employees->orderBy('employment_id')->get();
+
+        $routeDeleteAttachment = route("attachment.destroy", ["attachment_id"]);
+        return view('pages.compliance.safety-incidents.index',
+            compact(
+                'pageTitle',
+                'pageDescription',
+                'fileTypes',
+                'groupedRegions',
+                'groupedDepartments',
+                'groupedPositions',
+                'incidentStatuses',
+                'incidentTypes',
+                'employees',
+                'isAdmin',
+                'routeDeleteAttachment',
+            )
+        );
+    }
+
     /**
      * Fetch users data for DataTable.
      *

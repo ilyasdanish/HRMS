@@ -359,6 +359,11 @@ class MenuService
                         'title' => 'Policy/SOP\'s',
                         'link_route' => 'policy.list',
                     ],
+                    [
+                        'icon' => 'fa-user-injured',
+                        'title' => 'Safety Incidents',
+                        'link_route' => 'safety.incident.list',
+                    ],
                 ],
             ],
 
