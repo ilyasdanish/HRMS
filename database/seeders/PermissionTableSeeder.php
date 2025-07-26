@@ -178,6 +178,8 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'expenses-approve', 'title' => 'Can Approve Request', 'group_name' => 'Payroll -> Expenses'],
             ['name' => 'expenses-reject', 'title' => 'Can Reject Request', 'group_name' => 'Payroll -> Expenses'],
             ['name' => 'expenses-notification', 'title' => 'Get Approval Notification', 'group_name' => 'Payroll -> Expenses'],
+            // Gratuity Funds
+            ['name' => 'gratuity-list', 'title' => 'View Gratuities List', 'group_name' => 'Payroll -> Gratuity Funds'],
             // Reports
             ['name' => 'report-attendance-list', 'title' => 'View Attendance Report', 'group_name' => 'Reports'],
             ['name' => 'report-leave-list', 'title' => 'View Leave Report', 'group_name' => 'Reports'],

@@ -199,11 +199,55 @@
             <div class="row">
                 <div class="col-12">
                     <a href="#" class="btn btn-primary me-2"><i class="fa fa-file"></i> Request Salary Certificate</a>
-                    <a href="#" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Gratuity Balance</a>
+                    <a href="#"  data-bs-toggle="modal" data-bs-target="#gratuityModal" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Gratuity Balance</a>
                     <a href="#" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Employment Verification Latter</a>
                 </div>
             </div>
 
+        </div>
+    </div>
+    <div class="modal fade" id="gratuityModal" tabindex="-1" aria-labelledby="gratuityModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="gratuityModalLabel">My Gratuity Balance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="row  mb-3">
+                        <div class="col-6">
+                            <label for="joining_date">Join Date</label>
+                            <input type="date" id="joining_date" class="form-control" value="{{ $currentEmployeeFields['joining_date'] }}" readonly disabled>
+                        </div>
+                        <div class="col-6">
+                            <label for="year">Years at ENTTEC</label>
+                            <input type="text" id="year" class="form-control" value="{{ $gratuity['years_of_service'] ?? '' }}" readonly disabled>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <p class="">Gratuity Calculated
+                                <span
+                                    data-bs-custom-class="bg-light"
+                                    data-bs-trigger="click"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-html="true" title="<p>- First 5 years: 21 days salary/year</p>
+                                                               <p> - After 5 years: 30 days salary/year </p>
+                                                                <p>- Monthly Accrual = (Annual Gratuity / 12)</p>
+                                                                "
+                                    class="fa fa-info-circle">
+
+                                </span>
+                            </p>
+                            <p class="fs-22  fw-semibold text-primary">{{ $gratuity['gratuity_amount'] }} {{  $currentEmployeeFields['paid_currency'] ?? 'AED' }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary  me-2" data-bs-dismiss="modal">Done</button>
+                </div>
+            </div>
         </div>
     </div>
 @endsection

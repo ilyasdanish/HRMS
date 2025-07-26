@@ -694,6 +694,8 @@ class PayrollController extends Controller
             ->orderByDesc('updated_at')
             ->first();
 
+        $gratuity = $this->employeeServices->calculateGratuity($currentEmployee);
+
 
         $routeName = $this->routeName;
         $pageTitle = "Remuneration";
@@ -711,7 +713,8 @@ class PayrollController extends Controller
                 'payPolicy',
                 'yearToDateEarnings',
                 'payslips',
-                'payslip'
+                'payslip',
+                'gratuity'
             )
         );
     }
@@ -862,4 +865,52 @@ class PayrollController extends Controller
                 ->with('error','Payroll month ' . date('F, Y', strtotime($row->name)) . ' has been declined.');
         }
     }
+
+
+    public function getGratuityAjaxData(Request $request)
+    {
+        if ($request->ajax()) {
+
+            $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+
+            $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
+
+            if($isAdmin){
+                $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
+            }else{
+                $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                    ->whereNotIn('status', [0]);
+                $employees = $employeesQuery->orderBy('employment_id')->get();
+            }
+            return DataTables::of($employees)
+                ->addColumn('employee_id', function ($row) {
+                    return $row->employment_id;
+                })
+                ->addColumn('name', function ($row) {
+                    return $row->full_name;
+                })
+                ->addColumn('joining_date', function ($row) {
+                    return date('d/m/Y', strtotime($row->meta_fields['joining_date']));
+                })
+                ->addColumn('service_years', function ($row) {
+                    return $this->employeeServices->calculateGratuity($row)['years_of_service'];
+                })
+                ->addColumn('basic_salary', function ($row) {
+                    return $row->meta_fields['basic_salary'];
+                })
+                ->addColumn('paid_currency', function ($row) {
+                    return $row->meta_fields['paid_currency'] ?? "AED";
+                })
+                ->addColumn('amount', function ($row) {
+                    return $this->employeeServices->calculateGratuity($row)['gratuity_amount'];
+                })
+                ->addColumn('region', function ($row) {
+                    return $row->region ? $row->region->name : '';
+                })
+
+                ->rawColumns(['status', 'action']) // Allow raw HTML in action column
+                ->make(true);
+        }
+    }
+
 }

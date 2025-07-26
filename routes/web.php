@@ -246,6 +246,12 @@ Route::group([
         Route::post('/save-data', [ExpensesController::class , 'saveAjaxData'])->name('expenses.save.data');
         Route::put('/archive/{id}', [ExpensesController::class, 'archive'])->name('expenses.archive');
     });
+
+    Route::group([
+        'prefix' => 'gratuity',
+    ], function ($router) {
+        Route::get('/data', [PayrollController::class , 'getGratuityAjaxData'])->name('gratuity.data');
+    });
 });
 
 Route::group([

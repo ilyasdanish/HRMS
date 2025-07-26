@@ -773,4 +773,36 @@ class EmployeeServices
 
         return $checklist;
     }
+
+    public function calculateGratuity(Employee $employee): ?array
+    {
+        $joiningDate = $employee->getMeta('joining_date');
+        $basicSalary = (float) $employee->getMeta('basic_salary');
+
+        if (!$joiningDate || !$basicSalary) {
+            return null;
+        }
+
+        $joinDate = Carbon::parse($joiningDate);
+        $today = now();
+        $totalDays = $joinDate->diffInDays($today);
+        $totalYears = $totalDays / 365;
+
+        $firstFiveYears = min($totalYears, 5);
+        $afterFiveYears = max($totalYears - 5, 0);
+
+        $gratuityDays = ($firstFiveYears * 21) + ($afterFiveYears * 30);
+        $dailySalary = $basicSalary / 30;
+
+        $gratuityAmount = $gratuityDays * $dailySalary;
+        $monthlyAccrual = $gratuityAmount / ($totalYears * 12);
+
+        return [
+            'years_of_service' => round($totalYears, 2),
+            'total_days' => (int) $totalDays,
+            'gratuity_days' => round($gratuityDays),
+            'gratuity_amount' => round($gratuityAmount),
+            'monthly_accrual' => round($monthlyAccrual),
+        ];
+    }
 }
