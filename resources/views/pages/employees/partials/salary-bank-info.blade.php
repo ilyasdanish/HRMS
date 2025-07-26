@@ -98,8 +98,10 @@
                     @endforeach
                 </select>
             </div>
+        </div>
+        <div class="row mb-2">
 
-            <div class="order-2 col-md-4 mb-3 show_hide_field" data-field="basic_salary">
+            <div class="order-2 col mb-3 show_hide_field" data-field="basic_salary">
                 <label for="field_basic_salary" class="col-form-label ps-0 label_basic_salary">
                     Basic salary
 
@@ -110,7 +112,7 @@
                        class="form-control  basic_salary calculate-salary"
                        aria-describedby="emailHelp" autocomplete="off" readonly>
             </div>
-            <div class="order-3 col-md-4 mb-3 show_hide_field" data-field="housing_allowance">
+            <div class="order-3 col mb-3 show_hide_field" data-field="housing_allowance">
                 <label for="field_housing_allowance" class="col-form-label ps-0 label_housing_allowance">
                     Housing allowance
 
@@ -120,9 +122,20 @@
                        value="{{ old('housing_allowance', $row->housing_allowance ??  '') }}"
                        placeholder="Housing allowance "
                        class="form-control  housing_allowance calculate-salary"
-                       aria-describedby="emailHelp" autocomplete="off" readonly>
+                       aria-describedby="emailHelp" autocomplete="off">
             </div>
-            <div class="order-4 col-md-4 mb-3 show_hide_field" data-field="other_allowance">
+            <div class="order-4 col mb-3 show_hide_field" data-field="transport_allowance">
+                <label for="field_transport_allowance" class="col-form-label ps-0 label_transport_allowance">
+                    Transport allowance
+                    <span class="text-danger required-star">*</span>
+                </label>
+                <input type="number" name="transport_allowance" id="field_transport_allowance" min="0" step="0.01"
+                       value="{{ old('transport_allowance', $row->transport_allowance ??  '') }}"
+                       placeholder="Transport allowance"
+                       class="form-control transport_allowance calculate-salary" aria-describedby="emailHelp"
+                       autocomplete="off">
+            </div>
+            <div class="order-4 col mb-3 show_hide_field" data-field="other_allowance">
                 <label for="field_other_allowance" class="col-form-label ps-0 label_other_allowance">
                     Other allowance
                     <span class="text-danger required-star">*</span>
@@ -131,7 +144,7 @@
                        value="{{ old('other_allowance', $row->other_allowance ??  '') }}"
                        placeholder="Other allowance, if any "
                        class="form-control other_allowance calculate-salary" aria-describedby="emailHelp"
-                       autocomplete="off" readonly>
+                       autocomplete="off">
             </div>
         </div>
         <div class="row mb-2 show_hide_field" data-field="superannuation_rate">
