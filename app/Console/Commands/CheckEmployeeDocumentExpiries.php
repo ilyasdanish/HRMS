@@ -22,13 +22,13 @@ class CheckEmployeeDocumentExpiries extends Command
 
 
         $expiryFields = [
-            'passport_expiry' => 'Passport Expiry',
-            'national_id_expiry' => 'ID Card Expiry',
-            'labour_card_expiry'=> 'Labour Card Expiry',
-            'license_expiry'=> 'Driving License Expiry',
-            'visa_expiry'=> 'Visa Card Expiry',
-            'labour_contract_expiry'=> 'Labour Contract Expiry',
-            'policy_expiry'=> 'Insurance Policy Expiry',
+            'passport_expiry' => 'Passport',
+            'national_id_expiry' => 'ID Card',
+            'labour_card_expiry'=> 'Labour Card',
+            'license_expiry'=> 'Driving License',
+            'visa_expiry'=> 'Visa Card',
+            'labour_contract_expiry'=> 'Labour Contract',
+            'policy_expiry'=> 'Insurance Policy',
         ];
 
         $regions = Region::all();
@@ -115,6 +115,12 @@ class CheckEmployeeDocumentExpiries extends Command
                             'actions' => []
                         ]);
 
+                        $employeeServices->createTodo([
+                            'question' => "Please update your expired/nearly expire documents",
+                            'user' => $employee->user,
+                            'display' => 'dashboard',
+                        ]);
+
                         $publicFunctions->sendNotification(
                             $employeeEmail,
                             "Your Document Expiry Reminder",
@@ -145,8 +151,14 @@ class CheckEmployeeDocumentExpiries extends Command
                             $notificationData[] = "<h5 class=\"card-text\">{$item['employee']->employment_id} {$item['employee']->full_name} ({$item['employeeEmail']})</h5>";
                             $notificationData[] = "<ul>";
                             foreach ($item['expiring_docs'] as $doc => $date) {
-                                $docLabel = $expiryFields[$doc];
+                                $docLabel = $expiryFields[$doc] ?? ucfirst(str_replace('_', ' ', $doc));
                                 $notificationData[] = "<li><strong>{$docLabel}</strong>: {$date}</li>";
+
+                                $employeeServices->createTodo([
+                                    'question' => "Renew/Update <span class='text-primary'>{$docLabel}</span> due on <span class='text-primary'>{$date}</span> for <span class='text-primary'>{$item['employee']->full_name}</span>",
+                                    'user' => $receiver,
+                                    'display' => 'dashboard',
+                                ]);
                             }
                             $notificationData[] = "</ul>";
                         }
@@ -163,6 +175,8 @@ class CheckEmployeeDocumentExpiries extends Command
                             'user_email' => $receiver->email,
                             'actions' => []
                         ]);
+
+
 
                         $publicFunctions->sendNotification(
                             $receiver->email,
