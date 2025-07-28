@@ -88,7 +88,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="fs-14 fw-bold">My leave balance</span>
-                    <a href="#" class="btn btn-primary-soft btn-sm">See all</a>
+                    <a href="{{ route('leaves') }}" class="btn btn-primary-soft btn-sm">See all</a>
                 </div>
                 <div class="card  mb-3 ">
                     <div class="card-body pb-0 d-flex flex-row gap-3">
@@ -121,11 +121,21 @@
                 </div>
                 @if(!empty($lastLeaveStatus))
                     <div class="card border-0 bg-lighter p-2 d-flex flex-row text-center justify-content-center mb-3">
-                        Your last leave request is {!! $lastLeaveStatus == 'approved' ? '<span class="text-success mx-1">confirmed!</span> 🎉' : ($lastLeaveStatus == 'pending' ? '<span class="text-warning  mx-1">pending!</span> <i class="fa fa-face-frown"></i>' : '<span class="text-danger  mx-1">rejected!</span> <i class="fa face-frown"></i>') !!}
+                        @php
+                            $statusMessages = [
+                                'pending' => 'Your last leave request is <span class="text-warning mx-1">pending! ⌛</span>',
+                                'rejected' => 'Your last leave request is <span class="text-danger mx-1">rejected! ❌</span>',
+                                'approved' => 'Your last leave request is <span class="text-success mx-1">confirmed! 🎉</span>',
+                                'expired' => 'Your last leave request is <span class="text-muted mx-1">expired! ⚠️</span>',
+                            ];
+                        @endphp
+
+                        {!! $statusMessages[$lastLeaveStatus] ?? '' !!}
                     </div>
+
                 @endif
 
-                <a href="{{ route('leave.list') }}" class="btn btn-primary d-block"><i class="fa fa-paper-plane"></i> Apply for leave</a>
+                <a href="{{ route('leave.create') }}?new" class="btn btn-primary d-block"><i class="fa fa-paper-plane"></i> Apply for leave</a>
             </div>
         </div>
     </div>

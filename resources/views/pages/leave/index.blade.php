@@ -305,10 +305,13 @@
             addEditFormModal.addEventListener('hidden.bs.modal', function () {
                 $(this).attr('aria-hidden', 'true');
             });
+
+            @if( !empty($newForm))
+                hideBootstrapModel(addEditFormModal, 'show');
+            @endif
             addEditFormModal.addEventListener('show.bs.modal', function (event) {
                 $(this).removeAttr('aria-hidden');
                 const button = event.relatedTarget;
-
                 // Extract info from data attributes
                 const row_id = button.getAttribute('data-bs-row-id');
                 const employee = button.getAttribute('data-bs-employee');
@@ -330,6 +333,7 @@
                 const modalBodyInputReason = addEditFormModal.querySelector('textarea[name="reason"]');
                 const modalBodyInputRequestDays = addEditFormModal.querySelector('input[name="request_days"]');
                 const modalBodyInputAttachments = addEditFormModal.querySelector('input[name="attachments[]"]');
+                const joinDateEl = addEditFormModal.querySelector('input[name="join_date"]');
                 const modalBodyFilesDiv = addEditFormModal.querySelector('.files');
 
                 // Set input values
@@ -357,16 +361,29 @@
                     $('.is_medical_certificate_required').addClass('d-none');
                 }
 
+
+
                 const selectedEmployeeOption = $(modalBodyInputEmployee).find('option:selected')[0];
                 let regionId = selectedEmployeeOption ? modalBodyInputEmployee.getAttribute('data-region-id') : null;
 
                 if(!regionId)
                     regionId = '{{ $currentRegion }}';
-                loadTypesForRegion(regionId);
+
+                const joinDate = selectedEmployeeOption.getAttribute('data-joinDate');
+                if(joinDate != ''){
+                    joinDateEl.value = joinDate
+                }else{
+                    selectedEmployeeOption.value = '';
+                }
+
+                loadTypesForRegion(regionId, type);
 
 
                 // Enable submit button
                 submitButton.disabled = false;
+
+                $(modalBodyInputEmployee).trigger('change');
+                $(modalBodyInputType).trigger('change');
 
                 // Handle file attachments
                 modalBodyFilesDiv.innerHTML = ""; // Clear previous files
@@ -665,7 +682,7 @@
                         $typeSelect.append(optionHtml);
                     });
 
-                    $typeSelect.select2();
+                    $typeSelect.select2().trigger('change');
                 } else {
                     $typeSelect.val('').trigger('change');
                 }

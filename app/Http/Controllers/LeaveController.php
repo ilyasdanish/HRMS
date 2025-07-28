@@ -134,6 +134,8 @@ class LeaveController extends Controller
             $employees = $employeesQuery->orderBy('employment_id')->get();
         }
 
+        $newForm = $request['actionForm'] ?? '';
+
 
         //$types = LeaveTypes::where('status', 1)->orderBy('name')->get();
 
@@ -163,6 +165,7 @@ class LeaveController extends Controller
                 'routeCheckBalance',
                 'isSelf',
                 'isAdmin',
+                'newForm',
                 'currentEmployee',
                 'currentRegion'
             )
@@ -804,16 +807,10 @@ class LeaveController extends Controller
      *
      * @return Response
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-
-        $routeStore = route("{$this->routeName}.store");
-        $isUpdate = false;
-        $routeBackToList = route("{$this->routeName}.list");
-        $routeGetSelect2Route = route("{$this->routeName}.select2.data");
-        $departments = $this->_dbModel::orderBy('name')->get();
-        $groupedDepartments = $this->formatDepartmentsForSelect($departments);
-        return view("pages.{$this->viewName}.create", compact('routeStore', 'routeBackToList', 'isUpdate', 'routeGetSelect2Route', 'groupedDepartments'));
+        $request['actionForm'] = 'new';
+        return $this->index($request);
     }
 
     /**
