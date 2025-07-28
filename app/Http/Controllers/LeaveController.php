@@ -693,7 +693,7 @@ class LeaveController extends Controller
 
             foreach ($notifiers as $receiver) {
                 // Stop if no permission
-                if($receiver->cant(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) continue;
+                if(!$receiver->can(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) continue;
 
                 $approver = auth()->user()->employee->position->name;
                 $notificationData = [];
