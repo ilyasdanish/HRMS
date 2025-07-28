@@ -334,15 +334,22 @@
                 });
 
                 const itemPerPage = 10;
+                let showSurveyArchived = false; // default: don't show archived
                 // Initialize DataTable
                 const dataTableElSurvey = $('#companySurveyDataTable');
+
                 const dataTableSurvey = dataTableElSurvey.DataTable({
                     processing: true,
                     paging: true,
                     info: true,
                     ordering: true,
                     serverSide: true,
-                    ajax: '{{ route('survey.data') }}',
+                    ajax: {
+                        url: '{{ route('survey.data') }}',
+                        data: function (d) {
+                            d.archived = showSurveyArchived ? 1 : 0;
+                        }
+                    },
                     layout: {
                         topStart: {
                             div: {
@@ -354,9 +361,10 @@
                     columns: [
                         { data: 'title', name: 'title'},
                         { data: 'user', name: 'user'},
-                        { data: 'start', name: 'start'},
-                        { data: 'end', name: 'end'},
-                        { data: 'responses', name: 'responses', className: 'text-center' },
+                        { data: 'repeat_period', name: 'repeat_period'},
+                        { data: 'initial_sent_out_date', name: 'initial_sent_out_date'},
+                        { data: 'visibility_days', name: 'visibility_days'},
+                        { data: 'submission_status', name: 'submission_status', className: 'text-center' },
                         { data: 'status', name: 'status'},
                         { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
                     ],
@@ -385,10 +393,18 @@
 
                         // Add column visibility button if it doesn't already exist
                         const layoutEnd = dataTableElSurvey.closest('.dt-container').find('.dt-layout-end:eq(0)');
+
+                        const archiveButton = layoutEnd.find('#archiveSurveyButton');
+                        if (archiveButton.length === 0) {
+                            $(layoutEnd).append($('#archiveSurveyButton').show());
+                        }
+
                         const createCompanyValueButton = layoutEnd.find('.create-company-survey');
                         if (createCompanyValueButton.length === 0) {
                             $(layoutEnd).append($('.create-company-survey').show());
                         }
+
+
                     },
 
                 });
@@ -401,7 +417,13 @@
 
                 });
 
+                $('#archiveSurveyButton').on('click', function () {
+                    showSurveyArchived = !showSurveyArchived; // Toggle filter
+                    dataTableSurvey.ajax.reload(); // Reload DataTable with new archived filter
 
+                    // Optionally change the button label
+                    $(this).html(!showSurveyArchived ? '<i class="fa fa-archive"></i> Archives' : '<i class="fa fa-close"></i> Archives');
+                });
 
                 var addEditFormModalSurvey = document.getElementById('addEditFormModalSurvey')
                 var submitButtonSurvey = addEditFormModalSurvey.querySelector('button[type="submit"], input[type="submit"]');

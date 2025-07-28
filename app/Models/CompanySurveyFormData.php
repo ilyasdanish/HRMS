@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Console\Commands\AssignRepeatSurveys;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,11 +25,17 @@ class CompanySurveyFormData extends Model
         'user_id',
         'label',
         'value',
+        'assignment_id',
     ];
 
     public function survey(): BelongsTo
     {
         return $this->belongsTo(CompanySurvey::class, 'survey_id');
+    }
+
+    public function assignment(): BelongsTo
+    {
+        return $this->belongsTo(AssignRepeatSurveys::class, 'assignment_id');
     }
 
     public function user(): BelongsTo

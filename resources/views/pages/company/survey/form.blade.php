@@ -50,17 +50,17 @@
     </div>
 </div>
 <div class="section card-section" style="display: none">
-    <div class="row mb-3">
+    <div class="row mb-3 d-none">
         <div class="col-md-6">
             <div class="mb-3">
                 <label for="start" class="form-label">Schedule start</label>
-                <input type="date" name="start" id="start" value="{{ old('start',  $row->start ?? '') }}" placeholder="start" class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off" >
+                <input type="date" name="start" id="start" value="{{ old('start',  $row->start ?? '') }}" placeholder="start" class="form-control" aria-describedby="emailHelp" autocomplete="off" >
             </div>
         </div>
         <div class="col-md-6">
             <div class="mb-3">
                 <label for="end" class="form-label">Schedule end</label>
-                <input type="date" name="end" id="end" value="{{ old('end',  $row->end ?? '') }}" placeholder="end" class="form-control  required-field" aria-describedby="emailHelp" autocomplete="off">
+                <input type="date" name="end" id="end" value="{{ old('end',  $row->end ?? '') }}" placeholder="end" class="form-control" aria-describedby="emailHelp" autocomplete="off">
             </div>
         </div>
     </div>

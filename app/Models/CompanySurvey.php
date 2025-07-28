@@ -31,6 +31,7 @@ class CompanySurvey extends Model
         'repeat_period',
         'initial_sent_out_date',
         'visibility_days',
+        'form_data'
     ];
 
     public function template(): BelongsTo
@@ -43,9 +44,47 @@ class CompanySurvey extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function responses(): HasMany
+    public function submissions(): HasMany
     {
-        return $this->hasMany(CompanySurveyFormData::class, 'survey_id');
+        return $this->hasMany(CompanySurveyFormData::class, 'assignment_id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(SurveyUserAssignment::class, 'survey_id');
+    }
+
+    // Submitted assignments
+    public function submittedAssignments()
+    {
+        return $this->hasMany(SurveyUserAssignment::class, 'survey_id')
+            ->whereNotNull('submitted_at');
+    }
+
+    // Active (ongoing) assignments
+    public function activeAssignments()
+    {
+        return $this->hasMany(SurveyUserAssignment::class, 'survey_id')
+            ->where('is_active', true);
+    }
+
+    public function latestBatch()
+    {
+        return $this->assignments->max('repeat_batch');
+    }
+
+    public function latestBatchAssignments()
+    {
+        $latest = $this->latestBatch();
+        return $this->assignments->where('repeat_batch', $latest);
+    }
+
+    public function latestBatchSubmissions()
+    {
+        $latest = $this->latestBatch();
+        return $this->assignments
+            ->where('repeat_batch', $latest)
+            ->whereNotNull('submitted_at');
     }
 
     protected static function boot()

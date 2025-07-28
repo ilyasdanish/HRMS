@@ -9,22 +9,27 @@
        data-bs-form-data=""
        data-bs-start=""
        data-bs-end=""
+       data-bs-repeat_period="tenure"
+       data-bs-visibility_days="13"
        href="{{ route('survey.create') }}"
        style="display: none"
     >
         <i class="fa-sharp fa-solid fa-circle-plus"></i> Add New
     </a>
 @endcan
+<button id="archiveSurveyButton" class="btn btn-secondary btn-sm ms-3" style="display: none;"><i class="fa fa-archive"></i> Archives</button>
+
 <table id="companySurveyDataTable" class="table table-hover align-middle dataTable no-footer">
     <thead class="table-light">
     <tr>
         <th>Survey's Name</th>
         <th>Author</th>
-        <th>Start Date</th>
-        <th>End Date</th>
+        <th>Repeat period</th>
+        <th>Initial sent out date</th>
+        <th>Visibility days</th>
         <th>No, of Responses</th>
         <th>Status</th>
-        <th width="120px" class="text-center">Action</th>
+        <th width="170px" class="text-center">Action</th>
     </tr>
     </thead>
 </table>

@@ -29,7 +29,9 @@
                     <i class="fa-sharp fa-solid fa-circle-plus"></i> Add New
                 </a>
             @endcan
-            <table id="dataTable" class="table table-hover table-bordered  align-middle dataTable no-footer">
+                <button id="archiveSurveyButton" class="btn btn-secondary btn-sm ms-3" style="display: none;"><i class="fa fa-archive"></i> Archives</button>
+
+                <table id="dataTable" class="table table-hover table-bordered  align-middle dataTable no-footer">
                 <thead class="table-light">
                 <tr>
                     <th>Survey's Name</th>
@@ -180,6 +182,7 @@
 
                 const itemPerPage = 10;
                 // Initialize DataTable
+                let showSurveyArchived = false; // default: don't show archived
                 const dataTableEl = $('#dataTable');
                 const dataTable = dataTableEl.DataTable({
                     processing: true,
@@ -187,7 +190,12 @@
                     info: true,
                     ordering: true,
                     serverSide: true,
-                    ajax: '{{ e($routeGetData) }}',
+                    ajax: {
+                        url: '{{ e($routeGetData) }}',
+                        data: function (d) {
+                            d.archived = showSurveyArchived ? 1 : 0;
+                        }
+                    },
                     layout: {
                         topStart: {
                             div: {
@@ -234,8 +242,21 @@
                         if (createCompanyValueButton.length === 0) {
                             $(layoutEnd).append($('.create-new').show());
                         }
+
+                        const archiveButton = layoutEnd.find('#archiveSurveyButton');
+                        if (archiveButton.length === 0) {
+                            $(layoutEnd).append($('#archiveSurveyButton').show());
+                        }
                     },
 
+                });
+
+                $('#archiveSurveyButton').on('click', function () {
+                    showSurveyArchived = !showSurveyArchived; // Toggle filter
+                    dataTable.ajax.reload(); // Reload DataTable with new archived filter
+
+                    // Optionally change the button label
+                    $(this).html(!showSurveyArchived ? '<i class="fa fa-archive"></i> Archives' : '<i class="fa fa-close"></i> Archives');
                 });
 
                 // Reinitialize tooltips after DataTable redraw

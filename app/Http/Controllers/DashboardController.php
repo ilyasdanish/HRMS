@@ -132,6 +132,10 @@ class DashboardController extends Controller
         $leaveBalanceStats = $this->leaveBalance($currentEmployee, $currentRegion);
 
         $lastLeaveStatus = $this->lastLeaveStatus($currentEmployee);
+
+        // Surveys
+        $surveys = $this->getSurveys($request);
+
         return compact(
             'currentEmployee',
             'checklist',
@@ -142,7 +146,8 @@ class DashboardController extends Controller
             'type',
             'todayAttendanceStats',
             'leaveBalanceStats',
-            'lastLeaveStatus'
+            'lastLeaveStatus',
+            'surveys'
         );
     }
 
@@ -336,5 +341,18 @@ class DashboardController extends Controller
         });
 
         return response()->json($events);
+    }
+
+    public function getSurveys(Request $request){
+        $assignments = auth()->user()
+            ->surveyAssignments()
+            ->where('is_active', true)
+            ->whereNull('submitted_at')
+            ->where('due_date', '>=', now())
+            ->with('survey')
+            ->get();
+
+        return $assignments;
+
     }
 }

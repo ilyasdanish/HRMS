@@ -209,6 +209,8 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'survey-create', 'title' => 'Create Survey', 'group_name' => 'Survey'],
             ['name' => 'survey-edit', 'title' => 'Edit Survey', 'group_name' => 'Survey'],
             ['name' => 'survey-delete', 'title' => 'Delete Survey', 'group_name' => 'Survey'],
+            ['name' => 'survey-view-responses', 'title' => 'Can view Responses?', 'group_name' => 'Survey'],
+            ['name' => 'survey-archive', 'title' => 'Can Archive?', 'group_name' => 'Survey'],
             // Company Newsletter
             ['name' => 'newsletter-list', 'title' => 'View Newsletters', 'group_name' => 'Newsletter'],
             ['name' => 'newsletter-create', 'title' => 'Create Newsletter', 'group_name' => 'Newsletter'],

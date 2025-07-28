@@ -21,7 +21,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('promotions:apply')->hourly();
         $schedule->command('attendance:check-missing')->hourly(); // adjust time to run after all shifts end
         $schedule->command('notify:document-expiry')->hourly();
-
+        $schedule->command('surveys:assign-repeat')->daily();
 
     }
 

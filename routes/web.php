@@ -567,8 +567,10 @@ Route::group([
 
     Route::get('/data', [CompanySurveyController::class , 'getAjaxData'])->name('survey.data');
     Route::post('/save-data', [CompanySurveyController::class , 'saveAjaxData'])->name('survey.save.data');
-
+    Route::put('/archive/{id}', [CompanySurveyController::class, 'archive'])->name('survey.archive');
     Route::delete('/value/delete/attachment/{attachment_id}', [CompanySurveyController::class, 'attachmentDestroy'])->name('survey.attachment.destroy');
+    Route::get('/responses/{id}/view', [CompanySurveyController::class , 'viewResponses'])->name('survey.responses');
+
 });
 
 
@@ -661,6 +663,8 @@ Route::group([
     Route::put('/profile/update/info/{id}', [EmployeeController::class, 'updateOtherInfo'])->name('employee.update.info');
     Route::post('/profile/image/upload/{id}', [EmployeeController::class, 'uploadProfileImage'])->name('employee.update.profile.image');
     Route::get('/department-leaves', [DashboardController::class, 'getLeaves'])->name('calendar.leaves');
+    Route::get('/surveys/{assignment}/fill', [CompanySurveyController::class, 'fill'])->name('surveys.fill');
+    Route::post('/surveys/{assignment}/submit', [CompanySurveyController::class, 'submit'])->name('surveys.submit');
 });
 
 Route::group([

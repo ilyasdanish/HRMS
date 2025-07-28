@@ -222,11 +222,12 @@
                                         <div class="checklist-item d-flex mb-2 align-items-center rounded border p-2">
                                             <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
                                             <input name="todos[{{ $index }}][checked]" class="form-check-input mt-0 me-1" value="1" type="checkbox" {{ $todo->checked ? 'checked' : '' }} >
-                                            <input type="text" name="todos[{{ $index }}][question]" value="{{ $todo->question }}" class="form-control-plaintext me-2" placeholder="To-do list" required>
+                                            <p class="me-2">{!! $todo->question !!} </p>
+                                            <input type="text" name="todos[{{ $index }}][question]" value="{{ $todo->question }}" class="form-control-plaintext me-2 sr-only" style="width: 1px;" placeholder="To-do list" required>
                                             <input type="hidden" name="todos[{{ $index }}][menu_order]" value="{{ $todo->menu_order }}">
-                                            <button type="button" class="btn p-0 remove-checklist">
-                                                <i class="fa fa-trash text-danger"></i> {{-- Bootstrap icon or use a span with "×" --}}
-                                            </button>
+                                            {{--                                            <button type="button" class="btn p-0 remove-checklist">--}}
+                                            {{--                                                <i class="fa fa-trash text-danger"></i> --}}{{-- Bootstrap icon or use a span with "×" --}}
+                                            {{--                                            </button>--}}
                                         </div>
                                     @endforeach
                                 @endif
@@ -235,6 +236,35 @@
                     </div>
                 </form>
             @endforeach
+        @endif
+        @if( $surveys->isNotEmpty() )
+            <div class="card bg-primary mt-4 " style="--bs-bg-opacity: 0.1;">
+                <div class="card-header border-0 bg-transparent d-flex justify-content-between align-items-center">
+                    <div class="text-primary"><span class="fa fa-comment-dots text-primary"> </span> SURVEY</div>
+                    <div class="survey-pagination">
+                        <button type="button" class="btn btn-link" data-bs-target="#carouselSurvey" data-bs-slide="prev"><i class="fa fa-angle-left"></i> </button>
+                        <button type="button" class="btn btn-link" data-bs-target="#carouselSurvey" data-bs-slide="next"><i class="fa fa-angle-right"></i> </button>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <div id="carouselSurvey" class="carousel carousel-dark slide" data-bs-touch="false" data-bs-interval="false">
+
+                        <div class="carousel-inner">
+                            @foreach( $surveys as $survey )
+                                <div class="carousel-item {{ $loop->first ? 'active' : '' }}" data-bs-interval="10000">
+                                    <div class="survery-text">
+                                        <h5>{{ $survey->survey->title }}</h5>
+                                        <p class="text-muted fs-12"><i class="fa fa-eye-low-vision"></i> Your responses are anonymous.</p>
+                                        <a href="{{ route('surveys.fill', [$survey->uuid]) }}" class="btn btn-primary btn-sm mt-3">Have your say!</a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                    </div>
+                </div>
+            </div>
         @endif
             <ul class="nav nav-tabs old-style mt-4" id="hbTab" role="tablist">
                 <li class="nav-item" role="presentation">
