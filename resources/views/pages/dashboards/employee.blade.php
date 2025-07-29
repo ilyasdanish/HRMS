@@ -167,7 +167,7 @@
             </div>
             <div class="col">
                 <div class="card shadow bg-primary text-primary" style="--bs-bg-opacity: .1; --bs-primary-rgb: 64, 44, 169;">
-                    <a href="#" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
+                    <a href="{{ route('performances.home') }}" class="card-body d-flex flex-column align-items-center text-center justify-content-center gap-3">
                         <span class="fa fa-list-check"></span>
                         <h5 class="fs-14">Performance</h5>
                     </a>

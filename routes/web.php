@@ -15,6 +15,7 @@ use App\Http\Controllers\DemotionController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeePerformanceController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpensesController;
@@ -95,7 +96,7 @@ Route::group([
     Route::delete('/delete/{id}', [EmployeeController::class, 'destroy'])->name('employee.destroy');
     Route::get('/data', [EmployeeController::class , 'getAjaxData'])->name('employee.data');
     // Route::post('/save-data', [EmployeeController::class , 'saveAjaxData'])->name('employee.save.data');
-    Route::get('/performance', [EmployeeController::class , 'performance'])->name('employee.performance');
+    //Route::get('/performance', [EmployeeController::class , 'performance'])->name('employee.performance');
     Route::get('/refresh-select2-dropdown-data', [DepartmentController::class , 'getDepartmentSelectBox'])->name('employee.select2.data');
     Route::post('/shift-data/', [EmployeeController::class , 'ajaxShiftData'])->name('employee.shift.data');
 });
@@ -680,6 +681,30 @@ Route::group([
     'prefix' => 'documents',
 ], function ($router) {
     Route::get('/', [CompanyDocumentsController::class , 'index'])->name('company.document.list');
+});
+
+Route::group([
+    'prefix' => 'performances',
+], function ($router) {
+    Route::get('/', [EmployeePerformanceController::class , 'index'])->name('performances.home');
+    Route::post('/activity', [EmployeePerformanceController::class , 'submitReport'])->name('performance.activity.submit');
+    Route::post('/activity/section', [EmployeePerformanceController::class , 'saveSectionData'])->name('performance.activity.section.save.data');
+    Route::post('/activity/section/{id}/update', [EmployeePerformanceController::class , 'updateSectionData'])->name('performance.activity.section.update');
+    Route::get('/activity/data', [EmployeePerformanceController::class , 'getActivities'])->name('performance.activity.data');
+    Route::get('/activity/{id}/edit', [EmployeePerformanceController::class , 'edit'])->name('performance.activity.edit');
+    Route::get('/activity/{id}/view/report', [EmployeePerformanceController::class , 'viewReport'])->name('performance.activity.view.report');
+    Route::post('/activity/store', [EmployeePerformanceController::class , 'store'])->name('performance.activity.store');
+    Route::delete('/activity/section/{id}/delete', [EmployeePerformanceController::class, 'destroySection'])->name('performance.activity.section.destroy');
+//    Route::get('/', [EmployeeController::class , 'index'])->name('performance.list');
+//    Route::get('/create', [EmployeeController::class , 'create'])->name('performance.create');
+//    Route::post('/store', [EmployeeController::class , 'store'])->name('performance.store');
+//    Route::get('/{id}/edit', [EmployeeController::class , 'edit'])->name('performance.edit');
+//    Route::put('/{id}/update', [EmployeeController::class, 'update'])->name('performance.update');
+//    Route::post('/status/', [EmployeeController::class, 'changeStatus'])->name('performance.change.status');
+//    Route::delete('/delete/{id}', [EmployeeController::class, 'destroy'])->name('performance.destroy');
+//    Route::get('/data', [EmployeeController::class , 'getAjaxData'])->name('performance.data');
+//    Route::post('/save-data', [EmployeeController::class , 'saveAjaxData'])->name('performance.save.data');
+
 });
 
 

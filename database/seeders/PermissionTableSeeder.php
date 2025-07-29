@@ -273,6 +273,20 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'expense-category-create', 'title' => 'Create', 'group_name' => 'Expense category'],
             ['name' => 'expense-category-edit', 'title' => 'Edit', 'group_name' => 'Expense category'],
             ['name' => 'expense-category-delete', 'title' => 'Delete', 'group_name' => 'Expense category'],
+            // Performance Checklist
+            ['name' => 'performance-review-list', 'title' => 'View Performance Review List', 'group_name' => 'Performance'],
+            ['name' => 'performance-review-create', 'title' => 'Schedule New Review', 'group_name' => 'Performance'],
+            ['name' => 'performance-review-edit', 'title' => 'Edit Schedule', 'group_name' => 'Performance'],
+            ['name' => 'performance-review-delete', 'title' => 'Delete Schedule', 'group_name' => 'Performance'],
+            ['name' => 'performance-review-archive', 'title' => 'Can Archive Schedules?', 'group_name' => 'Performance'],
+            // Performance Activity Report
+            ['name' => 'performance-activity-list', 'title' => 'View Performance Activities', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-own-list', 'title' => 'View Own Performance Activities', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-create', 'title' => 'Create Activity', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-submit', 'title' => 'Submit Activity Report', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-edit', 'title' => 'Edit Pending Activity Report', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-rating', 'title' => 'Rate Activity Report?', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-remind', 'title' => 'Send Reminder Notification?', 'group_name' => 'Performance -> Activity Report'],
         ];
 
         foreach ($permissions as $permission) {
