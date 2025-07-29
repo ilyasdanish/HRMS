@@ -27,4 +27,7 @@ $(function () {
         $tabs.first().addClass('active');
         $panes.first().addClass('show active');
     }
+
+    window.setCookie = setCookie;
+    window.getCookie = getCookie;
 });

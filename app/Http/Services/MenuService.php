@@ -334,8 +334,8 @@ class MenuService
                     [
                         'icon' => 'fa-list-check',
                         'title' => 'Performance',
-                        'link_route' => 'employee.performance',
-                        'capability' => 'employee-performance-list',
+                        //'link_route' => 'employee.performance',
+                        'capability' => 'performance-list',
                     ],
                     [
                         'icon' => 'fa-lightbulb',
