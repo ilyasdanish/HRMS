@@ -49,8 +49,9 @@ class ActivityUserAssignment extends Model
         return $this->hasMany(ActivitySection::class, 'assignment_id');
     }
 
-    public function ratings(){
-        return $this->belongsTo(ActivityRatings::class);
+    public function rating()
+    {
+        return $this->hasOne(ActivityRatings::class, 'assignment_id');
     }
 
     protected static function boot(): void

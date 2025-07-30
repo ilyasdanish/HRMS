@@ -138,10 +138,10 @@ class MenuService
                         'capability' => 'compliance-list',
                     ],
                     [
-                        'icon' => 'fa-chart-line',
+                        'icon' => 'fa-list-check',
                         'title' => 'Performance',
-//                        'link_route' => 'employee.list',
-                        'capability' => 'performance-list',
+                        'link_route' => 'performances.home',
+                        'capability' => ['performance-activity-list', 'performance-activity-rating'],
                     ],
                     [
                         'icon' => 'fa-industry',

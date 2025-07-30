@@ -211,7 +211,7 @@ class LeaveController extends Controller
             }elseif($user->can($permissionOtherList)){
                 $currentRegion = $this->employeeServices->getCurrentUserRegionId();
                 $currentRegionEmployees = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
-                    ->where('status', 1)
+                    ->whereNotIn('status', [0])
                     ->pluck('id')
                     ->toArray();
                 $rows = $this->_dbModel::with(['employee', 'leaveType', 'attachments', 'approvals'])->whereIn('employee_id', $currentRegionEmployees)->orderBy('submit_date', 'DESC')->get();

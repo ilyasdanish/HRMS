@@ -56,6 +56,7 @@ return new class extends Migration
             $table->foreignId('assignment_id')->constrained('activity_user_assignments')->onDelete('cascade');
             $table->foreignId('manager_id')->constrained('users')->onDelete('cascade');
             $table->decimal('rating');
+            $table->text('comments')->nullable();
             $table->timestamp('rated_at')->nullable();
             $table->timestamps();
         });

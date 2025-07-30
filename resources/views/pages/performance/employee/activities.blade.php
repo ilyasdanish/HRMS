@@ -61,7 +61,16 @@
                         { data: 'rating', name: 'rating'},
                         { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
                     ],
-
+                    error: function (xhr, error, thrown) {
+                        console.error('DataTables AJAX Error:', {
+                            status: xhr.status,
+                            message: xhr.responseText,
+                            error,
+                            thrown
+                        });
+                        //alert('Failed to load data. Check console for details.');
+                        showToast('Failed to load data. Check console for details.', 'error');
+                    },
                 });
 
                 // Reinitialize tooltips after DataTable redraw

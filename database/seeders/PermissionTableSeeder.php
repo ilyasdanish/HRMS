@@ -287,6 +287,7 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'performance-activity-edit', 'title' => 'Edit Pending Activity Report', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-rating', 'title' => 'Rate Activity Report?', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-remind', 'title' => 'Send Reminder Notification?', 'group_name' => 'Performance -> Activity Report'],
+            ['name' => 'performance-activity-notification-after-rating', 'title' => 'Receive notification after rating?', 'group_name' => 'Performance -> Activity Report'],
         ];
 
         foreach ($permissions as $permission) {

@@ -26,6 +26,7 @@ class ActivityRatings extends Model
         'assignment_id',
         'manager_id',
         'rating',
+        'comments',
         'rated_at',
     ];
 
@@ -36,10 +37,10 @@ class ActivityRatings extends Model
 
     public function assignment()
     {
-        return $this->belongsTo(ActivityUserAssignment::class);
+        return $this->belongsTo(ActivityUserAssignment::class, 'assignment_id');
     }
 
-    public function user()
+    public function manager()
     {
         return $this->belongsTo(User::class, 'manager_id');
     }

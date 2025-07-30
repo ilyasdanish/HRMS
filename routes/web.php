@@ -691,19 +691,16 @@ Route::group([
     Route::post('/activity/section', [EmployeePerformanceController::class , 'saveSectionData'])->name('performance.activity.section.save.data');
     Route::post('/activity/section/{id}/update', [EmployeePerformanceController::class , 'updateSectionData'])->name('performance.activity.section.update');
     Route::get('/activity/data', [EmployeePerformanceController::class , 'getActivities'])->name('performance.activity.data');
+    Route::get('/activities/data', [EmployeePerformanceController::class , 'getManagerActivities'])->name('performance.activity.manager.data');
     Route::get('/activity/{id}/edit', [EmployeePerformanceController::class , 'edit'])->name('performance.activity.edit');
+    Route::get('/activity/{activity_id}/details', [EmployeePerformanceController::class , 'viewActivityDetails'])->name('performance.activity.details');
+    Route::get('/activity/assignment/data', [EmployeePerformanceController::class , 'getActivityAssignments'])->name('performance.activity.assignments.data');
     Route::get('/activity/{id}/view/report', [EmployeePerformanceController::class , 'viewReport'])->name('performance.activity.view.report');
     Route::post('/activity/store', [EmployeePerformanceController::class , 'store'])->name('performance.activity.store');
     Route::delete('/activity/section/{id}/delete', [EmployeePerformanceController::class, 'destroySection'])->name('performance.activity.section.destroy');
-//    Route::get('/', [EmployeeController::class , 'index'])->name('performance.list');
-//    Route::get('/create', [EmployeeController::class , 'create'])->name('performance.create');
-//    Route::post('/store', [EmployeeController::class , 'store'])->name('performance.store');
-//    Route::get('/{id}/edit', [EmployeeController::class , 'edit'])->name('performance.edit');
-//    Route::put('/{id}/update', [EmployeeController::class, 'update'])->name('performance.update');
-//    Route::post('/status/', [EmployeeController::class, 'changeStatus'])->name('performance.change.status');
-//    Route::delete('/delete/{id}', [EmployeeController::class, 'destroy'])->name('performance.destroy');
-//    Route::get('/data', [EmployeeController::class , 'getAjaxData'])->name('performance.data');
-//    Route::post('/save-data', [EmployeeController::class , 'saveAjaxData'])->name('performance.save.data');
+    Route::post('/activity/{assignment_id}/rate/report', [EmployeePerformanceController::class , 'rateReport'])->name('performance.activity.rate.report');
+    Route::get('/activity/reminder/{activity_id}/{employee_id}/', [EmployeePerformanceController::class , 'reminder'])->name('performance.activity.send.reminder');
+
 
 });
 
