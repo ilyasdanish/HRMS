@@ -49,7 +49,7 @@ class CreateWeeklyActivities extends Command
         $users = User::whereNotIn('status', [0])->get();
 
         foreach ($users as $user) {
-            if($user->can('performance-activity-create')) {
+            if($user->can('performance-activity-submit')) {
                 $hasSubmitted = ActivityUserAssignment::where('activity_id', $activity->id)
                     ->where('user_id', $user->id)
                     ->whereNotNull('submitted_at')
@@ -90,7 +90,7 @@ class CreateWeeklyActivities extends Command
         $users = User::whereNotIn('status', [0])->get();
 
         foreach ($users as $user) {
-            if($user->can('performance-activity-create')) {
+            if($user->can('performance-activity-submit')) {
                 ActivityUserAssignment::create([
                     'activity_id' => $activity->id,
                     'user_id' => $user->id,
