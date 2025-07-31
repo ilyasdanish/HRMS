@@ -126,14 +126,18 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'leave-approve', 'title' => 'Approve Application', 'group_name' => 'Leave'],
             ['name' => 'leave-reject', 'title' => 'Reject Application', 'group_name' => 'Leave'],
             ['name' => 'leave-notification-after-approval', 'title' => 'Can get notification after approved/rejected', 'group_name' => 'Leave'],
-            ['name' => 'leave-type-list', 'title' => 'View Leave Categories', 'group_name' => 'Leave'],
-            ['name' => 'leave-type-create', 'title' => 'Create Category', 'group_name' => 'Leave'],
-            ['name' => 'leave-type-edit', 'title' => 'Edit Category', 'group_name' => 'Leave'],
-            ['name' => 'leave-type-delete', 'title' => 'Delete Category', 'group_name' => 'Leave'],
-            ['name' => 'leave-holiday-list', 'title' => 'View Holidays List', 'group_name' => 'Leave'],
-            ['name' => 'leave-holiday-create', 'title' => 'Create Holiday', 'group_name' => 'Leave'],
-            ['name' => 'leave-holiday-edit', 'title' => 'Edit Holiday', 'group_name' => 'Leave'],
-            ['name' => 'leave-holiday-delete', 'title' => 'Delete Holiday', 'group_name' => 'Leave'],
+            ['name' => 'leave-notification-first-approval', 'title' => 'Notify after Employee Request?', 'group_name' => 'Leave'],
+            ['name' => 'leave-notification-after-first-approval', 'title' => 'Notify after first approval?', 'group_name' => 'Leave'],
+            // Leave Categories
+            ['name' => 'leave-type-list', 'title' => 'View Leave Categories', 'group_name' => 'Leave -> Categories'],
+            ['name' => 'leave-type-create', 'title' => 'Create Category', 'group_name' => 'Leave -> Categories'],
+            ['name' => 'leave-type-edit', 'title' => 'Edit Category', 'group_name' => 'Leave -> Categories'],
+            ['name' => 'leave-type-delete', 'title' => 'Delete Category', 'group_name' => 'Leave -> Categories'],
+            // Holidays
+            ['name' => 'leave-holiday-list', 'title' => 'View Holidays List', 'group_name' => 'Leave -> Holidays'],
+            ['name' => 'leave-holiday-create', 'title' => 'Create Holiday', 'group_name' => 'Leave -> Holidays'],
+            ['name' => 'leave-holiday-edit', 'title' => 'Edit Holiday', 'group_name' => 'Leave -> Holidays'],
+            ['name' => 'leave-holiday-delete', 'title' => 'Delete Holiday', 'group_name' => 'Leave -> Holidays'],
             // Payroll
             // Advance
             ['name' => 'payroll-salary-advance-list', 'title' => 'View Own Advance Salaries', 'group_name' => 'Payroll -> Advance'],
@@ -288,6 +292,7 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'performance-activity-rating', 'title' => 'Rate Activity Report?', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-remind', 'title' => 'Send Reminder Notification?', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-notification-after-rating', 'title' => 'Receive notification after rating?', 'group_name' => 'Performance -> Activity Report'],
+
         ];
 
         foreach ($permissions as $permission) {
