@@ -207,7 +207,7 @@ class DashboardController extends Controller
                                 <span class="fs-12">' . ($dob ? Carbon::parse($dob)->format('d M Y') : '') . '</span>
                             </div>
                             <div class="buttons flex-grow-1 text-end">
-                                <button type="button" class="btn btn-primary rounded-circle btn-sm ms-auto"><i class="fa fa-comment-alt"></i> </button>
+                                <button type="button" class="btn btn-primary rounded-circle btn-sm ms-auto sr-only"><i class="fa fa-comment-alt"></i> </button>
                             </div>
                        </div>';
             })

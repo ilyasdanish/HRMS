@@ -8,10 +8,10 @@
                 </div>
                 <div class="attendance-circle-progress mx-auto mb-3" data-value="{{ $stats['today']['progress_percent'] ?? 0 }}">
                         <span class="progress-left">
-                            <span class="progress-bar border-success" style="transform: rotate({{ $stats['today']['progress_rotation']['left'] ?? 0 }}deg);"></span>
+                            <span class="progress-bar border-success" role="progressbar" style="transform: rotate({{ $stats['today']['progress_rotation']['left'] ?? 0 }}deg);"></span>
                         </span>
                     <span class="progress-right">
-                            <span class="progress-bar border-success" style="transform: rotate({{ $stats['today']['progress_rotation']['right'] ?? 0 }}deg);"></span>
+                            <span class="progress-bar border-success" role="progressbar" style="transform: rotate({{ $stats['today']['progress_rotation']['right'] ?? 0 }}deg);"></span>
                         </span>
                     @if( $currentEmployee->profile_image )
                         <span
