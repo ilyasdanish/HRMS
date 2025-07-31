@@ -32,7 +32,7 @@ class EmployeeServices
         return Employee::all();
     }
     public function getEmployeeById($employee_id){
-        return Employee::with('fields')->where('employee_id', $employee_id)->first();
+        return Employee::with('fields')->where('id', $employee_id)->first();
     }
     public function getRegions(){
         return Region::orderBy('name')->get();
@@ -593,7 +593,7 @@ class EmployeeServices
      */
     public function createOrUpdateUser($employee, $metaFields){
 
-        $userEmail = $metaFields['company_email'];
+        $userEmail = $metaFields['company_email'] ?? $metaFields['email'];
 
         if(empty($userEmail))
             return;
@@ -601,7 +601,7 @@ class EmployeeServices
         $user = User::where('email', $userEmail)->first();
         if (!$user) {
             $user = User::create([
-                'name' => $employee->first_name . ' ' . $employee->last_name,
+                'name' => $employee->full_name,
                 'email' => $userEmail,
                 'password' => bcrypt(fake()->password(6, 12)),
             ]);

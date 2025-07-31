@@ -519,16 +519,37 @@ class LeaveController extends Controller
 
                     $regionEmployees = $this->employeeServices->getEmployeesByRegion($employee->region_id);
                     $notifiers = [];
+
+                    if (!empty($employee->meta_fields['report_to'])) {
+                        $reportedEmployeeAsManager = $this->employeeServices->getEmployeeById($employee->meta_fields['report_to']);
+                        $reportedUser = $reportedEmployeeAsManager->user;
+                        //if ($reportedUser->canany([self::NOTIFICATION_PERMISSION, self::NOTIFICATION_OTHER_PERMISSION])) {
+                        $notifiers[] = $reportedUser;
+                        LeaveApproval::updateOrCreate(
+                            [
+                                'leave_id' => $row->id,
+                                'approver_id' => $reportedUser->id,
+                            ],
+                            [
+                                'status' => 'pending'
+                            ]
+                        );
+                        //}
+                    }
+
                     foreach ($regionEmployees as $approver){
                         if(!$approver->status) continue;
                         $user = $approver->user;
                         if($user && $user->can(self::APPROVE_PERMISSION))  {
-                          LeaveApproval::create([
-                              'leave_id' => $row->id,
-                              'approver_id' => $user->id, // Assign manager or HR
-                              'status' => 'pending',
-                          ]);
-
+                            LeaveApproval::updateOrCreate(
+                                [
+                                    'leave_id' => $row->id,
+                                    'approver_id' => $user->id,
+                                ],
+                                [
+                                    'status' => 'pending'
+                                ]
+                            );
                           $notifiers[] = $user;
                         }
                     }
@@ -541,7 +562,7 @@ class LeaveController extends Controller
                     if (!empty($notifiers)) {
 
                         foreach ($notifiers as $receiver) {
-
+                            if(!$receiver) continue;
                             // Calculate requested leave days
                             $requestedDays = Carbon::createFromFormat('Y-m-d', $row->start_date)
                                     ->diffInDays(Carbon::createFromFormat('Y-m-d', $row->end_date)) + 1;

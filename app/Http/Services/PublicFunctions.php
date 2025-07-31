@@ -5,7 +5,7 @@ namespace App\Http\Services;
 use App\Models\EmployeeMeta;
 use App\Models\Statuses;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Notification;
+use Notification;
 use App\Models\Notifications;
 use App\Models\User;
 use App\Notifications\CustomNotification;
@@ -25,6 +25,8 @@ class PublicFunctions
     protected $route2 = "/oauth2/v2.0/";
     protected $route = "/oauth2/";
     protected string $graphVersion = "v1.0";
+
+
 
     protected array $groupsIds = [];
 
