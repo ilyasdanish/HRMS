@@ -41,6 +41,8 @@ class LeaveController extends Controller
     const DELETE_OTHER_PERMISSION = self::PERMISSION_NAME . '-delete-other';
     const CANCEL_PERMISSION = self::PERMISSION_NAME . '-cancel';
     const NOTIFICATION_AFTER_APPROVAL_PERMISSION = self::PERMISSION_NAME . '-notification-after-approval';
+    const NOTIFICATION_FIRST_APPROVAL_PERMISSION = self::PERMISSION_NAME . '-notification-first-approval';
+    const NOTIFICATION_AFTER_FIRST_APPROVAL_PERMISSION = self::PERMISSION_NAME . '-notification-after-first-approval';
 
     /**
      * @var Leave
@@ -183,8 +185,8 @@ class LeaveController extends Controller
      */
     public function getAjaxData(Request $request)
     {
-
-        if ($request->ajax()) {
+        try {
+            //if ($request->ajax()) {
 
             $user  = auth()->user();
             $currentEmployeeId  = $user->employee_id;
@@ -244,9 +246,9 @@ class LeaveController extends Controller
                                                     <i class="fa fa-info-circle text-info"></i>
                                                 </a>';
                     return '<div class="d-flex align-items-center">
-												<p class="fs-14 fw-medium d-flex align-items-center mb-0">' . $row->leaveType->name .'</p>
-												'.$tip.'
-											</div>';
+                                                <p class="fs-14 fw-medium d-flex align-items-center mb-0">' . $row->leaveType->name .'</p>
+                                                '.$tip.'
+                                            </div>';
                 })
                 ->addColumn('from', function ($row) {
                     return date('d M Y', strtotime($row->start_date));
@@ -284,7 +286,7 @@ class LeaveController extends Controller
                             if($approval->status == 'rejected') {
                                 $statusClass = 'bg-danger';
                             }
-                            $statuses[] = '<span class="badge '.$statusClass.'">'.ucfirst($approval->status) . ' by ' . $approval->user->employee->position->name .'</span>';
+                            $statuses[] = '<span class="badge '.$statusClass.'">'.ucfirst($approval->status) . ' by ' . $approval->user?->employee?->position?->name .'</span>';
                         }
 
                         return implode(' ', $statuses);
@@ -451,6 +453,16 @@ class LeaveController extends Controller
                 })
                 ->rawColumns(['action', 'employee_id', 'type', 'status', 'attachments']) // Allow raw HTML in action column
                 ->make(true);
+           // }
+        } catch (\Throwable $e) {
+            \Log::error('getActivities error: ' . $e->getMessage(), [
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+            ]);
+
+            return response()->json([
+                'error' => 'An error occurred while loading activities.'
+            ], 500);
         }
     }
 
@@ -523,8 +535,9 @@ class LeaveController extends Controller
                     if (!empty($employee->meta_fields['report_to'])) {
                         $reportedEmployeeAsManager = $this->employeeServices->getEmployeeById($employee->meta_fields['report_to']);
                         $reportedUser = $reportedEmployeeAsManager->user;
-                        //if ($reportedUser->canany([self::NOTIFICATION_PERMISSION, self::NOTIFICATION_OTHER_PERMISSION])) {
-                        $notifiers[] = $reportedUser;
+                        if ($reportedUser->can(self::NOTIFICATION_FIRST_APPROVAL_PERMISSION)) {
+                            $notifiers[] = $reportedUser;
+                        }
                         LeaveApproval::updateOrCreate(
                             [
                                 'leave_id' => $row->id,
@@ -550,7 +563,7 @@ class LeaveController extends Controller
                                     'status' => 'pending'
                                 ]
                             );
-                          $notifiers[] = $user;
+
                         }
                     }
 
@@ -561,44 +574,7 @@ class LeaveController extends Controller
 
                     if (!empty($notifiers)) {
 
-                        foreach ($notifiers as $receiver) {
-                            if(!$receiver) continue;
-                            // Calculate requested leave days
-                            $requestedDays = Carbon::createFromFormat('Y-m-d', $row->start_date)
-                                    ->diffInDays(Carbon::createFromFormat('Y-m-d', $row->end_date)) + 1;
-
-                            $notificationData = [];
-                            $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
-                            $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">A new <span style='color: #0d6efd;'>{$leaveType->name}</span> request has been added.</h4>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Added by:</strong> {$employee->full_name}</p>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Added on:</strong> " . date('D, d M Y') . "</p>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Requested From:</strong> " . date('D, d M Y', strtotime($row->start_date)) . "</p>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Requested To:</strong> " . date('D, d M Y', strtotime($row->end_date)) . "</p>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Requested Days:</strong> " . $requestedDays . "</p>";
-                            $notificationData[] = "<p class=\"card-text\"><strong>Reason:</strong> " . $row->reason . "</p>";
-
-                            $url = route("{$this->routeName}.view", $row->id);
-                            $notificationData[] = '<p>&nbsp;</p><p class="card-text"><a class="btn btn-primary" href="' . $url . '">Click here to view the request details.</a></p>';
-                            $this->publicFunctions->createNotification([
-                                'title' => "A new {$leaveType->name} request has been included within your system.",
-                                'type' => 'alert',
-                                'content' => implode('', $notificationData),
-                                'timestamp' => now(),
-                                'user' => $receiver->name,
-                                'user_email' => $receiver->email,
-                                'actions' => []
-                            ]);
-
-                            $this->employeeServices->createTodo([
-                                'question' => "New leave request from <span class='text-primary'>{$receiver->name}</span>",
-                                'user' => $receiver,
-                                'display' => 'dashboard',
-                            ]);
-
-                            $notificationData = ['content' => implode('', $notificationData)];
-
-                            $this->publicFunctions->sendNotification($receiver->email, "A new {$leaveType->name} request has been added for approval.", $notificationData);
-                        }
+                        $this->sendNotificationToManagers($row, $notifiers);
                     }
 
 
@@ -653,13 +629,17 @@ class LeaveController extends Controller
     {
         $user  = auth()->user();
         $data = $request->except('_token');
+        Log::info('Id: ' . $id);
         $leave = $this->_dbModel::findOrFail($id);
+        Log::info('Leave Id: ' . $leave->id);
+        Log::info('Leave Id: ' . $leave->employee_id);
+        Log::info('Leave Id: ' . $leave->employee->id);
         $approval = LeaveApproval::findOrFail($data['approval_id']);
 
         $startDate = $leave->start_date;
         $endDate = $leave->end_date;
 
-        $notifiers[] = $leave->employee->user ?? null;
+
 
         // Check if the leave request and approval are valid
         if ($leave->status !== 'pending' || $approval->status !== 'pending' || $approval->approver_id !== $user->id) {
@@ -708,39 +688,54 @@ class LeaveController extends Controller
             }
         }
 
+        if($countPending && !$countRejected){
+            $pendingManager = $approvals->where('status', 'pending')->first();
+            $managerNotifiers = [];
+            if ($pendingManager) {
+                $approverUser = $pendingManager->user;
+                if ($approverUser->can(self::NOTIFICATION_AFTER_FIRST_APPROVAL_PERMISSION)) {
+                    $managerNotifiers[] = $approverUser;
+                }
+            }
+
+            $this->sendNotificationToManagers($leave, $managerNotifiers, $data['status'], 'after-first');
+        }
+
+        $notifiers[] = $leave->employee?->user;
+
         // Send Notification
         /**
-         * send notification to Hr and Managers
+         * send notification to Employee
          */
 
         if (!empty($notifiers)) {
 
             foreach ($notifiers as $receiver) {
                 // Stop if no permission
-                if ($receiver === null || !$receiver->can(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) continue;
+                if (!empty($receiver) && $receiver->can(self::NOTIFICATION_AFTER_APPROVAL_PERMISSION)) {
+                    $approver = auth()->user()->employee->position->name;
+                    $notificationData = [];
+                    $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
+                    $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Leave requested for {$leave->leaveType->name} has been <span style='color: #0d6efd;'>{$data['status']}</span> by {$approver}.</h4>";
+                    if (!empty($data['reason'])) {
+                        $notificationData[] = "<p class=\"card-text\"><strong>Reason:</strong> " . $approval->comments . "</p>";
+                    }
 
-                $approver = auth()->user()->employee->position->name;
-                $notificationData = [];
-                $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
-                $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Leave requested for {$leave->leaveType->name} has been <span style='color: #0d6efd;'>{$data['status']}</span> by {$approver}.</h4>";
-                if(!empty($data['reason'])) {
-                    $notificationData[] = "<p class=\"card-text\"><strong>Reason:</strong> " . $approval->comments . "</p>";
+                    $url = route("{$this->routeName}.view", $leave->id);
+                    $notificationData[] = '<p>&nbsp;</p><p class="card-text"><a class="btn btn-primary" href="' . $url . '">Click here to view the request details.</a></p>';
+                    $this->publicFunctions->createNotification([
+                        'title' => "Leave requested for {$leave->leaveType->name} has been {$data['status']} by {$approver}",
+                        'type' => 'alert',
+                        'content' => implode('', $notificationData),
+                        'timestamp' => now(),
+                        'user' => $receiver->name,
+                        'user_email' => $receiver->email,
+                        'actions' => []
+                    ]);
+
+                    $notificationData = ['content' => implode('', $notificationData)];
+                    $this->publicFunctions->sendNotification($receiver->email, "Leave requested for {$leave->leaveType->name} has been {$data['status']} by {$approver}", $notificationData);
                 }
-
-                $url = route("{$this->routeName}.view", $leave->id);
-                $notificationData[] = '<p>&nbsp;</p><p class="card-text"><a class="btn btn-primary" href="' . $url . '">Click here to view the request details.</a></p>';
-                $this->publicFunctions->createNotification([
-                    'title' => "Leave requested for {$leave->leaveType->name} has been {$data['status']} by {$approver}",
-                    'type' => 'alert',
-                    'content' => implode('', $notificationData),
-                    'timestamp' => now(),
-                    'user' => $receiver->name,
-                    'user_email' => $receiver->email,
-                    'actions' => []
-                ]);
-
-                $notificationData = ['content' => implode('', $notificationData)];
-                $this->publicFunctions->sendNotification($receiver->email, "Leave requested for {$leave->leaveType->name} has been {$data['status']} by {$approver}", $notificationData);
             }
         }
 
@@ -748,6 +743,53 @@ class LeaveController extends Controller
             'success' => true,
             'message' => "Request updated successfully",
         ]);
+    }
+
+    protected function sendNotificationToManagers($leave, $notifiers, $status = '', $after_first = null){
+        if(empty($notifiers)) return;
+        $currentUser = auth()->user();
+        foreach ($notifiers as $receiver) {
+            if(!$receiver) continue;
+            // Calculate requested leave days
+            $requestedDays = Carbon::createFromFormat('Y-m-d', $leave->start_date)
+                    ->diffInDays(Carbon::createFromFormat('Y-m-d', $leave->end_date)) + 1;
+
+            $notificationData = [];
+            $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
+            $firstMessage = "A new <span style='color: #0d6efd;'>{$leave->leaveType->name}</span> request has been added.";
+            if($after_first){
+                $firstMessage = "Leave requested for {$leave->leaveType->name} has been {$status} by {$currentUser->name}";
+            }
+            $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">{$firstMessage}</h4>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Added by:</strong> {$leave->employee->full_name}</p>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Added on:</strong> " . date('D, d M Y') . "</p>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Requested From:</strong> " . date('D, d M Y', strtotime($leave->start_date)) . "</p>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Requested To:</strong> " . date('D, d M Y', strtotime($leave->end_date)) . "</p>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Requested Days:</strong> " . $requestedDays . "</p>";
+            $notificationData[] = "<p class=\"card-text\"><strong>Reason:</strong> " . $leave->reason . "</p>";
+
+            $url = route("{$this->routeName}.view", $leave->id);
+            $notificationData[] = '<p>&nbsp;</p><p class="card-text"><a class="btn btn-primary" href="' . $url . '">Click here to view the request details.</a></p>';
+            $this->publicFunctions->createNotification([
+                'title' => "A new {$leave->leaveType->name} request has been included within your system.",
+                'type' => 'alert',
+                'content' => implode('', $notificationData),
+                'timestamp' => now(),
+                'user' => $receiver->name,
+                'user_email' => $receiver->email,
+                'actions' => []
+            ]);
+
+            $this->employeeServices->createTodo([
+                'question' => "New leave request from <span class='text-primary'>{$leave->employee->full_name}</span>",
+                'user' => $receiver,
+                'display' => 'dashboard',
+            ]);
+
+            $notificationData = ['content' => implode('', $notificationData)];
+
+            $this->publicFunctions->sendNotification($receiver->email, "A new {$leave->leaveType->name} request has been added for approval.", $notificationData);
+        }
     }
 
     public function cancel(Request $request, $id)
