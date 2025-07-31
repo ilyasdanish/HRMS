@@ -22,8 +22,7 @@
                             .val(index);
 
                         $(this).find('input[name$="[checked]"]')
-                            .attr('name', `${group}[${index}][checked]`)
-                            .val(index);
+                            .attr('name', `${group}[${index}][checked]`);
                     });
                 }
 

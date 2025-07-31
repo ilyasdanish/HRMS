@@ -104,6 +104,7 @@
                             <div class="sortable-todos">
                                 @if( $section->todos->count())
                                     @foreach( $section->todos as $index => $todo )
+                                        @if( $todo->checked ) @continue @endif
                                         <div class="checklist-item d-flex mb-2 align-items-center rounded border p-2">
                                             <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
                                             <input name="todos[{{ $index }}][checked]" class="form-check-input mt-0 me-1" value="1" type="checkbox" {{ $todo->checked ? 'checked' : '' }} >
@@ -236,7 +237,7 @@
                 </div>
             </div>
             <div class="tab-pane fade bg-white border-top-0 border rounded p-3" id="Vision" role="tabpanel" aria-labelledby="Vision-tab">
-                <p>To provide our customers with innovative, eco-friendly products, and tailored lighting solutions, to help their projects reach full success.</p>
+                <p>We are passionate about what we do, while never forgetting the importance of providing value to our customers. And as we move boldly into the future, we’re always on the lookout for the very best people to join us on our adventure.</p>
                 <div class="card text-center h-100 mt-3" style="min-height: 200px;">
                     <div class="card-body bg-light d-flex align-items-center " style="--bs-bg-opacity: .5;">
                         <img class="img-thumbnail bg-transparent rounded-0 border-0"

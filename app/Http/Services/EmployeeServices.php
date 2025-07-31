@@ -714,7 +714,7 @@ class EmployeeServices
     }
     public function getDashboardChecklist(User $user, $type){
         $checklist = Checklists::with(['sections.todos' => function($query) {
-            $query->where('checked', '!=', 1);
+            $query->where('checked',0);
         }])
             ->where('user_id', $user->id)
             ->where('title', $user->name . '--' . $type . '--checklist')
