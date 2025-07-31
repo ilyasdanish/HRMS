@@ -34,16 +34,16 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         });
 
         // Add Telescope tag status
-        Telescope::tag(function (IncomingEntry $entry) {
-            if ($entry->type === 'request') {
-                return [
-                    'status:'.$entry->content['response_status'],
-                    'method:'.$entry->content['method'],
-                    'path:'.$entry->content['uri'],
-                ];
-            }
-            return [];
-        });
+//        Telescope::tag(function (IncomingEntry $entry) {
+//            if ($entry->type === 'request') {
+//                return [
+//                    'status:'.$entry->content['response_status'],
+//                    'method:'.$entry->content['method'],
+//                    'path:'.$entry->content['uri'],
+//                ];
+//            }
+//            return [];
+//        });
     }
 
     /**
