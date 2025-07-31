@@ -196,7 +196,17 @@
                         { data: 'name', name: 'name', className: "fs-13" },
                         { data: 'date_range', name: 'date_range', className: "fs-10 text-end text-right" },
                         // add more columns as needed
-                    ]
+                    ],
+                    error: function (xhr, error, thrown) {
+                        console.error('DataTables AJAX Error:', {
+                            status: xhr.status,
+                            message: xhr.responseText,
+                            error,
+                            thrown
+                        });
+                        //alert('Failed to load data. Check console for details.');
+                        showToast('Failed to load data. Check console for details.', 'error');
+                    },
                 });
 
                 // reload DataTable when region filter changes
@@ -220,7 +230,17 @@
                     ],
                     language: {
                         emptyTable: "No birthdays found"
-                    }
+                    },
+                    error: function (xhr, error, thrown) {
+                        console.error('DataTables AJAX Error:', {
+                            status: xhr.status,
+                            message: xhr.responseText,
+                            error,
+                            thrown
+                        });
+                        //alert('Failed to load data. Check console for details.');
+                        showToast('Failed to load data. Check console for details.', 'error');
+                    },
                 });
                 // Team Members
                 {{--$('#teamMembersDataTable').DataTable({--}}

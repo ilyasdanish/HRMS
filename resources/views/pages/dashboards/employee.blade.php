@@ -50,7 +50,7 @@
                     @endif
 
                 </div>
-                <a href="#" class="btn btn-success w-100 my-3"><i class="fa fa-plus-circle"></i> Add/Edit weekly report</a>
+                <a href="{{ route('performances.home') }}" class="btn btn-success w-100 my-3"><i class="fa fa-plus-circle"></i> Add/Edit weekly report</a>
                 <a href="{{ route('attendance.clock.inout') }}" class="btn btn-outline-success w-100 mb-0" ><i class="fa fa-clock"></i>
                     {{ $todayAttendanceStats['today']['isClockOut'] ?  'Punch In' : ($todayAttendanceStats['today']['isClockIn'] ? 'Punch Out' : 'Record attendance')  }}
                 </a>
