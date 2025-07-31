@@ -94,7 +94,7 @@ class EmployeePerformanceController extends Controller
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         $statuses = $this->statuses;
         $regions = Region::all();
-        $dashboardType = $request->cookie('dashboardType','manager');
+        $dashboardType = $request->cookie('dashboardType');
 
         if($dashboardType === 'manager') {
             $pageTitle = 'Performance';
@@ -105,7 +105,6 @@ class EmployeePerformanceController extends Controller
             $pageDescription = 'View your performance reviews form previous years and stay aligned with your growth goals.';
             $pageView = 'pages.performance.employee.activities';
         }
-
 
         return view($pageView,
             compact(
