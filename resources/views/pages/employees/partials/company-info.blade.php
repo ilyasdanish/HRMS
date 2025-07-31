@@ -121,7 +121,7 @@
                     <select id="role" name="roles[]" class="form-select select2 basic-select2" multiple="multiple">
                         <option value="">Select an option</option>
                         @foreach( $roles as  $value => $label )
-                            <option value="{{ $value }}" {{ isset($userRole[$value]) ? 'selected' : '' }}>
+                            <option value="{{ $value }}" {{ in_array($value, old('roles', $userRole ??  [])) ? 'selected' : '' }}>
                                 {{ $label }}
                             </option>
                         @endforeach

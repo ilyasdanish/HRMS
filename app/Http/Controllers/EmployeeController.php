@@ -567,7 +567,7 @@ class EmployeeController extends Controller
 
         // Roles
         $roles = Arr::except(Role::pluck('name', 'name')->all(), ['Super user']);
-        $userRole = $row->user?->roles?->pluck('name','name')->all();
+        $userRole = json_decode($row->roles);
 
         $currentRegion = $regionId;
 
