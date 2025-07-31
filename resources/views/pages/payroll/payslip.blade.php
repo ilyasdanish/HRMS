@@ -197,14 +197,14 @@
                             <td class="border-0" width="50%">
                                 @if( isset($payslip->payroll->approver) && $payslip->payroll->approver->name)
                                     <div ><b>Issued by:</b><br>
-                                        {{ $payslip->payroll->approver->employee->full_name }}<br>
-                                        {{ $payslip->payroll->approver->employee->position->name }}<br>
+                                        {{ $payslip->payroll?->approver?->employee?->full_name ?? $payslip->payroll->approver->name}}<br>
+                                        {{ $payslip->payroll?->approver?->employee?->position->name ?? '' }}<br>
                                         ENTTEC Pty Ltd.
                                     </div>
                                 @else
                                     <div ><b>Prepared by:</b><br>
-                                        {{ $payslip->payroll->user->employee->full_name }}<br>
-                                        {{ $payslip->payroll->user->employee->position->name }}<br>
+                                        {{ $payslip->payroll?->user?->employee?->full_name ?? $payslip->payroll?->user->name }}<br>
+                                        {{ $payslip->payroll?->user?->employee?->position?->name }}<br>
                                         ENTTEC Pty Ltd.
                                     </div>
                                 @endif

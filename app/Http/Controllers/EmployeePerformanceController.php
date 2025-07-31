@@ -119,6 +119,7 @@ class EmployeePerformanceController extends Controller
 
     public function getActivities(Request $request)
     {
+        Log::info('Reached controller');
         try {
             $user = auth()->user();
             $assignments = ActivityUserAssignment::with(['activity', 'rating'])
@@ -200,6 +201,7 @@ class EmployeePerformanceController extends Controller
 
     public function getActivityAssignments(Request $request)
     {
+        Log::info('Reached controller');
         try {
             $user = auth()->user();
 
@@ -334,6 +336,7 @@ class EmployeePerformanceController extends Controller
 
     public function getManagerActivities(Request $request)
     {
+        Log::info('Reached controller');
         try {
             $user = auth()->user();
             $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);

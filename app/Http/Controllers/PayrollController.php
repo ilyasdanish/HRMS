@@ -890,10 +890,14 @@ class PayrollController extends Controller
                     return $row->full_name;
                 })
                 ->addColumn('joining_date', function ($row) {
-                    return date('d/m/Y', strtotime($row->meta_fields['joining_date']));
+                    if(!empty($row->meta_fields['joining_date']))
+                        return date('d/m/Y', strtotime($row->meta_fields['joining_date']));
+                    else  return '-';
                 })
                 ->addColumn('service_years', function ($row) {
-                    return $this->employeeServices->calculateGratuity($row)['years_of_service'];
+                    if(!empty($row->meta_fields['joining_date']) && !empty($row->meta_fields['basic_salary']))
+                        return $this->employeeServices->calculateGratuity($row)['years_of_service'];
+                    else  return '-';
                 })
                 ->addColumn('basic_salary', function ($row) {
                     return $row->meta_fields['basic_salary'];

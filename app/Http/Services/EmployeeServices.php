@@ -780,7 +780,13 @@ class EmployeeServices
         $basicSalary = (float) $employee->getMeta('basic_salary');
 
         if (!$joiningDate || !$basicSalary) {
-            return null;
+            return [
+                'years_of_service' => 0,
+                'total_days' => 0,
+                'gratuity_days' => 0,
+                'gratuity_amount' => 0,
+                'monthly_accrual' => 0,
+            ];
         }
 
         $joinDate = Carbon::parse($joiningDate);
