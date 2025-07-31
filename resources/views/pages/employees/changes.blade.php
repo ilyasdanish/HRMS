@@ -52,7 +52,7 @@
                     { data: 'status', name: 'status'},
                     { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
                 ],
-                    drawCallback: function (settings) {
+                drawCallback: function (settings) {
                     // Select pagination and info elements specifically for this DataTable instance
                     const dtPagination = changesDataTableEl.closest('.dt-container').find('.dt-paging');
                     const dtInfo = changesDataTableEl.closest('.dt-container').find('.dt-info');
@@ -75,14 +75,23 @@
                         dtLength.show();
                     }
                 },
-
+                error: function (xhr, error, thrown) {
+                    console.error('DataTables AJAX Error:', {
+                        status: xhr.status,
+                        message: xhr.responseText,
+                        error,
+                        thrown
+                    });
+                    //alert('Failed to load data. Check console for details.');
+                    showToast('Failed to load data. Check console for details.', 'error');
+                },
             });
 
             // Reinitialize tooltips after DataTable redraw
             changesDataTable.on('draw.dt', function () {
                 toolTipReInitialize();
             });
-            
+
 
         });
 

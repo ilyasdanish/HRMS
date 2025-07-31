@@ -284,7 +284,7 @@ class LeaveController extends Controller
                             if($approval->status == 'rejected') {
                                 $statusClass = 'bg-danger';
                             }
-                            $statuses[] = '<span class="badge '.$statusClass.'">'.ucfirst($row->status) . ' by ' . $approval->user->employee->position->name .'</span>';
+                            $statuses[] = '<span class="badge '.$statusClass.'">'.ucfirst($approval->status) . ' by ' . $approval->user->employee->position->name .'</span>';
                         }
 
                         return implode(' ', $statuses);
