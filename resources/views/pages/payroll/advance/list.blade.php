@@ -100,7 +100,7 @@
                     }
                 },
                 columns: [
-                    { data: 'employee_id', name: 'employee_id', visible: {{ !(($isAdmin === true || auth()->user()->can('advance-list-other') === true)) ? 'false' : 'true' }}},
+                    { data: 'employee_id', name: 'employee_id', visible: {{ !(($isAdmin === true || auth()->user()->can('payroll-salary-advance-list-other') === true)) ? 'false' : 'true' }}},
                     { data: 'month', name: 'month'},
                     { data: 'amount', name: 'amount'},
                     { data: 'approved_on', name: 'approved_on'},
