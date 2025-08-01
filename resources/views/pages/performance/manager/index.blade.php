@@ -7,20 +7,20 @@
         </div>
     </div>
     <nav>
-        <div class="nav nav-tabs mb-3 dataTableTabs" id="nav-tab" role="tablist">
+        <div class="nav nav-tabs mb-3" id="nav-tab" role="tablist">
             @can( 'performance-activity-list' )
                 @php
                     $tab = 'activity';
                     $tabTitle = 'Work Activity Report';
                 @endphp
-                <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
+                <button class="nav-link active" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
             @endcan
             @can( 'performance-review-list' )
                 @php
                     $tab = 'review';
                     $tabTitle = 'Performance Review';
                 @endphp
-                <button class="nav-link" id="nav-{{ $tab }}-tab" data-bs-toggle="tab" data-bs-target="#{{ $tab }}" type="button" role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</button>
+                <a class="nav-link" href="{{ route('performances.review.home') }}" id="nav-{{ $tab }}-tab"   role="tab" aria-controls="nav-{{ $tab }}" aria-selected="true">{{ $tabTitle }}</a>
             @endcan
         </div>
     </nav>
@@ -29,7 +29,7 @@
             @php
                 $tab = 'activity';
             @endphp
-            <div class="tab-pane fade" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
+            <div class="tab-pane fade show" id="{{ $tab }}" role="tabpanel" aria-labelledby="nav-{{ $tab }}-tab">
                 @include("pages.performance.manager.{$tab}.index")
             </div>
         @endcan

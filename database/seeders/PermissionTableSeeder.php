@@ -277,12 +277,6 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'expense-category-create', 'title' => 'Create', 'group_name' => 'Expense category'],
             ['name' => 'expense-category-edit', 'title' => 'Edit', 'group_name' => 'Expense category'],
             ['name' => 'expense-category-delete', 'title' => 'Delete', 'group_name' => 'Expense category'],
-            // Performance Checklist
-            ['name' => 'performance-review-list', 'title' => 'View Performance Review List', 'group_name' => 'Performance'],
-            ['name' => 'performance-review-create', 'title' => 'Schedule New Review', 'group_name' => 'Performance'],
-            ['name' => 'performance-review-edit', 'title' => 'Edit Schedule', 'group_name' => 'Performance'],
-            ['name' => 'performance-review-delete', 'title' => 'Delete Schedule', 'group_name' => 'Performance'],
-            ['name' => 'performance-review-archive', 'title' => 'Can Archive Schedules?', 'group_name' => 'Performance'],
             // Performance Activity Report
             ['name' => 'performance-activity-list', 'title' => 'View Performance Activities', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-own-list', 'title' => 'View Own Performance Activities', 'group_name' => 'Performance -> Activity Report'],
@@ -292,7 +286,18 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'performance-activity-rating', 'title' => 'Rate Activity Report?', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-remind', 'title' => 'Send Reminder Notification?', 'group_name' => 'Performance -> Activity Report'],
             ['name' => 'performance-activity-notification-after-rating', 'title' => 'Receive notification after rating?', 'group_name' => 'Performance -> Activity Report'],
-
+            // Performance Review
+            ['name' => 'performance-review-list', 'title' => 'View Reviews', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-create', 'title' => 'Create Review Cycle', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-edit', 'title' => 'Edit Cycle?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-delete', 'title' => 'Delete Cycle?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-archive', 'title' => 'Can Archive Review?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-own-list', 'title' => 'View Own Reviews', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-create-goals', 'title' => 'Create Review Goals', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-preparation-notification', 'title' => 'Get Email Notification for Preparation?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-process-notification', 'title' => 'Get Email Notification for Process Start?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-assessment-notification', 'title' => 'Get Email Notification for Assessment?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-reminder-notification', 'title' => 'Get Reminder Email Notification?', 'group_name' => 'Performance -> Review'],
         ];
 
         foreach ($permissions as $permission) {

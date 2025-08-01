@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class ReviewFeedback extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'review_id',
+        'reviewer_id',
+        'source'
+    ];
+
+    protected $appends = ['uuid'];
+
+    public function getUuidAttribute()
+    {
+        return $this->attributes['uuid'];
+    }
+
+    public function review(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceReview::class, 'review_id');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'reviewer_id', 'id');
+    }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(PerformanceRating::class);
+    }
+
+    public function scopeBySource($query, $source)
+    {
+        return $query->where('source', $source);
+    }
+
+    public function scopeSelfAssessment($query)
+    {
+        return $query->where('source', 'self');
+    }
+
+    public function scopeManagerFeedback($query)
+    {
+        return $query->where('source', 'manager');
+    }
+
+    public function scopePeerFeedback($query)
+    {
+        return $query->where('source', 'peer');
+    }
+
+    public function getSourceDisplayName()
+    {
+        return match($this->source) {
+            'self' => 'Self Assessment',
+            'manager' => 'Manager Assessment',
+            'peer' => 'Peer Feedback',
+            'direct-report' => 'Direct Report Feedback',
+            'internal-customer' => 'Internal Customer Feedback',
+            default => ucwords(str_replace('-', ' ', $this->source))
+        };
+    }
+
+    public function getAverageRating()
+    {
+        return $this->ratings()->avg('rating');
+    }
+
+    public function getRatingByCategory($category)
+    {
+        return $this->ratings()->where('category', $category)->first();
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            if (empty($model->uuid)) {
+                $model->uuid = (string) Str::uuid();
+            }
+        });
+
+        static::updating(function ($model) {
+            $userId = Auth::check() ? Auth::id() : 0;
+
+            foreach ($model->getDirty() as $column => $newValue) {
+                $oldValue = $model->getOriginal($column);
+                if ($oldValue != $newValue) {
+                    DB::table('logs_history')->insert([
+                        'action_type' => 'Update',
+                        'table_name' => $model->getTable(),
+                        'column_name' => $column,
+                        'old_value' => $oldValue,
+                        'new_value' => $newValue,
+                        'user_id' => $userId,
+                        'record_id' => $model->getKey(),
+                        'changed_at' => now()
+                    ]);
+                }
+            }
+        });
+
+        static::created(function ($model) {
+            $userId = Auth::check() ? Auth::id() : 0;
+
+            DB::table('logs_history')->insert([
+                'action_type' => 'Insert',
+                'table_name' => $model->getTable(),
+                'column_name' => 'all',
+                'old_value' => null,
+                'new_value' => json_encode($model->attributesToArray()),
+                'user_id' => $userId,
+                'record_id' => $model->getKey(),
+                'changed_at' => now()
+            ]);
+        });
+    }
+}

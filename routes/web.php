@@ -16,6 +16,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeePerformanceController;
+use App\Http\Controllers\EmployeePerformanceReviewController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpensesController;
@@ -702,6 +703,22 @@ Route::group([
     Route::get('/activity/reminder/{activity_id}/{employee_id}/', [EmployeePerformanceController::class , 'reminder'])->name('performance.activity.send.reminder');
 
 
+    Route::group([
+        'prefix' => 'reviews',
+    ], function ($router) {
+        Route::get('/', [EmployeePerformanceReviewController::class , 'index'])->name('performances.review.home');
+        Route::group([
+            'prefix' => 'review',
+        ], function ($router) {
+            Route::post('/', [EmployeePerformanceReviewController::class , 'submitCycle'])->name('performance.review.submit');
+            Route::get('/data', [EmployeePerformanceReviewController::class , 'getActivities'])->name('performance.review.data');
+            Route::get('/create', [EmployeePerformanceReviewController::class , 'create'])->name('performance.review.create');
+            Route::get('/{id}/edit', [EmployeePerformanceReviewController::class , 'edit'])->name('performance.review.edit');
+            Route::get('/manager/data', [EmployeePerformanceReviewController::class , 'getManagerActivities'])->name('performance.review.manager.data');
+            Route::get('/reminder/{activity_id}/{employee_id}/', [EmployeePerformanceReviewController::class , 'reminder'])->name('performance.review.send.reminder');
+        });
+
+    });
 });
 
 
