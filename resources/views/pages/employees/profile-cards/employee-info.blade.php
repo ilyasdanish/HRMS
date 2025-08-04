@@ -25,7 +25,7 @@
     </div>
     <div class="row align-items-center mb-2">
         <div class="col-4 fw-semibold">
-            Date of Join
+            Date of Joining
         </div>
         <div class="col-8">{{ date('jS M Y', strtotime($currentEmployee->joining_date)) ?? 'N/A'  }}</div>
     </div>
@@ -38,7 +38,7 @@
     @if( $currentEmployee && !empty($currentEmployee->report_to) )
         <div class="row align-items-center mb-2">
             <div class="col-4 fw-semibold">
-                Report To
+                Reporting Manager
             </div>
             <div class="col-8">{{ $currentEmployee->reportEmployee->full_name ?? '' }}</div>
         </div>

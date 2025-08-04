@@ -57,6 +57,7 @@
                         <div class="card-body collapse show" id="employeeBasicInfo">
                             @include('pages.employees.profile-cards.basic-info')
                         </div>
+                        @include('pages.employees.profile-cards.edit-basic-info')
                     </div>
                     <div class="card mb-4">
                         <div class="card-header d-flex align-items-center justify-content-between">
@@ -76,6 +77,7 @@
                         <div class="card-body collapse " id="employeeBankInfo">
                             @include('pages.employees.profile-cards.bank-info')
                         </div>
+                        @include('pages.employees.profile-cards.edit-bank-info')
                     </div>
                     <div class="card mb-4">
                         <div class="card-header d-flex align-items-center justify-content-between">
@@ -95,6 +97,7 @@
                         <div class="card-body collapse " id="emergenctContactInfo">
                             @include('pages.employees.profile-cards.emergency-contact')
                         </div>
+                        @include('pages.employees.profile-cards.edit-emergency-contact')
                     </div>
                 </div>
 
