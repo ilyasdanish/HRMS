@@ -154,7 +154,8 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <a href="{{ route('payroll.salary.payslip', [$payslip->uuid]) }}"  class="btn btn-primary w-100 mb-2 btn-lg download-payslip"><i class="fa fa-download"></i> {{ date('F Y', strtotime($payslip->name ?? now())) }} Payslip</a>
+                    <a href="{{ route('payroll.salary.payslip', [$payslip->uuid]) }}"  class="btn btn-primary w-100 mb-2 btn-lg download-payslip">
+                        <i class="fa fa-download"></i> {{ date('F Y', strtotime($payslip->name ?? now())) }} Payslip</a>
                     <div class="card2">
                         <table id="dataTable" class="table nowrap table-hover  align-middle dataTable no-footer">
                             <thead class="table-light">
@@ -200,7 +201,7 @@
                 <div class="col-12">
                     <a href="#" class="btn btn-primary me-2"><i class="fa fa-file"></i> Request Salary Certificate</a>
                     <a href="#"  data-bs-toggle="modal" data-bs-target="#gratuityModal" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Gratuity Balance</a>
-                    <a href="#" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Employment Verification Latter</a>
+                    <a href="#" class="btn btn-primary me-2"><i class="fa fa-clock"></i> View Employment Verification Letter</a>
                 </div>
             </div>
 
