@@ -714,8 +714,9 @@ Route::group([
             Route::get('/data', [EmployeePerformanceReviewController::class , 'getActivities'])->name('performance.review.data');
             Route::get('/create', [EmployeePerformanceReviewController::class , 'create'])->name('performance.review.create');
             Route::get('/{id}/edit', [EmployeePerformanceReviewController::class , 'edit'])->name('performance.review.edit');
-            Route::get('/manager/data', [EmployeePerformanceReviewController::class , 'getManagerActivities'])->name('performance.review.manager.data');
+            Route::get('/manager/data', [EmployeePerformanceReviewController::class , 'getManagerReviews'])->name('performance.review.manager.data');
             Route::get('/reminder/{activity_id}/{employee_id}/', [EmployeePerformanceReviewController::class , 'reminder'])->name('performance.review.send.reminder');
+            Route::delete('/delete/{id}', [EmployeePerformanceReviewController::class, 'destroy'])->name('performance.review.destroy');
         });
 
     });

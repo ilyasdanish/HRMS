@@ -33,12 +33,12 @@ class PerformanceReview extends Model
         'is_archived' => 'boolean',
     ];
 
-    protected $appends = ['uuid', 'status'];
+    protected $appends = ['status', 'status_class'];
 
-    public function getUuidAttribute()
-    {
-        return $this->attributes['uuid'];
-    }
+//    public function getUuidAttribute()
+//    {
+//        return $this->attributes['uuid'];
+//    }
 
     public function employee(): BelongsTo
     {
@@ -109,6 +109,16 @@ class PerformanceReview extends Model
             'urgent' => 'Urgent Review',
             default => ucwords(str_replace('-', ' ', $this->type))
         };
+    }
+
+    public function getTypes()
+    {
+        return [
+            'probation' => 'Probation Review',
+            'mid-year' => 'Mid-Year Review',
+            'annual' => 'Annual Review',
+            'urgent' => 'Urgent Review'
+        ];
     }
 
     public function getPhaseDisplayName()
@@ -230,6 +240,19 @@ class PerformanceReview extends Model
         return 'ongoing';
     }
 
+    public function getStatusClassAttribute()
+    {
+        if ($this->phase === 'finished') {
+            return 'success';
+        }
+
+        if ($this->phase_due_date && now()->greaterThan($this->phase_due_date)) {
+            return 'danger';
+        }
+
+        return 'warning';
+    }
+
     /**
      * Move review to a new phase with optional due date.
      */
@@ -254,36 +277,38 @@ class PerformanceReview extends Model
         });
 
         static::updating(function ($model) {
-            $userId = Auth::check() ? Auth::id() : 0;
+            $userId = Auth::check() ? Auth::id() : null;
 
             foreach ($model->getDirty() as $column => $newValue) {
                 $oldValue = $model->getOriginal($column);
                 if ($oldValue != $newValue) {
-                    DB::table('logs_history')->insert([
+                    DB::table('change_logs')->insert([
                         'action_type' => 'Update',
                         'table_name' => $model->getTable(),
                         'column_name' => $column,
                         'old_value' => $oldValue,
                         'new_value' => $newValue,
                         'user_id' => $userId,
-                        'record_id' => $model->getKey(),
+                        'record_id' => $model->getKey(), // Primary key of the modified record
                         'changed_at' => now()
                     ]);
                 }
             }
         });
 
+        // Event for insertions
         static::created(function ($model) {
-            $userId = Auth::check() ? Auth::id() : 0;
+            $userId = Auth::check() ? Auth::id() : null;
 
-            DB::table('logs_history')->insert([
+            // Log the creation of a new record
+            DB::table('change_logs')->insert([
                 'action_type' => 'Insert',
                 'table_name' => $model->getTable(),
                 'column_name' => 'all',
                 'old_value' => null,
-                'new_value' => json_encode($model->attributesToArray()),
+                'new_value' => json_encode($model->attributesToArray()), // Log the new record data
                 'user_id' => $userId,
-                'record_id' => $model->getKey(),
+                'record_id' => $model->getKey(), // Record ID will be available after the record is created
                 'changed_at' => now()
             ]);
         });

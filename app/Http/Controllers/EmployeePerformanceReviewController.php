@@ -17,6 +17,7 @@ use App\Models\Employee;
 use App\Models\EmployeeMeta;
 use App\Models\PerformanceReview;
 use App\Models\Region;
+use App\Models\ReviewFeedback;
 use App\Models\SignedDocuments;
 use App\Models\User;
 use Carbon\Carbon;
@@ -44,7 +45,7 @@ class EmployeePerformanceReviewController extends Controller
 
     const REMINDER_PERMISSION = self::PERMISSION_NAME . '-remind';
 
-
+    const CREATE_GOALS_PERMISSION = self::CREATE_PERMISSION . '-goals';
 
     /**
      * @var
@@ -56,6 +57,11 @@ class EmployeePerformanceReviewController extends Controller
      */
     protected string $routeName;
 
+    /**
+     * @var PerformanceReview
+     */
+    protected PerformanceReview $_dbModel;
+
     protected EmployeeServices $employeeServices;
 
     protected PublicFunctions $publicFunctions;
@@ -64,7 +70,7 @@ class EmployeePerformanceReviewController extends Controller
      *
      * @return void
      */
-    public function __construct(EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
+    public function __construct(PerformanceReview $review, EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
     {
         $this->middleware('auth');
 
@@ -82,6 +88,7 @@ class EmployeePerformanceReviewController extends Controller
         $this->employeeServices = $employeeServices;
         $this->publicFunctions = $publicFunctions;
         $this->routeName = self::ROUTE_NAME;
+        $this->_dbModel = $review;
     }
 
     /**
@@ -104,14 +111,25 @@ class EmployeePerformanceReviewController extends Controller
 
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();
 
+
+        $employees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
+
+
+        $types = $this->_dbModel->getTypes();
+
+        $row = null;
+
         return view($pageView,
             compact(
                 'pageTitle',
                 'pageDescription',
                 'currentRegion',
+                'employees',
                 'isAdmin',
                 'statuses',
-                'regions'
+                'regions',
+                'row',
+                'types'
             )
         );
     }
@@ -333,7 +351,7 @@ class EmployeePerformanceReviewController extends Controller
         }
     }
 
-    public function getManagerActivities(Request $request)
+    public function getManagerReviews(Request $request)
     {
         Log::info('Reached controller');
         try {
@@ -382,35 +400,78 @@ class EmployeePerformanceReviewController extends Controller
                     return $row->employee->full_name;
                 })
                 ->addColumn('review_process', function ($row) {
-                    $start = Carbon::parse($row->start_date);
-                    $end = Carbon::parse($row->end_date);
-                    return date('M Y', $start) . ' - ' . date('M Y', $end);
+                    return date('M Y', strtotime($row->start_date)) . ' - ' . date('M Y', strtotime($row->end_date));
                 })
 
                 ->addColumn('phase', function ($row) {
                    return $row->getPhaseDisplayName();
                 })
 
-                ->addColumn('phase', function ($row) {
+                ->addColumn('phase_due_date', function ($row) {
                     $dueDate = Carbon::parse($row->phase_due_date);
-                    return $dueDate->toDateString();
+                    return $dueDate->toFormattedDateString();
                 })
 
                 ->addColumn('status', function ($row) {
-                    return $row->status;
+                    return '<span class="border border-' . $row->statusClass . ' fs-10 text-' . $row->statusClass . ' rounded px-2 py-1 text-uppercase">' . $row->status . '</span>';
                 })
-                ->addColumn('action', function ($row) {
+                ->addColumn('action', function ($row) use($user){
                     $actions = '';
-//                    $now = now();
-//                    $start = Carbon::parse($row->start_date);
-//                    $end = Carbon::parse($row->end_date);
-//                    if(!$now->lt($start)) {
-//                        $actions .= '<a href="' . route("{$this->routeName}.details", $row->uuid) . '"
-//                            class="btn btn-primary-soft btn-sm me-1"
-//                            data-bs-toggle="tooltip" title="View details">
-//                            <i class="fa fa-user"></i>
-//                        </a>';
-//                    }
+                    $feedbacks = $row->feedbacks;
+                    $peer_ids = $feedbacks->where('source', 'peer')->pluck('reviewer_id')->toArray();
+                    $direct_ids = $feedbacks->where('source', 'direct-report')->pluck('reviewer_id')->toArray();
+                    $manager_id = $feedbacks->where('source', 'manager')->pluck('reviewer_id')->toArray();
+                    $internal_ids = $feedbacks->where('source', 'internal-customer')->pluck('reviewer_id')->toArray();
+
+                    $dataPeerIds = json_encode($peer_ids);
+                    $dataDirectIds = json_encode($direct_ids);
+                    $dataInternalIds = json_encode($internal_ids);
+                    $dataManagerId = json_encode($manager_id);
+
+                    if ($user->can(self::EDIT_PERMISSION)) {
+                        $actions .= '<a href="' . route("{$this->routeName}.create", $row->uuid) . '"
+                                    class="btn btn-primary-soft btn-sm me-1"
+                                    data-bs-toggle="modal" data-bs-target="#addEditReviewFormModal"
+                                    data-bs-row-id="' . e($row->uuid) . '"
+                                    data-bs-employee="' . e($row->employee_id) . '"
+                                    data-bs-peer_ids="' . e($dataPeerIds) . '"
+                                    data-bs-direct_ids="' . e($dataDirectIds) . '"
+                                    data-bs-internal_ids="' . e($dataInternalIds) . '"
+                                    data-bs-manager="' . e($dataManagerId) . '"
+                                    data-bs-from="' . e(date('Y-m-d', strtotime($row->start_date))) . '"
+                                    data-bs-to="' . e(date('Y-m-d', strtotime($row->end_date))) . '"
+                                    data-bs-type="' . e($row->type) . '">
+                                    <i class="fa fa-edit" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Edit cycle" data-bs-original-title="Edit cycle"></i>
+                                </a>';
+                    }
+
+                    if ($user->can(self::CREATE_GOALS_PERMISSION)) {
+                        $actions .= '<a href="' . route("{$this->routeName}.create", $row->uuid) . '"
+                                    class="btn btn-primary-soft btn-sm me-1"
+                                    data-bs-toggle="modal" data-bs-target="#addEditReviewFormModal"
+                                    data-bs-row-id="' . e($row->uuid) . '"
+                                    data-bs-employee="' . e($row->employee_id) . '"
+                                    data-bs-peer_ids="' . e($dataPeerIds) . '"
+                                    data-bs-direct_ids="' . e($dataDirectIds) . '"
+                                    data-bs-internal_ids="' . e($dataInternalIds) . '"
+                                    data-bs-manager="' . e($dataManagerId) . '"
+                                    data-bs-from="' . e(date('Y-m-d', strtotime($row->start_date))) . '"
+                                    data-bs-to="' . e(date('Y-m-d', strtotime($row->end_date))) . '"
+                                    data-bs-type="' . e($row->type) . '">
+                                    <i class="fa fa-edit" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Edit cycle" data-bs-original-title="Edit cycle"></i>
+                                </a>';
+                    }
+
+                    if ($user->can(self::DELETE_PERMISSION)) {
+                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->id) . '"
+                        data-csrf="' . csrf_token() . '"
+                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Delete ' . e($row->name) . '">
+                    <i class="fa fa-trash"></i>
+                </button>';
+                    }
 
                     return $actions;
                 })
@@ -498,37 +559,228 @@ class EmployeePerformanceReviewController extends Controller
         );
     }
 
-    public function saveSectionData(Request $request)
+
+
+    public function submitCycle(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'tasks' => 'required|array|min:1',
-            'tasks.*.title' => 'required|string|max:255',
-            'tasks.*.menu_order' => 'nullable|integer',
-            'assignment_id' => 'required|exists:activity_user_assignments,id',
-        ]);
+        try {
+            $validated = $request->validate([
+                'employee_id' => 'required|uuid|exists:employees,id',
+                'type' => 'required|in:probation,mid-year,annual,urgent',
+                'start_date' => 'required|date',
+                'end_date' => 'required|date|after_or_equal:start_date',
+                'manager_id' => 'required|uuid|exists:employees,id',
+                'peer_ids' => 'required|array|min:2',
+                'peer_ids.*' => 'uuid|exists:employees,id',
+                'direct_report_ids' => 'nullable|array',
+                'direct_report_ids.*' => 'uuid|exists:employees,id',
+                'internal_customer_ids' => 'required|array|min:1',
+                'internal_customer_ids.*' => 'uuid|exists:employees,id',
+                'row_id' => 'nullable|exists:performance_reviews,uuid', // For update case
+            ]);
 
-        $user = auth()->user();
+            // Extract row_id for update or null for new record
+            $rowId = $validated['row_id'] ?? null;
 
-        DB::transaction(function () use ($validated, $user) {
-            $section = ActivitySection::whereRaw('LOWER(title) = ?', [strtolower($validated['title'])])
-                ->where('user_id', $user->id)
-                ->where('assignment_id', $validated['assignment_id'])
-                ->first();
+            DB::transaction(function () use ($validated, $rowId) {
+                // If row_id is present, update the existing performance review
+                if ($rowId) {
+                    // Find the existing review record
+                    $review = PerformanceReview::where('uuid', $rowId)->firstOrFail();
 
-            if (! $section) {
-                $section = ActivitySection::create([
-                    'title' => $validated['title'],
-                    'user_id' => $user->id,
-                    'assignment_id' => $validated['assignment_id']
+                    // Update the review with new data
+                    $review->update([
+                        'employee_id' => $validated['employee_id'],
+                        'type' => $validated['type'],
+                        'start_date' => $validated['start_date'],
+                        'end_date' => $validated['end_date'],
+                    ]);
+                } else {
+                    // Create new performance review
+                    $review = PerformanceReview::create([
+                        'uuid' => Str::uuid(),
+                        'employee_id' => $validated['employee_id'],
+                        'type' => $validated['type'],
+                        'start_date' => $validated['start_date'],
+                        'end_date' => $validated['end_date'],
+                        'phase' => 'preparation',
+                        'phase_due_date' => Carbon::parse($validated['start_date'])->addWeeks(2),
+                    ]);
+                }
+
+                // Handle ReviewFeedback creation/updating/removal
+                // First, retrieve all existing feedback for this review
+                $existingFeedback = ReviewFeedback::where('review_id', $review->id)->get();
+
+                // Handle Manager Feedback
+                if(!empty($validated['manager_id'])) {
+                    // First, check for any peer IDs that were removed
+                    $existingManagerIds = $existingFeedback->where('source', 'manager')->pluck('reviewer_id')->toArray();
+
+                    // Remove feedback for Manager that are no longer in the input
+                    foreach ($existingManagerIds as $existingManagerId) {
+                        if ($existingManagerId != $validated['manager_id']) {
+                            $feedbackToRemove = $existingFeedback->firstWhere('reviewer_id', $existingManagerId);
+                            if ($feedbackToRemove) {
+                                $feedbackToRemove->delete();
+                            }
+                        }
+                    }
+                    $this->handleFeedback(
+                        $validated, // Pass the validated data
+                        $existingFeedback,
+                        $validated['manager_id'],
+                        'manager',
+                        'manager_id',
+                        $review
+                    );
+                }
+
+                // Handle Peer Feedback
+                if(!empty($validated['peer_ids'])) {
+                    // First, check for any peer IDs that were removed
+                    $existingPeerIds = $existingFeedback->where('source', 'peer')->pluck('reviewer_id')->toArray();
+
+                    // Remove feedback for peer IDs that are no longer in the input
+                    foreach ($existingPeerIds as $existingPeerId) {
+                        if (!in_array($existingPeerId, $validated['peer_ids'])) {
+                            $feedbackToRemove = $existingFeedback->firstWhere('reviewer_id', $existingPeerId);
+                            if ($feedbackToRemove) {
+                                $feedbackToRemove->delete();
+                            }
+                        }
+                    }
+
+
+                    foreach ($validated['peer_ids'] as $peerId) {
+                        $this->handleFeedback(
+                            $validated, // Pass the validated data
+                            $existingFeedback,
+                            $peerId,
+                            'peer',
+                            'peer_ids',
+                            $review
+                        );
+                    }
+                }
+
+                // Handle Direct Report Feedback
+                if(!empty($validated['direct_report_ids'])) {
+                    // First, check for any peer IDs that were removed
+                    $existingDirectIds = $existingFeedback->where('source', 'direct-report')->pluck('reviewer_id')->toArray();
+
+                    // Remove feedback for Direct IDs that are no longer in the input
+                    foreach ($existingDirectIds as $existingDirectId) {
+                        if (!in_array($existingDirectId, $validated['direct_report_ids'])) {
+                            $feedbackToRemove = $existingFeedback->firstWhere('reviewer_id', $existingDirectId);
+                            if ($feedbackToRemove) {
+                                $feedbackToRemove->delete();
+                            }
+                        }
+                    }
+
+                    foreach ($validated['direct_report_ids'] as $drId) {
+                        $this->handleFeedback(
+                            $validated, // Pass the validated data
+                            $existingFeedback,
+                            $drId,
+                            'direct-report',
+                            'direct_report_ids',
+                            $review
+                        );
+                    }
+                }
+
+                // Handle Internal Customer Feedback
+                if(!empty($validated['internal_customer_ids'])) {
+                    // First, check for any Internal IDs that were removed
+                    $existingInternalIds = $existingFeedback->where('source', 'internal-customer')->pluck('reviewer_id')->toArray();
+
+                    // Remove feedback for peer IDs that are no longer in the input
+                    foreach ($existingInternalIds as $existingInternalId) {
+                        if (!in_array($existingInternalId, $validated['internal_customer_ids'])) {
+                            $feedbackToRemove = $existingFeedback->firstWhere('reviewer_id', $existingInternalId);
+                            if ($feedbackToRemove) {
+                                $feedbackToRemove->delete();
+                            }
+                        }
+                    }
+                    foreach ($validated['internal_customer_ids'] as $customerId) {
+                        $this->handleFeedback(
+                            $validated, // Pass the validated data
+                            $existingFeedback,
+                            $customerId,
+                            'internal-customer',
+                            'internal_customer_ids',
+                            $review
+                        );
+                    }
+                }
+            });
+
+            // Return appropriate response
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $rowId ? "Performance review cycle updated successfully." : 'Performance review cycle created successfully.',
                 ]);
+            } else {
+                return redirect()->route('performances.review.home')
+                    ->with('success', $rowId ? 'Performance review cycle updated successfully.' : 'Performance review cycle created successfully.');
             }
 
-            $this->syncSectionTasks($section, $validated['tasks'], $user);
-        });
+        } catch (\Exception $exception) {
+            // Log the exception with more context
+            \Log::error('Error in performance review cycle: ' . $exception->getMessage(), [
+                'request_data' => $request->all(),
+                'exception' => $exception,
+                'error_location' => 'submitCycle',
+            ]);
 
-        return redirect()->back()->with('success', 'Section saved successfully');
+            // Error response
+            if ($request->ajax()) {
+                return response()->json([
+                    'error' => true,
+                    'message' => 'There was an issue saving the record. Please try again.',
+                ], 500);
+            } else {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'There was an issue saving the record. Please try again.');
+            }
+        }
     }
+
+    private function handleFeedback($validated, $existingFeedback, $reviewerId, $source, $input, $review)
+    {
+        // Check if the feedback already exists for this reviewer and source
+        $existing = $existingFeedback->firstWhere('reviewer_id', $reviewerId);
+
+        // Convert input reviewers to an array for easier comparison
+        $inputReviewers = is_array($validated[$input]) ? $validated[$input] : [$validated[$input]];
+
+        if ($existing) {
+            // If feedback is not in the input, remove it
+            if (!in_array($reviewerId, $inputReviewers)) {
+                // If reviewer is not in the current input, delete their feedback
+                $existing->delete();
+            }
+        } else {
+            // If feedback doesn't exist in the database, create new feedback
+            if (in_array($reviewerId, $inputReviewers)) {
+                // If reviewer is in the input, create new feedback
+                ReviewFeedback::create([
+                    'uuid' => Str::uuid(),
+                    'review_id' => $review->id,
+                    'reviewer_id' => $reviewerId,
+                    'source' => $source,
+                ]);
+            }
+        }
+    }
+
+
+
 
     public function updateSectionData($uuid, Request $request)
     {

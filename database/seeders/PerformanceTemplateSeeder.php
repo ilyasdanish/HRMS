@@ -64,6 +64,9 @@ class PerformanceTemplateSeeder extends Seeder
         $this->createCompanyValuesCategory($selfAssessmentTemplate);
         $this->createCompanyValuesCategory($managerAssessmentTemplate);
 
+        $this->createLeadershipBehaviorsCategory($selfAssessmentTemplate);
+        $this->createLeadershipBehaviorsCategory($managerAssessmentTemplate);
+
         // Simplified categories for peer and customer feedback
         $this->createPeerFeedbackCategories($peerFeedbackTemplate);
         $this->createCustomerFeedbackCategories($customerFeedbackTemplate);
@@ -167,6 +170,63 @@ class PerformanceTemplateSeeder extends Seeder
                 'sort_order' => 5
             ]
         ];
+
+        foreach ($criteria as $criteriaData) {
+            ReviewTemplateCriteria::create([
+                'category_id' => $category->id,
+                'criteria_name' => $criteriaData['criteria_name'],
+                'criteria_description' => $criteriaData['criteria_description'],
+                'rating_scale_description' => $criteriaData['rating_scale_description'],
+                'sort_order' => $criteriaData['sort_order'],
+                'is_required' => true,
+                'allows_comments' => true
+            ]);
+        }
+    }
+
+    private function createLeadershipBehaviorsCategory($template)
+    {
+        $category = ReviewTemplateCategory::create([
+            'template_id' => $template->id,
+            'category_name' => 'Leadership Behaviors',
+            'category_description' => 'Assessment of leadership conduct and interpersonal skills',
+            'sort_order' => 2,
+            'is_required' => false
+        ]);
+
+        $criteria = [
+            [
+                'criteria_name' => 'Team management',
+                'criteria_description' => 'Effectively leads and motivates a team, fostering collaboration and clear communication among team members.',
+                'rating_scale_description' => '1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations, 4=Exceeds Expectations, 5=Outstanding',
+                'sort_order' => 1
+            ],
+            [
+                'criteria_name' => 'Decision making',
+                'criteria_description' => 'Makes informed and timely decisions, considering both short-term and long-term impacts, and involves the team when appropriate.',
+                'rating_scale_description' => '1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations, 4=Exceeds Expectations, 5=Outstanding',
+                'sort_order' => 2
+            ],
+            [
+                'criteria_name' => 'Delegation',
+                'criteria_description' => 'Delegates tasks effectively, ensuring resources are utilized efficiently and the team is empowered to take ownership of their responsibilities.',
+                'rating_scale_description' => '1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations, 4=Exceeds Expectations, 5=Outstanding',
+                'sort_order' => 3
+            ],
+            [
+                'criteria_name' => 'Development of Others',
+                'criteria_description' => 'Supports the growth and development of team members, providing guidance, feedback, and opportunities for professional advancement.',
+                'rating_scale_description' => '1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations, 4=Exceeds Expectations, 5=Outstanding',
+                'sort_order' => 4
+            ],
+            [
+                'criteria_name' => 'Strategic Thinking',
+                'criteria_description' => 'Demonstrates a forward-thinking approach by identifying opportunities for innovation and improvement, aligning actions with long-term goals.',
+                'rating_scale_description' => '1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations, 4=Exceeds Expectations, 5=Outstanding',
+                'sort_order' => 5
+            ]
+        ];
+
 
         foreach ($criteria as $criteriaData) {
             ReviewTemplateCriteria::create([

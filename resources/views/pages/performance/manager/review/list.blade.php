@@ -2,8 +2,14 @@
     <a class="btn btn-primary btn-sm text-white create-review"
        data-bs-toggle="modal" data-bs-target="#addEditReviewFormModal"
        data-bs-row-id=""
-       data-bs-name=""
-       data-bs-region_id="{{ $currentRegion }}"
+       data-bs-employee=""
+       data-bs-manager=""
+       data-bs-peer_ids=""
+       data-bs-direct_ids=""
+       data-bs-internal_ids=""
+       data-bs-from=""
+       data-bs-to=""
+       data-bs-type=""
        href="{{ route('performance.review.create') }}"
        style="display: none"
     >
@@ -12,7 +18,7 @@
 @endcan
 <div class="review-filters d-flex align-items-center" style="display: none; gap:10px;">
     <label class="form-label mb-0 pb-0">Filter by </label>
-    <input type="text" id="filter_by_range_review" class="form-control daterange" placeholder="Date Range"  style="max-width: 120px;" autocomplete="off">
+{{--    <input type="text" id="filter_by_range_review" class="form-control daterange" placeholder="Date Range"  style="max-width: 120px;" autocomplete="off">--}}
     @if( $regions  && $isAdmin)
         <select id="filter_by_region_review" class="form-select select2 basic-select2" placeholder="Region" style="max-width: 150px;" >
             <option value="" selected>Region</option>
@@ -28,7 +34,11 @@
         @endforeach
     </select>
 </div>
-<div class="border-0 border-start border-4 border-danger bg-danger p-4" style="--bs-bg-opacity: .1;"><i class="fa-solid fa-triangle-exclamation text-danger"></i> The review process runs for 8 weeks and has 6 phases with appropriate due dates.</div>
+@can( 'performance-review-create' )
+    <div class="border-0 border-start border-4 border-primary bg-primary p-4" style="--bs-bg-opacity: .1;">
+        <i class="fa-solid fa-triangle-exclamation text-primary"></i> Note: The review process runs for 8 weeks and has 6 phases with appropriate due dates.
+    </div>
+@endcan
 <table id="reviewsDataTable" class="table table-hover align-middle dataTable no-footer">
     <thead class="table-light">
     <tr>
@@ -42,10 +52,34 @@
     </tr>
     </thead>
 </table>
+
+<div class="modal fade" id="addEditReviewFormModal" tabindex="-1" aria-labelledby="addEditReviewFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('performance.review.submit') }}" enctype="multipart/form-data"  class="needs-validation">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addEditReviewFormModalLabel">Add/Edit Cycle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pb-0">
+                    @include('pages.performance.manager.review.form')
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light  me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-outline-primary">Create Review Cycle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <script>
 
     document.addEventListener('DOMContentLoaded', function () {
         jQuery(document).ready(function ($) {
+            let tableTitle = 'Employee Performance Review';
+            @can( 'performance-review-create' )
+                tableTitle = 'Review Cycles';
+            @endcan
 
             const reviewsDataTableEl = $('#reviewsDataTable');
             let dateRange = '';
@@ -59,7 +93,7 @@
                     topStart: {
                         div: {
                             className: 'h3 fs-16 mb-0',
-                            text: 'Review Cycles'
+                            text: tableTitle
                         }
                     },
                 },
@@ -68,12 +102,12 @@
                     data: function (d) {
                         d.region = $('#filter_by_region_review').val();
                         // d.status = $('#filter_by_status_review').val();
-                        d.date_range = dateRange;
+                       // d.date_range = dateRange;
                     }
                 },
                 columns: [
                     { data: 'employee', name: 'employee'},
-                    { data: 'type', name: 'type'},
+                    { data: 'type', name: 'type', className: 'text-capitalize'},
                     { data: 'review_process', name: 'review_process'},
                     { data: 'phase', name: 'phase'},
                     { data: 'phase_due_date', name: 'phase_due_date'},
@@ -184,6 +218,139 @@
                 // Redraw table after all filters applied
                 reviewsDataTable.draw();
             });
+
+            var addEditReviewFormModal = document.getElementById('addEditReviewFormModal')
+            addEditReviewFormModal.addEventListener('hidden.bs.modal', function () {
+                $(this).attr('aria-hidden', 'true');
+            });
+
+            addEditReviewFormModal.addEventListener('show.bs.modal', function (event) {
+                $(this).removeAttr('aria-hidden');
+                const $thisModel = event.target;
+                const submitButton = $thisModel.querySelector('button[type="submit"], input[type="submit"]');
+
+                const button = event.relatedTarget;
+                // Extract info from data attributes
+                const row_id = button.getAttribute('data-bs-row-id');
+                const employee = button.getAttribute('data-bs-employee');
+                const type = button.getAttribute('data-bs-type');
+                const from = button.getAttribute('data-bs-from');
+                const to = button.getAttribute('data-bs-to');
+                let manager = button.getAttribute('data-bs-manager');
+                let peer_ids = button.getAttribute('data-bs-peer_ids');
+                let direct_ids = button.getAttribute('data-bs-direct_ids');
+                let internal_ids = button.getAttribute('data-bs-internal_ids');
+
+                // Select modal elements
+                const modalBodyInputId = $thisModel.querySelector('input[name="row_id"]');
+                const modalBodyInputEmployee = $thisModel.querySelector('select[name="employee_id"]');
+                const modalBodyInputType = $thisModel.querySelector('select[name="type"]');
+                const modalBodyInputFrom = $thisModel.querySelector('input[name="start_date"]');
+                const modalBodyInputTo = $thisModel.querySelector('input[name="end_date"]');
+                const modalBodyInputManager = $thisModel.querySelector('select[name="manager_id"]');
+                const modalBodyInputPeer = $thisModel.querySelector('select[name="peer_ids[]"]');
+                const modalBodyInputDirect = $thisModel.querySelector('select[name="direct_report_ids[]"]');
+                const modalBodyInputInternal = $thisModel.querySelector('select[name="internal_customer_ids[]"]');
+
+                // Set input values
+                modalBodyInputId.value = row_id ?? "";
+                modalBodyInputEmployee.value = employee ?? "";
+                modalBodyInputType.value = type ?? "";
+                modalBodyInputFrom.value = from ?? "";
+                modalBodyInputTo.value = to ?? "";
+
+                // First, check if peer_ids is a valid string and parse it if necessary
+                peer_ids = peer_ids ? JSON.parse(peer_ids) : [];
+
+                direct_ids = direct_ids ? JSON.parse(direct_ids) : [];
+                internal_ids = internal_ids ? JSON.parse(internal_ids) : [];
+                manager = manager ? JSON.parse(manager) : [];
+
+                // Trigger change events for select2
+                $(modalBodyInputEmployee).trigger('change');
+                $(modalBodyInputType).trigger('change');
+
+                $(modalBodyInputPeer).val(peer_ids).trigger('change');
+                $(modalBodyInputDirect).val(direct_ids).trigger('change');
+                $(modalBodyInputInternal).val(internal_ids).trigger('change');
+                $(modalBodyInputManager).val(manager).trigger('change');
+
+                // Enable submit button
+                submitButton.disabled = false;
+
+                if(submitButton && row_id){
+                    submitButton.innerText = 'Update Review Cycle';
+                }else{
+                    submitButton.innerText = 'Create Review Cycle';
+                }
+
+
+            });
+
+
+
+            const employeeIdEl = document.getElementById("employee_id");
+            const managerEl = document.getElementById("manager_id");
+
+            $(employeeIdEl).on('select2:select', function (e) {
+                const selectedOption = e.params.data.element;
+                const reportTo = selectedOption.getAttribute('data-report-to');
+                if(reportTo != ''){
+                    managerEl.value = reportTo
+                }else{
+                    managerEl.value = '';
+                }
+
+                $(managerEl).trigger('change');
+            });
+
+            var reviewModalForm = addEditReviewFormModal.querySelector('form');
+
+            reviewModalForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const $thisForm = this;
+                const parentModel = $thisForm.closest('.modal');
+                const url = this.getAttribute('action');
+                const submitButton = $thisForm.querySelector('button[type="submit"], input[type="submit"]');
+
+                // Serialize the form data to an object
+                var formData = new FormData($thisForm);
+
+                var method = 'POST';
+
+                // Call the ajaxCall function with the data object
+                ajaxCall(formData, method, url)
+                    .done((response) => {
+                        $('html').removeClass('loader');
+                        if (response.success) {
+                            showToast(response.message, 'success');
+                            reviewsDataTable.ajax.reload();
+                            hideBootstrapModel(parentModel, 'hide');
+                            submitButton.disabled = false;
+                            $thisForm.reset();
+                            $thisForm.classList.remove('was-validated');
+                        } else {
+                            showToast(response.message, 'error');
+                            submitButton.disabled = false;
+                        }
+                    })
+                    .fail((xhr, status, error) => {
+                        $('html').removeClass('loader');
+                        if (xhr.status === 422) {
+                            // Validation error
+                            var errors = xhr.responseJSON.errors;
+                            for (var field in errors) {
+                                console.error('Error: ', errors[field].join(", "));
+                                showToast('Error: ' + errors[field].join(", "), 'error');
+                            }
+                        } else {
+                            console.error('Error: ', error);
+                            showToast('Something went wrong!', 'error');
+                        }
+                        submitButton.disabled = false;
+                    });
+            }); // form closed
+
         });
     });
 </script>
