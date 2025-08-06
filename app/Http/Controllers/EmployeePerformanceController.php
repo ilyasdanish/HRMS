@@ -103,7 +103,7 @@ class EmployeePerformanceController extends Controller
         }else{
             $pageTitle = 'Performance';
             $pageDescription = 'View your performance reviews form previous years and stay aligned with your growth goals.';
-            $pageView = 'pages.performance.employee.activities';
+            $pageView = 'pages.performance.employee.index';
         }
 
         return view($pageView,
