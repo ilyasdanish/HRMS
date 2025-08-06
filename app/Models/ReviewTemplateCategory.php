@@ -26,12 +26,6 @@ class ReviewTemplateCategory extends Model
         'is_required' => 'boolean',
     ];
 
-    protected $appends = ['uuid'];
-
-    public function getUuidAttribute()
-    {
-        return $this->attributes['uuid'];
-    }
 
     public function template(): BelongsTo
     {

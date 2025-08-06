@@ -18,7 +18,7 @@
                     @endif
                     <div class="text-left">
                         <h6 class="fw-medium mb-1 fs-16">Good Morning, {{ $currentEmployee->first_name ?? auth()->user()->name }}</h6>
-                        <h5 class="fs-12 text-muted">It's a lovely {{ date('D . d M, Y') }}</h5>
+                        <h5 class="fs-12 text-muted">It's a lovely {{ date('D • d M, Y') }}</h5>
                     </div>
                 </div>
 

@@ -27,12 +27,7 @@ class ReviewTemplate extends Model
         'is_default' => 'boolean',
     ];
 
-    protected $appends = ['uuid'];
 
-    public function getUuidAttribute()
-    {
-        return $this->attributes['uuid'];
-    }
 
     public function categories(): HasMany
     {
@@ -61,6 +56,7 @@ class ReviewTemplate extends Model
             'manager_assessment' => 'Manager Assessment',
             'peer_feedback' => 'Peer Feedback',
             'customer_feedback' => 'Customer Feedback',
+            'direct_feedback' => 'Direct Report Feedback',
             default => ucwords(str_replace('_', ' ', $this->type))
         };
     }
@@ -75,39 +71,6 @@ class ReviewTemplate extends Model
             }
         });
 
-        static::updating(function ($model) {
-            $userId = Auth::check() ? Auth::id() : 0;
 
-            foreach ($model->getDirty() as $column => $newValue) {
-                $oldValue = $model->getOriginal($column);
-                if ($oldValue != $newValue) {
-                    DB::table('logs_history')->insert([
-                        'action_type' => 'Update',
-                        'table_name' => $model->getTable(),
-                        'column_name' => $column,
-                        'old_value' => $oldValue,
-                        'new_value' => $newValue,
-                        'user_id' => $userId,
-                        'record_id' => $model->getKey(),
-                        'changed_at' => now()
-                    ]);
-                }
-            }
-        });
-
-        static::created(function ($model) {
-            $userId = Auth::check() ? Auth::id() : 0;
-
-            DB::table('logs_history')->insert([
-                'action_type' => 'Insert',
-                'table_name' => $model->getTable(),
-                'column_name' => 'all',
-                'old_value' => null,
-                'new_value' => json_encode($model->attributesToArray()),
-                'user_id' => $userId,
-                'record_id' => $model->getKey(),
-                'changed_at' => now()
-            ]);
-        });
     }
 }

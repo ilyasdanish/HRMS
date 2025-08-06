@@ -41,15 +41,15 @@
 @endcan
 <table id="reviewsDataTable" class="table table-hover align-middle dataTable no-footer">
     <thead class="table-light">
-    <tr>
-        <th>Employee</th>
-        <th>Type</th>
-        <th>Review process</th>
-        <th>Current phase</th>
-        <th>Phase Due Date</th>
-        <th>Status</th>
-        <th width="120px" class="text-center">Actions</th>
-    </tr>
+        <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Review process</th>
+            <th>Current phase</th>
+            <th>Phase Due Date</th>
+            <th>Status</th>
+            <th width="180px" class="text-center">Actions</th>
+        </tr>
     </thead>
 </table>
 
@@ -72,6 +72,43 @@
         </div>
     </div>
 </div>
+@can( 'performance-review-create-goals' )
+    <div class="modal fade" id="addEditGoalFormModal" tabindex="-1" aria-labelledby="addEditGoalFormModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('performance.review.goals.submit') }}" enctype="multipart/form-data"  class="needs-validation">
+                    <input type="hidden" name="performance_review_id">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addEditGoalFormModalLabel">Set Employee Goals</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pb-0">
+                        <div class="row">
+                            @for( $i= 0; $i < 5; $i++ )
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label for="goal-title-{{ $i }}" class="form-label">Goal #{{ $i + 1 }}</label>
+                                        <input type="text" name="goals[{{ $i }}][title]" id="goal-title-{{ $i }}" value="" placeholder="Edit text..." class="form-control  required-field" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label for="goal-target-{{ $i }}" class="form-label">Target</label>
+                                        <input type="text" name="goals[{{ $i }}][target_criteria]" id="goal-target-{{ $i }}" value="" placeholder="Edit text..." class="form-control  required-field" required>
+                                    </div>
+                                </div>
+                            @endfor
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light  me-2" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-outline-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endcan
 <script>
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -97,13 +134,26 @@
                         }
                     },
                 },
-                ajax: {
-                    url: '{{ route('performance.review.manager.data') }}',
-                    data: function (d) {
-                        d.region = $('#filter_by_region_review').val();
-                        // d.status = $('#filter_by_status_review').val();
-                       // d.date_range = dateRange;
-                    }
+                ajax: function (data, callback, settings) {
+                    // Add custom filters directly to the data object
+                    data.region = $('#filter_by_region_review').val();
+                    // data.status = $('#filter_by_status_review').val();
+                    // data.date_range = dateRange;
+
+                    // Delay actual request by 1 second
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ route('performance.review.manager.data') }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
                 },
                 columns: [
                     { data: 'employee', name: 'employee'},
@@ -304,19 +354,51 @@
                 $(managerEl).trigger('change');
             });
 
-            var reviewModalForm = addEditReviewFormModal.querySelector('form');
 
+            var addEditGoalFormModal = document.getElementById('addEditGoalFormModal')
+            addEditGoalFormModal.addEventListener('hidden.bs.modal', function () {
+                $(this).attr('aria-hidden', 'true');
+            });
+
+            addEditGoalFormModal.addEventListener('show.bs.modal', function (event) {
+                $(this).removeAttr('aria-hidden');
+                const $thisModel = event.target;
+                const submitButton = $thisModel.querySelector('button[type="submit"], input[type="submit"]');
+
+                const button = event.relatedTarget;
+                // Extract info from data attributes
+                const review_id = button.getAttribute('data-bs-row-review_id');
+                // Select modal elements
+                const modalBodyInputId = $thisModel.querySelector('input[name="performance_review_id"]');
+
+
+                // Set input values
+                modalBodyInputId.value = review_id ?? "";
+                // Enable submit button
+                submitButton.disabled = false;
+
+            });
+
+            const reviewModalForm = addEditReviewFormModal.querySelector('form');
             reviewModalForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const $thisForm = this;
-                const parentModel = $thisForm.closest('.modal');
-                const url = this.getAttribute('action');
-                const submitButton = $thisForm.querySelector('button[type="submit"], input[type="submit"]');
+                submitForm(this);
+            });
+            const goalsModalForm = addEditGoalFormModal.querySelector('form');
+            goalsModalForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitForm(this);
+            });
+
+            function submitForm($form) {
+                const parentModel = $form.closest('.modal');
+                const url = $form.getAttribute('action');
+                const submitButton = $form.querySelector('button[type="submit"], input[type="submit"]');
 
                 // Serialize the form data to an object
-                var formData = new FormData($thisForm);
+                const formData = new FormData($form);
 
-                var method = 'POST';
+                const method = 'POST';
 
                 // Call the ajaxCall function with the data object
                 ajaxCall(formData, method, url)
@@ -327,8 +409,8 @@
                             reviewsDataTable.ajax.reload();
                             hideBootstrapModel(parentModel, 'hide');
                             submitButton.disabled = false;
-                            $thisForm.reset();
-                            $thisForm.classList.remove('was-validated');
+                            $form.reset();
+                            $form.classList.remove('was-validated');
                         } else {
                             showToast(response.message, 'error');
                             submitButton.disabled = false;
@@ -349,7 +431,7 @@
                         }
                         submitButton.disabled = false;
                     });
-            }); // form closed
+            }
 
         });
     });

@@ -23,6 +23,7 @@ class PerformanceReview extends Model
         'end_date',
         'phase',
         'phase_due_date',
+        'completion_date',
         'is_archived'
     ];
 

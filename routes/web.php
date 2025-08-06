@@ -711,12 +711,23 @@ Route::group([
             'prefix' => 'review',
         ], function ($router) {
             Route::post('/', [EmployeePerformanceReviewController::class , 'submitCycle'])->name('performance.review.submit');
-            Route::get('/data', [EmployeePerformanceReviewController::class , 'getActivities'])->name('performance.review.data');
+            Route::get('/data', [EmployeePerformanceReviewController::class , 'getMyReviews'])->name('performance.review.my.reviews');
+            Route::get('/feedbacks', [EmployeePerformanceReviewController::class , 'getFeedbacks'])->name('performance.review.feedbacks');
             Route::get('/create', [EmployeePerformanceReviewController::class , 'create'])->name('performance.review.create');
             Route::get('/{id}/edit', [EmployeePerformanceReviewController::class , 'edit'])->name('performance.review.edit');
             Route::get('/manager/data', [EmployeePerformanceReviewController::class , 'getManagerReviews'])->name('performance.review.manager.data');
             Route::get('/reminder/{activity_id}/{employee_id}/', [EmployeePerformanceReviewController::class , 'reminder'])->name('performance.review.send.reminder');
             Route::delete('/delete/{id}', [EmployeePerformanceReviewController::class, 'destroy'])->name('performance.review.destroy');
+
+            // Goals
+            Route::post('/goals', [EmployeePerformanceReviewController::class , 'submitGoals'])->name('performance.review.goals.submit');
+
+            // Assessment
+            Route::get('/assessment/{review_id}/type/{type}', [EmployeePerformanceReviewController::class , 'viewAssessment'])->name('performance.review.assessment');
+            Route::get('/assessment/{review_id}/report', [EmployeePerformanceReviewController::class , 'viewAssessmentReport'])->name('performance.review.assessment.report');
+
+            Route::post('/assessment/{review_id}/type/{type}', [EmployeePerformanceReviewController::class , 'submitAssessment'])->name('performance.review.assessment.submit');
+
         });
 
     });

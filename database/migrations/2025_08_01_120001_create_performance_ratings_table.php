@@ -22,7 +22,7 @@ return new class extends Migration
             $table->text('examples')->nullable()->comment('Specific examples supporting the rating');
             $table->text('improvement_suggestions')->nullable()->comment('Suggestions for improvement');
             $table->boolean('requires_development')->default(false)->comment('Flagged for development focus');
-            $table->enum('rating_type', ['self', 'manager', 'peer', 'direct_report', 'customer'])->comment('Type of rating source');
+            $table->enum('rating_type', ['self', 'manager', 'peer', 'direct-report', 'internal-customer'])->comment('Type of rating source');
             $table->timestamps();
 
             // Indexes for performance

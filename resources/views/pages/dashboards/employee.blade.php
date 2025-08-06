@@ -19,7 +19,7 @@
                     @endif
                     <div class="text-left">
                         <h6 class="fw-medium mb-1 fs-16">Good Morning, {{ $currentEmployee->first_name ?? auth()->user()->name }}</h6>
-                        <h5 class="fs-12 text-muted">It's a lovely {{ date('D . d M, Y') }}</h5>
+                        <h5 class="fs-12 text-muted">It's a lovely {{ date('D • d M, Y') }}</h5>
                     </div>
                 </div>
                 <div class="card border-0 bg-lighter p-2 d-flex flex-column text-center justify-content-center">
@@ -123,6 +123,7 @@
                     <div class="card border-0 bg-lighter p-2 d-flex flex-row text-center justify-content-center mb-3">
                         @php
                             $statusMessages = [
+                                'default' => 'You have no pending leave request <span class="text-warning mx-1">⌛</span>',
                                 'pending' => 'Your last leave request is <span class="text-warning mx-1">pending! ⌛</span>',
                                 'rejected' => 'Your last leave request is <span class="text-danger mx-1">rejected! ❌</span>',
                                 'approved' => 'Your last leave request is <span class="text-success mx-1">confirmed! 🎉</span>',
@@ -130,7 +131,7 @@
                             ];
                         @endphp
 
-                        {!! $statusMessages[$lastLeaveStatus] ?? '' !!}
+                        {!! $statusMessages[$lastLeaveStatus] ?? $statusMessages['default'] !!}
                     </div>
 
                 @endif

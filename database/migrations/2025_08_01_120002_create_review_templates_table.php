@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid()->unique();
             $table->string('name')->comment('Template name');
             $table->text('description')->nullable()->comment('Template description');
-            $table->enum('type', ['self_assessment', 'manager_assessment', 'peer_feedback', 'customer_feedback'])->comment('Template type');
+            $table->enum('type', ['self', 'manager', 'peer', 'internal-customer', 'direct-report'])->comment('Template type');
             $table->boolean('is_active')->default(true)->comment('Template is active/inactive');
             $table->boolean('is_default')->default(false)->comment('Default template for type');
             $table->integer('sort_order')->default(0)->comment('Display order');

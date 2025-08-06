@@ -19,7 +19,8 @@ class ReviewFeedback extends Model
     protected $fillable = [
         'review_id',
         'reviewer_id',
-        'source'
+        'source',
+        'status'
     ];
 
 //    protected $appends = ['uuid'];
@@ -31,7 +32,7 @@ class ReviewFeedback extends Model
 
     public function review(): BelongsTo
     {
-        return $this->belongsTo(PerformanceReview::class, 'review_id');
+        return $this->belongsTo(PerformanceReview::class, 'review_id')->orderByDesc('phase_due_date');
     }
 
     public function reviewer(): BelongsTo
@@ -42,6 +43,16 @@ class ReviewFeedback extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(PerformanceRating::class);
+    }
+
+    public function strengths(): HasMany
+    {
+        return $this->hasMany(PerformanceStrengths::class);
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(PerformanceQuestions::class);
     }
 
     public function scopeBySource($query, $source)
@@ -69,9 +80,9 @@ class ReviewFeedback extends Model
         return match($this->source) {
             'self' => 'Self Assessment',
             'manager' => 'Manager Assessment',
-            'peer' => 'Peer Feedback',
-            'direct-report' => 'Direct Report Feedback',
-            'internal-customer' => 'Internal Customer Feedback',
+            'peer' => 'Peer',
+            'direct-report' => 'Direct Report',
+            'internal-customer' => 'Internal Customer',
             default => ucwords(str_replace('-', ' ', $this->source))
         };
     }

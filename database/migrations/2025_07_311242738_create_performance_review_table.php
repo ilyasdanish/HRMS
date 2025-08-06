@@ -21,6 +21,7 @@ return new class extends Migration
             $table->date('end_date')->nullable();
             $table->enum('phase', ['preparation', 'self', 'manager', 'multi-source', 'review', 'sign-offs', 'finished'])->default('preparation');
             $table->date('phase_due_date')->nullable();
+            $table->date('completion_date')->nullable();
             $table->boolean('is_archived')->default(false);
             $table->timestamps();
         });
@@ -32,7 +33,7 @@ return new class extends Migration
             $table->uuid('reviewer_id')->comment('Foreign Key (references employees).');
             $table->foreign('reviewer_id')->references('id')->on('employees')->cascadeOnDelete();
             $table->enum('source', ['self', 'manager', 'peer', 'direct-report', 'internal-customer']);
-            $table->tinyInteger('status')->default(0);
+            $table->tinyInteger('status')->default(0)->comment('In Draft or Submitted');
             $table->timestamps();
         });
 

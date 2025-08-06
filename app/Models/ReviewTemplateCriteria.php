@@ -13,6 +13,8 @@ class ReviewTemplateCriteria extends Model
 {
     use HasFactory;
 
+    protected $table = 'review_template_criteria';
+
     protected $fillable = [
         'category_id',
         'criteria_name',
@@ -28,12 +30,7 @@ class ReviewTemplateCriteria extends Model
         'allows_comments' => 'boolean',
     ];
 
-    protected $appends = ['uuid'];
 
-    public function getUuidAttribute()
-    {
-        return $this->attributes['uuid'];
-    }
 
     public function category(): BelongsTo
     {
