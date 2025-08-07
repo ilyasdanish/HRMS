@@ -336,7 +336,7 @@ class PayrollController extends Controller
                         </a>';
                     }
 
-                    if (($isAdmin || $user->can($permissionDelete)) && !$row->status) {
+                    if ($isAdmin || (!$row->status && $user->can($permissionDelete))) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-danger-soft btn-sm me-1 delete-confirm"
