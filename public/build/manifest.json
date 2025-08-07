@@ -1,0 +1,241 @@
+{
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.ttf": {
+    "file": "assets/fa-brands-400-D1LuMI3I.ttf",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.ttf"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2": {
+    "file": "assets/fa-brands-400-D_cYUPeE.woff2",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.ttf": {
+    "file": "assets/fa-regular-400-DZaxPHgR.ttf",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.ttf"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.woff2": {
+    "file": "assets/fa-regular-400-BjRzuEpd.woff2",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.woff2"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.ttf": {
+    "file": "assets/fa-solid-900-D0aA9rwL.ttf",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.ttf"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2": {
+    "file": "assets/fa-solid-900-CTAAxXor.woff2",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.ttf": {
+    "file": "assets/fa-v4compatibility-CCth-dXg.ttf",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.ttf"
+  },
+  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2": {
+    "file": "assets/fa-v4compatibility-C9RhG_FT.woff2",
+    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
+  },
+  "node_modules/intl-tel-input/build/img/flags.webp": {
+    "file": "assets/flags-Cx4r8tdH.webp",
+    "src": "node_modules/intl-tel-input/build/img/flags.webp"
+  },
+  "node_modules/intl-tel-input/build/img/flags@2x.webp": {
+    "file": "assets/flags@2x-CiSx7kJd.webp",
+    "src": "node_modules/intl-tel-input/build/img/flags@2x.webp"
+  },
+  "node_modules/intl-tel-input/build/img/globe.webp": {
+    "file": "assets/globe-CKC-qWvL.webp",
+    "src": "node_modules/intl-tel-input/build/img/globe.webp"
+  },
+  "node_modules/intl-tel-input/build/img/globe@2x.webp": {
+    "file": "assets/globe@2x-CEs4Xftd.webp",
+    "src": "node_modules/intl-tel-input/build/img/globe@2x.webp"
+  },
+  "node_modules/intl-tel-input/build/js/utils.js": {
+    "file": "assets/utils-CMYHGhQo.js",
+    "name": "utils",
+    "src": "node_modules/intl-tel-input/build/js/utils.js",
+    "isDynamicEntry": true
+  },
+  "resources/fonts/revicons90c6.eot": {
+    "file": "assets/top-arrow-B_SY1GJM.png",
+    "src": "resources/images/top-arrow.png"
+  },
+  "resources/fonts/revicons90c6.svg": {
+    "file": "assets/top-arrow-B_SY1GJM.png",
+    "src": "resources/images/top-arrow.png"
+  },
+  "resources/fonts/revicons90c6.ttf": {
+    "file": "assets/top-arrow-B_SY1GJM.png",
+    "src": "resources/images/top-arrow.png"
+  },
+  "resources/fonts/revicons90c6.woff": {
+    "file": "assets/top-arrow-B_SY1GJM.png",
+    "src": "resources/images/top-arrow.png"
+  },
+  "resources/fonts/tabler-icons.ttf": {
+    "file": "assets/tabler-icons-DcaR-flY.ttf",
+    "src": "resources/fonts/tabler-icons.ttf"
+  },
+  "resources/fonts/tabler-icons.woff": {
+    "file": "assets/tabler-icons-CwiIh5K8.woff",
+    "src": "resources/fonts/tabler-icons.woff"
+  },
+  "resources/fonts/tabler-icons.woff2": {
+    "file": "assets/tabler-icons-CPJJKrpE.woff2",
+    "src": "resources/fonts/tabler-icons.woff2"
+  },
+  "resources/images/UAE-Company-Chart.png": {
+    "file": "assets/UAE-Company-Chart-BqKBcXUB.png",
+    "src": "resources/images/UAE-Company-Chart.png"
+  },
+  "resources/images/avatar.jpg": {
+    "file": "assets/avatar-Bn2kIzx0.jpg",
+    "src": "resources/images/avatar.jpg"
+  },
+  "resources/images/birthdays-banner.png": {
+    "file": "assets/birthdays-banner-pWK5vgbZ.png",
+    "src": "resources/images/birthdays-banner.png"
+  },
+  "resources/images/body-img.png": {
+    "file": "assets/body-img-CrSjC2Wq.png",
+    "src": "resources/images/body-img.png"
+  },
+  "resources/images/card-bg.png": {
+    "file": "assets/card-bg-DtwQk4nI.png",
+    "src": "resources/images/card-bg.png"
+  },
+  "resources/images/company_brochure-cover-hd.png": {
+    "file": "assets/company_brochure-thumb-DhdJsly-.png",
+    "src": "resources/images/company_brochure-thumb.png"
+  },
+  "resources/images/company_brochure-cover.png": {
+    "file": "assets/company_brochure-cover-C7IRJzVP.png",
+    "src": "resources/images/company_brochure-cover.png"
+  },
+  "resources/images/company_brochure-thumb.png": {
+    "file": "assets/company_brochure-thumb-DhdJsly-.png",
+    "src": "resources/images/company_brochure-thumb.png"
+  },
+  "resources/images/company_mission_vision-thumb.png": {
+    "file": "assets/company_mission_vision-thumb-wbmg1NWQ.png",
+    "src": "resources/images/company_mission_vision-thumb.png"
+  },
+  "resources/images/company_policies-thumb.png": {
+    "file": "assets/company_policies-thumb-DBfLsJe9.png",
+    "src": "resources/images/company_policies-thumb.png"
+  },
+  "resources/images/compensation_policy-thumb.png": {
+    "file": "assets/compensation_policy-thumb-ClcSycsX.png",
+    "src": "resources/images/compensation_policy-thumb.png"
+  },
+  "resources/images/employee_directory-thumb.png": {
+    "file": "assets/employee_directory-thumb-C5uCZyKr.png",
+    "src": "resources/images/employee_directory-thumb.png"
+  },
+  "resources/images/employee_handbook-cover-hd.png": {
+    "file": "assets/employee_handbook-cover-hd-s_lA5sYo.png",
+    "src": "resources/images/employee_handbook-cover-hd.png"
+  },
+  "resources/images/employee_handbook-cover.png": {
+    "file": "assets/employee_handbook-cover-CcWI9W0g.png",
+    "src": "resources/images/employee_handbook-cover.png"
+  },
+  "resources/images/girl-avatar.png": {
+    "file": "assets/girl-avatar-u2Rnqd9x.png",
+    "src": "resources/images/girl-avatar.png"
+  },
+  "resources/images/how_to-thumb.png": {
+    "file": "assets/how_to-thumb-Dtpu6J3g.png",
+    "src": "resources/images/how_to-thumb.png"
+  },
+  "resources/images/logo.png": {
+    "file": "assets/logo-CSZNhBK4.png",
+    "src": "resources/images/logo.png"
+  },
+  "resources/images/my_leave_balance-clock.png": {
+    "file": "assets/my_leave_balance-clock-CZsuNaZf.png",
+    "src": "resources/images/my_leave_balance-clock.png"
+  },
+  "resources/images/top-arrow.png": {
+    "file": "assets/top-arrow-B_SY1GJM.png",
+    "src": "resources/images/top-arrow.png"
+  },
+  "resources/images/uae_company_chart-thumb.png": {
+    "file": "assets/uae_company_chart-thumb-mpSimQmX.png",
+    "src": "resources/images/uae_company_chart-thumb.png"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-B-Kwy99j.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/custom/custom_sweetalert.js",
+      "resources/js/custom/lastActiveTab.js",
+      "resources/js/custom/salary.js",
+      "resources/js/custom/sidebar.js",
+      "resources/js/custom/unread_notifications.js",
+      "resources/js/custom/userList.js",
+      "node_modules/intl-tel-input/build/js/utils.js"
+    ],
+    "css": [
+      "assets/app-Bci-wTIS.css"
+    ],
+    "assets": [
+      "assets/fa-brands-400-D_cYUPeE.woff2",
+      "assets/fa-brands-400-D1LuMI3I.ttf",
+      "assets/fa-regular-400-BjRzuEpd.woff2",
+      "assets/fa-regular-400-DZaxPHgR.ttf",
+      "assets/fa-solid-900-CTAAxXor.woff2",
+      "assets/fa-solid-900-D0aA9rwL.ttf",
+      "assets/fa-v4compatibility-C9RhG_FT.woff2",
+      "assets/fa-v4compatibility-CCth-dXg.ttf",
+      "assets/tabler-icons-CPJJKrpE.woff2",
+      "assets/tabler-icons-CwiIh5K8.woff",
+      "assets/tabler-icons-DcaR-flY.ttf",
+      "assets/card-bg-DtwQk4nI.png",
+      "assets/flags-Cx4r8tdH.webp",
+      "assets/flags@2x-CiSx7kJd.webp",
+      "assets/globe-CKC-qWvL.webp",
+      "assets/globe@2x-CEs4Xftd.webp"
+    ]
+  },
+  "resources/js/custom/custom_sweetalert.js": {
+    "file": "assets/custom_sweetalert-BBTqD_Om.js",
+    "name": "custom_sweetalert",
+    "src": "resources/js/custom/custom_sweetalert.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/custom/lastActiveTab.js": {
+    "file": "assets/lastActiveTab-Dm57aj6J.js",
+    "name": "lastActiveTab",
+    "src": "resources/js/custom/lastActiveTab.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/custom/salary.js": {
+    "file": "assets/salary-CIFOWeCu.js",
+    "name": "salary",
+    "src": "resources/js/custom/salary.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/custom/sidebar.js": {
+    "file": "assets/sidebar-lvmajSsx.js",
+    "name": "sidebar",
+    "src": "resources/js/custom/sidebar.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/custom/unread_notifications.js": {
+    "file": "assets/unread_notifications-D8Y_wzUs.js",
+    "name": "unread_notifications",
+    "src": "resources/js/custom/unread_notifications.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/custom/userList.js": {
+    "file": "assets/userList-BMBE6hmw.js",
+    "name": "userList",
+    "src": "resources/js/custom/userList.js",
+    "isDynamicEntry": true
+  },
+  "resources/scss/app.scss": {
+    "file": "assets/app-CV8-1f_r.css",
+    "src": "resources/scss/app.scss",
+    "isEntry": true
+  }
+}
