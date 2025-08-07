@@ -57,11 +57,24 @@
                         }
                     },
                 },
-                ajax: {
-                    url: '{{ route('gratuity.data') }}',
-                    data: function (d) {
-                        d.archived = showGratuityArchived ? 1 : 0;
-                    }
+                ajax: function (data, callback, settings) {
+                    // Add custom filters directly to the data object
+                    data.archived = showGratuityArchived ? 1 : 0;
+
+                    // Delay actual request by 1 second
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ route('gratuity.data') }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
                 },
                 columns: [
                     { data: 'employee_id', name: 'employee_id'},

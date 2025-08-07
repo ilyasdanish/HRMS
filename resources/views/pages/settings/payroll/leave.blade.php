@@ -63,7 +63,21 @@
                         }
                     },
                 },
-                ajax: '{{ route('leave.type.data') }}',
+                ajax: function (data, callback, settings) {
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ route('leave.type.data') }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
+                },
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Serial Number
                     { data: 'name', name: 'name' },

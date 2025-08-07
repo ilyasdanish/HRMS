@@ -93,11 +93,24 @@
                         }
                     },
                 },
-                ajax: {
-                    url: '{{ route('payroll.salary.advance.data') }}',
-                    data: function (d) {
-                        d.archived = showAdvanceArchived ? 1 : 0;
-                    }
+                ajax: function (data, callback, settings) {
+                    // Add custom filters directly to the data object
+                    data.archived = showAdvanceArchived ? 1 : 0;
+
+                    // Delay actual request by 1 second
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ route('payroll.salary.advance.data') }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
                 },
                 columns: [
                     { data: 'employee_id', name: 'employee_id', visible: {{ !(($isAdmin === true || auth()->user()->can('payroll-salary-advance-list-other') === true)) ? 'false' : 'true' }}},

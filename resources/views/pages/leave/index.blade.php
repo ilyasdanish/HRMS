@@ -217,7 +217,21 @@
                 paging: true,
                 info: true,
                 ordering:  true,
-                ajax: '{{ e($routeGetData) }}',
+                ajax: function (data, callback, settings) {
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ e($routeGetData) }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
+                },
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Serial Number
                     { data: 'employee_id', name: 'employee_id', visible: {{ $isSelf ? 'false' : 'true' }}},
@@ -284,28 +298,7 @@
                 toolTipReInitialize();
                 toggleCheckboxInitialize();
                 $(this).parent().addClass('table-responsive');
-                dataTable.columns().every(function() {
 
-                    var column = this;
-
-                    // Skip column if default visibility is false
-                    if (!column.visible()) {
-                        return;
-                    }
-
-                    var allEmpty = column
-                        .data()
-                        .toArray()
-                        .every(function(value) {
-                            return value === null || value === "" || value === undefined;
-                        });
-
-                    if (allEmpty) {
-                        column.visible(false);
-                    }else{
-                        column.visible(true);
-                    }
-                });
             });
 
 
@@ -425,7 +418,7 @@
                         };
 
                         files.forEach((file, index) => {
-                            const fileUrl = `/storage/${file.path}`; // Adjust if your file storage path is different
+                            const fileUrl = `${file.path}`; // Adjust if your file storage path is different
                             const fileName = file.filename;
                             const fileId = file.id;
                             const fileType = file.filetype.toLowerCase(); // Convert to lowercase for consistency

@@ -408,8 +408,21 @@
                             }
                         },
                     },
-                    ajax: {
-                        url: '{{ route('onboarding.documents', ['onboarding-document']) }}',
+
+                    ajax: function (data, callback, settings) {
+                        setTimeout(function () {
+                            $.ajax({
+                                url: '{{ route('onboarding.documents', ['onboarding-document']) }}',
+                                method: 'GET',
+                                data: data,
+                                success: function (response) {
+                                    callback(response);
+                                },
+                                error: function (xhr) {
+                                    console.error('Error loading data:', xhr);
+                                }
+                            });
+                        }, 1000);
                     },
                     columns: [
                         { data: 'name', name: 'name' },

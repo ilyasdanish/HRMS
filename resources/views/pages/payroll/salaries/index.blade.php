@@ -99,7 +99,21 @@
                         }
                     },
                 },
-                ajax: '{{ route('payroll.data') }}',
+                ajax: function (data, callback, settings) {
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ route('payroll.data') }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
+                },
                 columns: [
                     { data: 'name', name: 'name'},
                     { data: 'region', name: 'region', visible: {{ $isAdmin ? 'true' : 'false' }}},

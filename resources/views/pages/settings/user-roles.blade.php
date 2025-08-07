@@ -64,8 +64,26 @@
                             }
                         },
                     },
-                    ajax: {
-                        url: '{{ route('users.data') }}',
+
+                    ajax: function (data, callback, settings) {
+                        // Add custom filters directly to the data object
+                        // data.status = $('#filter_by_status_review').val();
+                        // data.date_range = dateRange;
+
+                        // Delay actual request by 1 second
+                        setTimeout(function () {
+                            $.ajax({
+                                url: '{{ route('users.data') }}',
+                                method: 'GET',
+                                data: data,
+                                success: function (response) {
+                                    callback(response);
+                                },
+                                error: function (xhr) {
+                                    console.error('Error loading data:', xhr);
+                                }
+                            });
+                        }, 1000);
                     },
                     columns: [
                         { data: 'name', name: 'name'},
@@ -181,8 +199,25 @@
                             }
                         },
                     },
-                    ajax: {
-                        url: '{{ route('roles.data') }}',
+                    ajax: function (data, callback, settings) {
+                        // Add custom filters directly to the data object
+                        // data.status = $('#filter_by_status_review').val();
+                        // data.date_range = dateRange;
+
+                        // Delay actual request by 1 second
+                        setTimeout(function () {
+                            $.ajax({
+                                url: '{{ route('roles.data') }}',
+                                method: 'GET',
+                                data: data,
+                                success: function (response) {
+                                    callback(response);
+                                },
+                                error: function (xhr) {
+                                    console.error('Error loading data:', xhr);
+                                }
+                            });
+                        }, 1000);
                     },
                     columns: [
                         { data: 'name', name: 'name'},
