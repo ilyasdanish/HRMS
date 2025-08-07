@@ -727,6 +727,8 @@ Route::group([
             Route::get('/assessment/{review_id}/report', [EmployeePerformanceReviewController::class , 'viewAssessmentReport'])->name('performance.review.assessment.report');
 
             Route::post('/assessment/{review_id}/type/{type}', [EmployeePerformanceReviewController::class , 'submitAssessment'])->name('performance.review.assessment.submit');
+            Route::post('/change-status', [EmployeePerformanceReviewController::class , 'changePhase'])->name('performance.review.change.phase');
+            Route::post('/schedule/meeting', [EmployeePerformanceReviewController::class , 'scheduleMeeting'])->name('performance.review.schedule.meeting');
 
         });
 

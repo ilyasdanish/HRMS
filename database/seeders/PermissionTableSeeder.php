@@ -292,6 +292,7 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'performance-review-edit', 'title' => 'Edit Cycle?', 'group_name' => 'Performance -> Review'],
             ['name' => 'performance-review-delete', 'title' => 'Delete Cycle?', 'group_name' => 'Performance -> Review'],
             ['name' => 'performance-review-archive', 'title' => 'Can Archive Review?', 'group_name' => 'Performance -> Review'],
+            ['name' => 'performance-review-change-phase', 'title' => 'Can Change Phase Manually?', 'group_name' => 'Performance -> Review'],
             ['name' => 'performance-review-own-list', 'title' => 'View Own Reviews', 'group_name' => 'Performance -> Review'],
             ['name' => 'performance-review-create-goals', 'title' => 'Create Review Goals', 'group_name' => 'Performance -> Review'],
             ['name' => 'performance-review-preparation-notification', 'title' => 'Get Email Notification for Preparation?', 'group_name' => 'Performance -> Review'],

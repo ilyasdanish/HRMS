@@ -15,6 +15,7 @@ use App\Models\Checklists;
 use App\Models\Documents;
 use App\Models\Employee;
 use App\Models\EmployeeMeta;
+use App\Models\PerformanceActions;
 use App\Models\PerformanceGoal;
 use App\Models\PerformanceReview;
 use App\Models\Region;
@@ -44,6 +45,7 @@ class EmployeePerformanceReviewController extends Controller
     const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
     const OWN_LIST_PERMISSION = self::PERMISSION_NAME . '-own-list';
     const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
+    const CHANGE_PHASE_PERMISSION = self::PERMISSION_NAME . '-change-phase';
 
     const REMINDER_PERMISSION = self::PERMISSION_NAME . '-remind';
 
@@ -119,6 +121,7 @@ class EmployeePerformanceReviewController extends Controller
 
         $types = $this->_dbModel->getTypes();
 
+
         $row = null;
 
         return view($pageView,
@@ -131,7 +134,7 @@ class EmployeePerformanceReviewController extends Controller
                 'statuses',
                 'regions',
                 'row',
-                'types'
+                'types',
             )
         );
     }
@@ -355,8 +358,19 @@ class EmployeePerformanceReviewController extends Controller
                     return date('M Y', strtotime($row->start_date)) . ' - ' . date('M Y', strtotime($row->end_date));
                 })
 
-                ->addColumn('phase', function ($row) {
-                   return $row->getPhaseDisplayName();
+                ->addColumn('phase', function ($row) use($user) {
+                    if($user->can(self::CHANGE_PHASE_PERMISSION)) {
+                        $select = '<select class="form-select changePhase" data-id="' . $row->uuid . '">';
+
+                        foreach ($this->_dbModel->getPhases() as $key => $label) {
+                            $selected = ($row->phase === $key) ? 'selected' : '';
+                            $select .= '<option value="' . $key . '" ' . $selected . '>' . $label . '</option>';
+                        }
+
+                        $select .= '</select>';
+                        return $select;
+                    }
+                    return $row->getPhaseDisplayName();
                 })
 
                 ->addColumn('phase_due_date', function ($row) {
@@ -397,7 +411,7 @@ class EmployeePerformanceReviewController extends Controller
                                 </a>';
                     }
 
-                    if (($isAdmin || in_array($user->employee_id, $manager_ids) && $user->can(self::CREATE_GOALS_PERMISSION)) && !$row->goals) {
+                    if (($isAdmin || (in_array($user->employee_id, $manager_ids) && $user->can(self::CREATE_GOALS_PERMISSION)) ) && !$row->goals) {
                         $actions .= '<button
                                     class="btn btn-primary-soft btn-sm me-1"
                                     data-bs-toggle="modal" data-bs-target="#addEditGoalFormModal"
@@ -407,11 +421,22 @@ class EmployeePerformanceReviewController extends Controller
                                 </a>';
                     }
 
-                    if (($isAdmin || in_array($user->employee_id, $manager_ids)) && $row->phase === 'manager') {
+                    if (($isAdmin || in_array($user->employee_id, $manager_ids)) && in_array($row->phase, ['manager', 'review'])) {
+                        $title =  $row->phase === 'manager' ? 'Start Assessment' : 'Final Review';
                         $actions .= '<a href="' . route("{$this->routeName}.assessment", [$row->uuid, 'manager']) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
-                                    <i class="fa fa-pencil" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Start Assessment" data-bs-original-title="Start Assessment"></i>
+                                    <i class="fa fa-pencil" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="'.$title.'" data-bs-original-title="'.$title.'"></i>
+                                </a>';
+                    }
+
+                    if (($isAdmin || in_array($user->employee_id, $manager_ids)) && $row->phase === 'review') {
+                        $actions .= '<button
+                                    class="btn btn-primary-soft btn-sm me-1"
+                                    data-bs-toggle="modal" data-bs-target="#addEditScheduleMeetingFormModal"
+                                    data-bs-row-review_id="' . e($row->uuid) . '"
+                                    >
+                                    <i class="fa fa-calendar-days" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Schedule Meeting" data-bs-original-title="Schedule Meeting"></i>
                                 </a>';
                     }
 
@@ -429,7 +454,7 @@ class EmployeePerformanceReviewController extends Controller
                     return $actions;
                 })
 
-                ->rawColumns(['status', 'action'])
+                ->rawColumns(['status', 'action', 'phase'])
                 ->make(true);
 
         } catch (\Throwable $e) {
@@ -475,9 +500,10 @@ class EmployeePerformanceReviewController extends Controller
 
 
     public function viewAssessment($review_id, $assessmentType, Request $request){
-        $review = $this->_dbModel::with(['employee', 'goals', 'feedbacks.strengths', 'feedbacks.ratings'])->where('uuid', $review_id)->firstOrFail();
+        $review = $this->_dbModel::with(['employee', 'goals', 'nextGoals', 'feedbacks.strengths', 'feedbacks.ratings'])->where('uuid', $review_id)->firstOrFail();
 
         $user = auth()->user();
+        $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         $currentEmployeeId = $user->employee_id;
 
         $feedback = $review->feedbacks->where('source', $assessmentType)->where('reviewer_id', $currentEmployeeId)->first();
@@ -504,6 +530,9 @@ class EmployeePerformanceReviewController extends Controller
         $questionTwoStrengths = $strength->question2 ?? ['','',''];
         $availableTabs = [];
         $questionCategories = [];
+        $feedbackSelf = null;
+        $feedbackSelfRatings = null;
+        $allEmployees = null;
         if($assessmentType === 'self') {
             $pageTitle = 'Self-Assessment Review';
             $pageDescription = 'Rate on scale 1-5 (1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations,4=Exceeds Expectations, 5=Outstanding).';
@@ -540,6 +569,30 @@ class EmployeePerformanceReviewController extends Controller
 
                 $availableTabs = ['questions'];
                 $questionCategories = ['Internal Customer Feedback Questions'];
+            }else if($assessmentType === 'manager'){
+                $pageTitle = 'Manager Assessment';
+                $questionOneTitle = 'What are <span class="text-primary">'.$employee->full_name.'</span> key strengths in their current role?';
+                $questionTwoTitle = 'In what areas could <span class="text-primary">'.$employee->full_name.'</span> improve their performance?';
+                $availableTabs = ['pre-assessment', 'ratings', 'goals-review', 'strengths'];
+
+                $feedbackSelf = $review->feedbacks->where('source', 'self')->where('reviewer_id', $employee->id)->first();
+                $feedbackSelfRatings = $feedbackSelf->ratings()->orderBy('id')->get()->groupBy('category');
+
+                if($review->phase === 'review'){
+                    $pageTitle = 'Review and Discussion ';
+                    $pageDescription = "You're providing feedback on <span class='text-primary'>{$employee->full_name}</span> performance from <span class='text-primary'>{$fromMonth}</span> through <span class='text-primary'>{$toDate}</span>.";
+                    $availableTabs = ['meeting-notes','learning-development-needs', 'next-goals', 'overall-performance-rating', 'follow-up'];
+                    $currentRegion = $this->employeeServices->getCurrentUserRegionId();
+                    if($isAdmin){
+                        $allEmployees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
+                    }else{
+                        $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
+                            ->whereNotIn('status', [0]);
+
+                        $allEmployees = $employeesQuery->orderBy('employment_id')->get();
+                    }
+
+                }
             }
         }
 
@@ -572,6 +625,8 @@ class EmployeePerformanceReviewController extends Controller
                 'questionTwoStrengths',
                 'ratings',
                 'questions',
+                'feedbackSelfRatings',
+                'allEmployees'
             )
         );
     }
@@ -888,7 +943,7 @@ class EmployeePerformanceReviewController extends Controller
 
 
     public function submitAssessment($review_id, $assessmentType, Request $request){
-        $review = $this->_dbModel::with(['employee', 'goals', 'feedbacks'])
+        $review = $this->_dbModel::with(['employee', 'goals', 'feedbacks', 'metas'])
             ->where('uuid', $review_id)
             ->firstOrFail();
 
@@ -945,6 +1000,29 @@ class EmployeePerformanceReviewController extends Controller
             }
         }
 
+        // Next goals
+        if (!empty($request->input('next_goals'))) {
+            foreach ($request->input('next_goals') as $id => $goal) {
+                PerformanceGoal::updateOrCreate(
+                    ['uuid' => $id], // Match by UUID
+                    [
+                        'performance_review_id' => $review->id,
+                        'employee_id'           => $review->employee_id,
+                        'title'                 => $goal['title'],
+                        'target_criteria'       => $goal['target_criteria'] ?? null,
+                        'target_date'           => $goal['target_date'] ?? null,
+                        'support_needed'        => $goal['support_needed'] ?? null,
+                        'action_steps'          => $goal['action_steps'] ?? null,
+                        'is_next'               => 1,
+                        'created_by'            => $currentEmployeeId,
+                        'goal_type'             => $goal['goal_type'] ?? 'performance',
+
+                    ]
+                );
+            }
+        }
+
+
         // Set Strengths if available in request
         if (!empty($request->input('question1')) || !empty($request->input('question2'))) {
             $feedback->strengths()->updateOrCreate(
@@ -978,6 +1056,224 @@ class EmployeePerformanceReviewController extends Controller
             }
         }
 
+        // Manager assessment review
+        //manager_assessment_goals_review
+        if (!empty($request->input('manager_assessment_goals_review'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'manager_assessment_goals_review',
+                'meta_value' => $request->input('manager_assessment_goals_review'),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'manager_assessment_goals_review',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('meeting_notes'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'meeting_notes',
+                'meta_value' => $request->input('meeting_notes'),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'meeting_notes',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('key_discussion_points'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'key_discussion_points',
+                'meta_value' => json_encode($request->input('key_discussion_points')),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'key_discussion_points',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('agreements_action_items'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'agreements_action_items',
+                'meta_value' => json_encode($request->input('agreements_action_items')),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'agreements_action_items',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('learning_development_needs'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'learning_development_needs',
+                'meta_value' => json_encode($request->input('learning_development_needs')),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'learning_development_needs',
+                ],
+                $data
+            );
+        }
+
+        if ($request->has('suggested_development_activities')) {
+            $activities = $request->input('suggested_development_activities');
+
+            $selectedActivities = [];
+
+            foreach ($activities as $activity) {
+                if (!empty($activity['checked'])) {
+                    $selectedActivities[] = [
+                        'name' => $activity['name'] ?? '',
+                        'comments' => $activity['comments'] ?? '',
+                    ];
+                }
+            }
+
+            // Save to performance_metas table
+            $review->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'suggested_development_activities',
+                ],
+                [
+                    'meta_value' => json_encode($selectedActivities),
+                    'meta_description' => 'Selected development activities and comments',
+                    'reviewer_type' => $feedback->source,
+                ]
+            );
+        }
+
+        if ($request->has('career_aspirations')) {
+            $aspirations = $request->input('career_aspirations');
+
+            $selectedAspirations = [];
+
+            foreach ($aspirations as $aspiration) {
+                $selectedAspirations[] = [
+                    'name' => $aspiration['name'] ?? '',
+                    'comments' => $aspiration['comments'] ?? '',
+                ];
+            }
+
+            // Save to performance_metas table
+            $review->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'career_aspirations',
+                ],
+                [
+                    'meta_value' => json_encode($selectedAspirations),
+                    'reviewer_type' => $feedback->source,
+                ]
+            );
+        }
+
+        if (!empty($request->input('overall_performance_review'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'overall_performance_review',
+                'meta_value' => $request->input('overall_performance_review'),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'overall_performance_review',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('overall_performance_review_comments'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'overall_performance_review_comments',
+                'meta_value' => $request->input('overall_performance_review_comments'),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'overall_performance_review_comments',
+                ],
+                $data
+            );
+        }
+
+        if (!empty($request->input('comments_for_all_feedbacks'))) {
+            $data = [
+                'performance_review_id' => $review->id,
+                'review_feedback_id' => $feedback->id,
+                'meta_key' => 'comments_for_all_feedbacks',
+                'meta_value' => $request->input('comments_for_all_feedbacks'),
+                'reviewer_type' => $feedback->source
+            ];
+            $feedback->metas()->updateOrCreate(
+                [
+                    'performance_review_id' => $review->id,
+                    'review_feedback_id' => $feedback->id,
+                    'meta_key' => 'comments_for_all_feedbacks',
+                ],
+                $data
+            );
+        }
+
+        // Save to actions table
+        if (!empty($request->input('actions_items'))) {
+            foreach ($request->input('actions_items') as $id => $item) {
+                PerformanceActions::updateOrCreate(
+                    ['uuid' => $id], // Match by UUID
+                    [
+                        'performance_review_id' => $review->id,
+                        'owner_id'              => $item['owner_id'],
+                        'title'                 => $item['title'],
+                        'due_date'              => $item['due_date'] ?? null,
+                        'status'                => $item['status'] ?? 'ongoing',
+                        'created_by'            => $currentEmployeeId,
+                    ]
+                );
+            }
+        }
+
         $feedback->status = $request->input('status', 0);
         $feedback->save();
 
@@ -991,6 +1287,26 @@ class EmployeePerformanceReviewController extends Controller
     }
 
 
+
+    public function changePhase(Request $request){
+        $review = $this->_dbModel::where('uuid', $request->input('reviewId'))->firstOrFail();
+        $user = auth()->user();
+        $phase = $request->input('phase');
+        if($user->can(self::CHANGE_PHASE_PERMISSION)){
+            $due_date = $review->calculateDueDateFromToday($phase);
+            $review->moveToPhase($phase, $due_date);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Review move to {$phase} successfully",
+            ]);
+        }
+        return response()->json([
+            'error' => true,
+            'message' => "Review could not move to {$phase} successfully",
+        ]);
+
+    }
     public function destroySection($uuid, Request $request)
     {
 

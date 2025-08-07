@@ -34,7 +34,9 @@ class PerformanceReview extends Model
         'is_archived' => 'boolean',
     ];
 
-    protected $appends = ['status', 'status_class'];
+    protected $metaCache = null;
+
+    protected $appends = ['status', 'status_class', 'meta_fields'];
 
 //    public function getUuidAttribute()
 //    {
@@ -46,10 +48,57 @@ class PerformanceReview extends Model
         return $this->belongsTo(Employee::class);
     }
 
+    public function metas(): HasMany
+    {
+        return $this->hasMany(PerformanceMetas::class);
+    }
+
+    public function getMeta(string $key, $default = null)
+    {
+        if ($this->metaCache === null) {
+            // Check if fields are already loaded
+            $fields = $this->relationLoaded('metas') ? $this->metas : $this->metas()->get();
+            $this->metaCache = $fields->pluck('meta_value', 'meta_key')->toArray();
+        }
+
+        return $this->metaCache[$key] ?? $default;
+    }
+
+    public function getMetaDescription(string $key, $default = null)
+    {
+        // Load metas if not loaded
+        $fields = $this->relationLoaded('metas') ? $this->metas : $this->metas()->get();
+
+        // Find the matching meta row by key
+        $meta = $fields->firstWhere('meta_key', $key);
+
+        return $meta->meta_description ?? $default;
+    }
+
+
+
+    public function getMetaFieldsAttribute(): array
+    {
+        if ($this->metaCache === null) {
+            $this->metaCache = $this->metas->pluck('meta_value', 'meta_key')->toArray();
+        }
+
+        return $this->metaCache;
+    }
 
     public function goals(): HasMany
     {
-        return $this->hasMany(PerformanceGoal::class);
+        return $this->hasMany(PerformanceGoal::class)->where('is_next', 0);
+    }
+
+    public function nextGoals(): HasMany
+    {
+        return $this->hasMany(PerformanceGoal::class, 'performance_review_id')->where('is_next', 1);
+    }
+
+    public function performanceActions(): HasMany
+    {
+        return $this->hasMany(PerformanceActions::class);
     }
 
     public function feedbacks(): HasMany
@@ -101,6 +150,33 @@ class PerformanceReview extends Model
         return $query->where('employee_id', $employeeId);
     }
 
+    public function nextReviewDate(): ?Carbon
+    {
+        if (!$this->start_date) {
+            return null;
+        }
+
+        $reference = Carbon::parse($this->start_date);
+        $now = Carbon::now();
+
+        return match ($this->type) {
+            'probation' => $reference->copy()->addYear()->isPast()
+                ? $now->copy()->addYear()->endOfWeek() // reschedule if already past
+                : $reference->copy()->addYear()->endOfWeek(),
+
+            'mid-year' => $reference->copy()->addMonths(6)->isPast()
+                ? $now->copy()->addMonths(6)->endOfWeek()
+                : $reference->copy()->addMonths(6)->endOfWeek(),
+
+            'annual' => $reference->copy()->addYear()->isPast()
+                ? $now->copy()->addYear()->endOfWeek()
+                : $reference->copy()->addYear()->endOfWeek(),
+
+            default => null,
+        };
+    }
+
+
     public function getTypeDisplayName()
     {
         return match($this->type) {
@@ -119,6 +195,19 @@ class PerformanceReview extends Model
             'mid-year' => 'Mid-Year Review',
             'annual' => 'Annual Review',
             'urgent' => 'Urgent Review'
+        ];
+    }
+
+    public function getPhases()
+    {
+        return [
+            'preparation' => 'Preparation',
+            'self' => 'Self Assessment',
+            'manager' => 'Manager Assessment',
+            'multi-source' => 'Multi-Source Feedback',
+            'review' => 'Review & Discussion',
+            'sign-offs' => 'Sign-offs & Documentation',
+            'finished' => 'Completed'
         ];
     }
 
@@ -260,9 +349,63 @@ class PerformanceReview extends Model
     public function moveToPhase(string $phase, ?Carbon $dueDate = null): void
     {
         $this->phase = $phase;
+
+        // Only set phase_due_date automatically if not provided manually
+        if (!$dueDate) {
+            $dueDate = $this->calculateDueDateForPhase($phase);
+        }
+
         $this->phase_due_date = $dueDate;
+        if($phase === 'finished'){
+            $this->completion_date = now();
+        }
         $this->save();
     }
+
+
+    public function calculateDueDateForPhase(string $phase): ?Carbon
+    {
+        if (!$this->end_date) {
+            return null; // Can't calculate without end date
+        }
+
+        $reference = Carbon::parse($this->end_date); // Anniversary
+
+        return match ($phase) {
+            'preparation'   => $reference->copy()->subWeeks(8)->endOfWeek(),     // End of week 2
+            'self'          => $reference->copy()->subWeeks(6)->endOfWeek(),     // End of week 3
+            'manager'       => $reference->copy()->subWeeks(5)->endOfWeek(),     // End of week 4
+            'multi-source'  => $reference->copy()->subWeeks(4)->endOfWeek(),     // End of week 5
+            'review'        => $reference->copy()->subWeeks(2)->addDays(6),      // End of week 7
+            'sign-offs'     => $reference->copy()->endOfWeek(),                  // End of week 8
+            'finished'      => $reference->copy(),                               // Exact anniversary date
+            default         => null,
+        };
+    }
+
+    public static function getPhaseDurations(): array
+    {
+        return [
+            'preparation' => 14,        // Week 1-2
+            'self' => 7,                // Week 3
+            'manager' => 7,             // Week 4
+            'multi-source' => 7,        // Week 5
+            'review' => 14,             // Week 6-7
+            'sign-offs' => 7,           // Week 8
+        ];
+    }
+
+    public static function calculateDueDateFromToday(string $phaseKey): ?\Carbon\Carbon
+    {
+        $durations = self::getPhaseDurations();
+
+        if (!isset($durations[$phaseKey])) {
+            return null;
+        }
+
+        return now()->addDays($durations[$phaseKey]);
+    }
+
 
 
 

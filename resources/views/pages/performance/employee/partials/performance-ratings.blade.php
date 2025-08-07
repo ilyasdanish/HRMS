@@ -20,11 +20,11 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="{{ $category }}-{{ $ratingCriteria->criteria_name }}" class="form-label"> {{ $ratingCriteria->criteria_name }} <span class="text-danger"> *</span></label>
+                                    <label for="{{ $category->category_name }} {{ $ratingCriteria->criteria_name }}" class="form-label"> {{ $ratingCriteria->criteria_name }} <span class="text-danger"> *</span></label>
                                     @if( $ratingCriteria->criteria_name !== 'Specific Comments')
                                         <div class="rating-starts" >
                                             <div class="stars d-flex justify-content-between align-items-center gap-3 fs-22 " style="max-width: 250px;">
-                                                <a class="rate text-secondary fa-regular fa-star" data-value="1" href="#"></a>
+                                                <a class="rate text-secondary fa-regular fa-star" data-value="1" href="#" ></a>
                                                 <a class="rate text-secondary fa-regular fa-star" data-value="2" href="#"></a>
                                                 <a class="rate text-secondary fa-regular fa-star" data-value="3" href="#"></a>
                                                 <a class="rate text-secondary fa-regular fa-star" data-value="4" href="#"></a>
@@ -40,7 +40,7 @@
                             </div>
                             <div class="col-md-8">
                                 <div class="mb-3">
-                                    <textarea id="{{ $category }}-{{ $ratingCriteria->criteria_name }}" tabindex="1" name="rating_category[{{ $key }}][criteria][{{ $index }}][comments]" placeholder="Add comments..." rows="2" class="form-control">{{ $commentVal ?? '' }}</textarea>
+                                    <textarea id="{{ $category->category_name }} {{ $ratingCriteria->criteria_name }}" tabindex="1" name="rating_category[{{ $key }}][criteria][{{ $index }}][comments]" placeholder="Add comments..." rows="2" class="form-control">{{ $commentVal ?? '' }}</textarea>
                                 </div>
                             </div>
                         </div>
@@ -50,3 +50,11 @@
         @endif
     @endforeach
 </div>
+<style>
+    .text-secondary{
+        --bs-text-opacity: .4;
+    }
+    .text-warning{
+        --bs-warning-rgb: 251, 191, 36;
+    }
+</style>

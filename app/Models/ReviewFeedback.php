@@ -97,6 +97,33 @@ class ReviewFeedback extends Model
         return $this->ratings()->where('category', $category)->first();
     }
 
+    public function metas(): HasMany
+    {
+        return $this->hasMany(PerformanceMetas::class);
+    }
+
+    public function getMeta(string $key, $default = null)
+    {
+        if ($this->metaCache === null) {
+            // Check if fields are already loaded
+            $fields = $this->relationLoaded('metas') ? $this->metas : $this->metas()->get();
+            $this->metaCache = $fields->pluck('meta_value', 'meta_key')->toArray();
+        }
+
+        return $this->metaCache[$key] ?? $default;
+    }
+
+    public function getMetaDescription(string $key, $default = null)
+    {
+        // Load metas if not loaded
+        $fields = $this->relationLoaded('metas') ? $this->metas : $this->metas()->get();
+
+        // Find the matching meta row by key
+        $meta = $fields->firstWhere('meta_key', $key);
+
+        return $meta->meta_description ?? $default;
+    }
+
     protected static function boot()
     {
         parent::boot();

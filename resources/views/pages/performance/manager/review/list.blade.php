@@ -109,6 +109,48 @@
         </div>
     </div>
 @endcan
+
+<div class="modal fade" id="addEditScheduleMeetingFormModal" tabindex="-1" aria-labelledby="addEditScheduleMeetingFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('performance.review.schedule.meeting') }}" enctype="multipart/form-data"  class="needs-validation">
+                <input type="hidden" name="performance_review_id">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addEditScheduleMeetingFormModalLabel">Schedule Meeting</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="meeting_date" class="form-label">Date <span class="text-danger required-star"> *</span></label>
+                                <input type="date" name="meeting_date" id="meeting_date" value="" placeholder="mm/dd/yy" class="form-control  required-field" required>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="meeting_time" class="form-label">Tile <span class="text-danger required-star"> *</span></label>
+                                <input type="time" name="meeting_time" id="meeting_time" value="" placeholder="mm/dd/yy" class="form-control  required-field" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="meeting_date" class="form-label">Duration <span class="text-danger required-star"> *</span></label>
+                                <input type="number" name="meeting_duration" id="meeting_duration" value="" placeholder="select minimum 90 mins..." class="form-control  required-field" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light  me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-outline-primary">Schedule Meeting</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <script>
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -432,6 +474,52 @@
                         submitButton.disabled = false;
                     });
             }
+
+            $(document).on('change', '.changePhase', function () {
+                const select = $(this);
+                const reviewId = select.data('id');
+                const newPhase = select.val();
+
+                // Optionally disable select while processing
+                select.prop('disabled', true);
+                const url = '{{ route('performance.review.change.phase') }}';
+                const formData = {
+                    phase: newPhase,
+                    reviewId: reviewId,
+                };
+
+                const method = 'POST';
+
+                // Call the ajaxCall function with the data object
+                ajaxCall(formData, method, url)
+                    .done((response) => {
+                        $('html').removeClass('loader');
+                        if (response.success) {
+                            showToast(response.message, 'success');
+                            reviewsDataTable.ajax.reload();
+                            select.prop('disabled', false);
+                        } else {
+                            showToast(response.message, 'error');
+                            select.prop('disabled', false);
+                        }
+                    })
+                    .fail((xhr, status, error) => {
+                        $('html').removeClass('loader');
+                        if (xhr.status === 422) {
+                            // Validation error
+                            var errors = xhr.responseJSON.errors;
+                            for (var field in errors) {
+                                console.error('Error: ', errors[field].join(", "));
+                                showToast('Error: ' + errors[field].join(", "), 'error');
+                            }
+                        } else {
+                            console.error('Error: ', error);
+                            showToast('Something went wrong!', 'error');
+                        }
+                        select.prop('disabled', false);
+                    });
+            });
+
 
         });
     });

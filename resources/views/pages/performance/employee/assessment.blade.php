@@ -11,26 +11,47 @@
             </div>
         </div>
     </div>
-    <div class="card mb-5 {!! count($availableTabs) < 2 ? 'd-none' : '' !!}">
+    <div class="card mb-3 {!! count($availableTabs) < 2 ? 'd-none' : '' !!}">
         <div class="card-body ">
-            <div id="steps-container" class="steps-container"></div>
+            <div id="steps-container" class="steps-container" style="{!! count($availableTabs) > 3 ? 'max-width:850px;' : '' !!}"></div>
         </div>
     </div>
     <form method="POST" action="{{ route('performance.review.assessment.submit', [$review->uuid, $assessmentType]) }}" class="needs-validation" enctype="multipart/form-data" novalidate>
         <div class="card-body">
             <input name="row_id" value="{{ $row->uuid ?? '' }}" type="hidden">
             @csrf
+            @if(in_array('meeting-notes', $availableTabs))
+                @include('pages.performance.employee.partials.meeting-notes')
+            @endif
+            @if(in_array('learning-development-needs', $availableTabs))
+                @include('pages.performance.employee.partials.learning-development-needs')
+            @endif
+            @if(in_array('pre-assessment', $availableTabs))
+                @include('pages.performance.employee.partials.pre-assessment')
+            @endif
             @if(in_array('ratings', $availableTabs))
                 @include('pages.performance.employee.partials.performance-ratings')
             @endif
             @if(in_array('goals', $availableTabs))
                 @include('pages.performance.employee.partials.goals')
             @endif
+            @if(in_array('next-goals', $availableTabs))
+                @include('pages.performance.employee.partials.next-goals')
+            @endif
+            @if(in_array('goals-review', $availableTabs))
+                @include('pages.performance.employee.partials.review-goals')
+            @endif
             @if(in_array('strengths', $availableTabs))
                 @include('pages.performance.employee.partials.strengths')
             @endif
+            @if(in_array('overall-performance-rating', $availableTabs))
+                @include('pages.performance.employee.partials.overall-performance-rating')
+            @endif
             @if(in_array('questions', $availableTabs))
                 @include('pages.performance.employee.partials.questions')
+            @endif
+            @if(in_array('follow-up', $availableTabs))
+                @include('pages.performance.employee.partials.follow-up')
             @endif
 
         </div>
@@ -47,6 +68,7 @@
 
 @endsection
 @section('custom-scripts-tail')
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <style>
         .step:last-child .title{margin-right: -40%;}
     </style>
@@ -120,13 +142,9 @@
                 });
 
                 function renderSteps() {
-                    const container = document.getElementById('steps-container');
-                    container.innerHTML = '';
+                    const stepsContainer = document.getElementById('steps-container');
+                    stepsContainer.innerHTML = '';
 
-                    if(totalSteps == 1) {
-                        container.hide();
-                        return;
-                    }
 
                     const progressBar = document.createElement('div');
                     progressBar.className = 'progress-bar';
@@ -139,7 +157,7 @@
                     progressFill.style.width = `${percentage}%`;
 
                     progressBar.appendChild(progressFill);
-                    container.appendChild(progressBar);
+                    stepsContainer.appendChild(progressBar);
 
                     for (let i = 0; i < totalSteps; i++) {
                         const step = document.createElement('div');
@@ -152,7 +170,7 @@
                         sectionTitle.className = 'title';
                         sectionTitle.innerHTML = $cardSections.eq(i).data('title');
                         step.appendChild(sectionTitle);
-                        container.appendChild(step);
+                        stepsContainer.appendChild(step);
                     }
                 }
 
@@ -229,6 +247,40 @@
                         e.preventDefault();
                         $(this).blur();
                     }
+                });
+
+                $(document).on('click', '.remove-checklist', function () {
+                    const $item = $(this).closest('.section-item');
+                    $item.remove();
+                });
+
+                // Initialize all sortable-todos
+                $('.sortable-todos').each(function () {
+                    const container = $(this);
+                    new Sortable(this, {
+                        animation: 150,
+                        handle: '.drag-handle',
+                        ghostClass: 'sortable-ghost',
+                    });
+                });
+
+                $('.addPoint').on('click', function () {
+                    const pointContainer = $(this).closest('.sortable-wrapper').find('.sortable-todos');
+                    const group = pointContainer.data('group') || 'todos';
+                    const count = pointContainer.find('.section-item').length;
+
+                    const newItem = `
+                                <div class="section-item d-flex mb-2 align-items-center rounded border p-2">
+                                    <div class="drag-handle me-2 d-flex" style="cursor: move;">
+                                    <span class="fa fa-ellipsis-vertical me-1"></span>
+                                    <span class="fa fa-ellipsis-vertical"></span>
+                                    </div>
+                                    <input type="text" name="${group}[]" class="form-control-plaintext me-2" placeholder="Edit bullet point" required>
+                                    <button type="button" class="btn btn p-0 remove-checklist">
+                                        <i class="fa fa-trash text-danger"></i>
+                                    </button>
+                                </div>`;
+                    pointContainer.append(newItem);
                 });
 
             });
