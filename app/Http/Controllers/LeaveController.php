@@ -331,13 +331,12 @@ class LeaveController extends Controller
                 ->addColumn('submit_date', function ($row) {
                     return date('d M Y', strtotime($row->submit_date));
                 })
-
                 ->addColumn('attachments', function ($row) {
                     $actions = '';
                     if($row->attachments) {
                         foreach ($row->attachments as $attachment) {
                             if ( $attachment ) {
-                                $actions .= '<a href="' . storage::url($attachment->path) . '"
+                                $actions .= '<a href="' . URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($attachment->path)]) . '"
                                     target="_blank"
                                     class="btn btn-success-soft btn-sm me-1"
                                     data-bs-toggle="tooltip"
@@ -351,6 +350,7 @@ class LeaveController extends Controller
                         return $actions;
                     }
                 })
+
                 ->addColumn('action', function ($row) use(
                     $user, $currentEmployeeId, $permissionOtherList, $permissionEdit,
                     $permissionOtherEdit, $permissionDelete, $permissionOtherDelete, $permissionApprove, $permissionReject, $userHasPermission,
@@ -374,7 +374,7 @@ class LeaveController extends Controller
                             $files[] = [
                                 'id' => $file->id,
                                 'filename' => $file->filename,
-                                'path' => $file->path,
+                                'path' => URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($file->path)]),
                                 'filetype' => pathinfo($file->filename, PATHINFO_EXTENSION)
                             ];
                         }
