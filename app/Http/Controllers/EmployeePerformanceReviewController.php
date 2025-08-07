@@ -110,7 +110,7 @@ class EmployeePerformanceReviewController extends Controller
         $dashboardType = $request->cookie('dashboardType');
 
         $pageTitle = 'Performance';
-        $pageDescription = 'View performance reviews analytics. Evaluate & rate performances.';
+        $pageDescription = 'Review regional weekly activity reports, assess employee performance, and record evaluations consistently.';
         $pageView = 'pages.performance.manager.review.index';
 
         $currentRegion = $this->employeeServices->getCurrentUserRegionId();

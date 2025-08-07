@@ -126,7 +126,7 @@ class EngagementController extends Controller
 
         $routeName = $this->routeName;
         $pageTitle = $request['pageTitle'] ?? "Engagement";
-        $pageDescription = "Page description";
+        $pageDescription = "Add company values, set up custom employee surveys, and upload newsletters to keep the team informed and involved.";
 
         $formAction = $request['formAction'];
 

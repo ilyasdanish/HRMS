@@ -84,8 +84,8 @@ class OnboardingController extends Controller
 
 
 
-        $pageTitle = 'Onboarding';
-        $pageDescription = 'We’re thrilled to have you on board! Please take some time to review everything here so you’re up to speed with all the important company information and processes.';
+        $pageTitle = 'My onboarding';
+        $pageDescription = 'Welcome aboard! Complete your onboarding checklist, sign required documents, and discover everything you need to know about ENTTEC during your first week.';
         return view('pages.employees.onboarding',
             compact(
                 'pageTitle',

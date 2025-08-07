@@ -138,7 +138,8 @@ class EmployeeController extends Controller
                 ->where('user_id', $user->id)
                 ->get() : [];
 
-        $pageTitle = "Employee Management";
+        $pageTitle = "People";
+        $pageDescription = "Create checklists to manage onboarding, view the org chart, access the employee directory to add or edit employees, track submitted employee updates, and review grievance reports.";
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -150,6 +151,7 @@ class EmployeeController extends Controller
                 'routeGetSelect2Route',
                 'groupedCountries',
                 'pageTitle',
+                'pageDescription',
                 'routeChangeStatus',
                 'rows',
                 'routeName',
@@ -387,11 +389,13 @@ class EmployeeController extends Controller
             $employees->whereNotIn('status', [0]);
         }
 
-        $pageTitle = "Edit Employee";
+        $pageTitle = "MyProfile";
+        $pageDescription = "View and update your personal information, contact details, and employment data. Keep your profile current to ensure smooth communication and accurate records.";
 
         return compact(
             'currentEmployee',
             'pageTitle',
+            'pageDescription',
             'routeStore',
             'routeBackToList',
             'isUpdate',

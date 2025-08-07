@@ -50,7 +50,7 @@ class SettingsController extends Controller
     public function index(Request $request)
     {
         $pageTitle = "Settings";
-        $pageDescription = "Page description...";
+        $pageDescription = "Control all HR portal variables. For custom updates or technical tweaks, contact Ilyas (our wizard developer at iyaqoob@enttec.com) directly.";
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
         return view("pages.settings.index",
             compact(
@@ -65,7 +65,7 @@ class SettingsController extends Controller
     public function usersAndRoles(Request $request)
     {
         $pageTitle = "Users & Roles";
-        $pageDescription = "Page description...";
+        $pageDescription = "Control all HR portal variables. For custom updates or technical tweaks, contact Ilyas (our wizard developer at iyaqoob@enttec.com) directly.";
         $regions = Region::all();
         $nav = $this->settingServices->settingNav('users');
         $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
@@ -84,7 +84,7 @@ class SettingsController extends Controller
     public function general(Request $request)
     {
         $pageTitle = "General";
-        $pageDescription = "Page description...";
+        $pageDescription = "Control all HR portal variables. For custom updates or technical tweaks, contact Ilyas (our wizard developer at iyaqoob@enttec.com) directly..";
         $regions = Region::all();
         $nav = $this->settingServices->settingNav('general');
         $timezones = $this->publicFunctions->getTimeZones();
@@ -110,7 +110,7 @@ class SettingsController extends Controller
     public function payroll(Request $request)
     {
         $pageTitle = "Payroll";
-        $pageDescription = "Page description...";
+        $pageDescription = "Control all HR portal variables. For custom updates or technical tweaks, contact Ilyas (our wizard developer at iyaqoob@enttec.com) directly.";
         $regions = Region::all();
         $nav = $this->settingServices->settingNav('payroll');
 

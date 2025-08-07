@@ -171,7 +171,7 @@ class PayrollController extends Controller
 
         $routeName = $this->routeName;
         $pageTitle = "Payroll";
-        $pageDescription = "Page description goes here...";
+        $pageDescription = "View and manage monthly payroll with ease. Access current and past payroll data, add new payroll items, handle salary advances and expenses efficiently, and view employee gratuity balances.";
 
         $formAction = $request['formAction'];
 
@@ -699,7 +699,7 @@ class PayrollController extends Controller
 
         $routeName = $this->routeName;
         $pageTitle = "Remuneration";
-        $pageDescription = 'View and manage your salary details, pay history, and compensation benefits here.';
+        $pageDescription = 'View salary details, earnings, and payslips. Download salary certificates and employment letters. Check the FAQ for quick answers.';
         $viewPage = "pages.{$this->viewName}.salaries";
         return view($viewPage,
             compact(

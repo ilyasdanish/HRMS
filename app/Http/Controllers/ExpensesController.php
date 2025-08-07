@@ -161,8 +161,8 @@ class ExpensesController extends Controller
 
         $viewPage = "pages.{$this->viewName}.index";
 
-        $pageTitle = $request['pageTitle'] ?? "Payroll Items Management";
-        $pageDescription = $request['pageDescription'] ?? "Page description goes here...";
+        $pageTitle = $request['pageTitle'] ?? "Expenses";
+        $pageDescription = $request['pageDescription'] ?? "Submit and track expense claims seamlessly. Monitor approval status in real-time and manage all your reimbursement requests in one place.";
 
         $isUpdate = false;
         $row = null;

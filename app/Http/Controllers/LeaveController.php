@@ -147,7 +147,11 @@ class LeaveController extends Controller
             ->get();
 
         $pageTitle = "Leave";
+        $dashboardType = $request->cookie('dashboardType');
         $pageDescription = "Manage your time off efficiently. Check leave balances, view department absence calendars, and stay informed about public holidays across all office locations.";
+        if($dashboardType === 'manager') {
+            $pageDescription = "View, approve, cancel, or edit leave requests. Submit leave on behalf of others and manage regional holidays with ease.";
+        }
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',

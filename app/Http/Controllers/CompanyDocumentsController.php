@@ -82,7 +82,7 @@ class CompanyDocumentsController extends Controller
         $fileTypes = $this->publicFunctions->getFileTypes();
 
         $pageTitle = $request['pageTitle'] ?? "Company Documents";
-        $pageDescription = "Access important company files, search for team members, and view your signed compliance documents.";
+        $pageDescription = "Access essential company policies, procedures, and resources. Browse the employee directory and organizational chart to stay connected with your colleagues.";
 
         $documents = $this->documentServices->getCompanyDocuments();
         return view('pages.compliance.company-documents',

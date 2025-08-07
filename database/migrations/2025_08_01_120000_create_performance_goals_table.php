@@ -29,7 +29,7 @@ return new class extends Migration
             $table->uuid('created_by')->nullable()->comment('User who created the goal');
             $table->foreign('created_by')->references('id')->on('employees')->nullOnDelete();
             $table->boolean('is_next')->default(false)->comment('Goal for next review');
-            $table->string('goal_type', 10)->default('performance')->comment('Type of goals, performance or development');
+            $table->string('goal_type', 20)->default('performance')->comment('Type of goals, performance or development');
             $table->softDeletes();
             $table->timestamps();
         });

@@ -120,7 +120,7 @@ class AttendanceController extends Controller
     {
         $user  = auth()->user();
         $currentEmployee  = $user->employee;
-
+        $dashboardType = $request->cookie('dashboardType');
         $permissionOtherList = self::LIST_OTHER_PERMISSION;
         $permissionCreate = self::ADD_PERMISSION;
         $permissionOtherCreate = self::ADD_OTHER_PERMISSION;
@@ -157,8 +157,16 @@ class AttendanceController extends Controller
             $employees = $employeesQuery->orderBy('employment_id')->get();
         }
 
-        $stats = $currentEmployee ? $this->services->getStatistics($currentEmployee) : [];
+        $stats =  [];
+        if($dashboardType === 'manager') {
+            $pageTitle = 'Performance';
+            $pageDescription = 'Track check-in/out times, late arrivals, and total hours. View, edit, or delete attendance records as needed for accuracy.';
+            $pageView = 'pages.performance.manager.index';
 
+        }else{
+            $pageDescription = 'Track your daily attendance records and clock in/out times. Stay on top of your work hours with easy-to-view attendance history.';
+            $stats = $currentEmployee ? $this->services->getStatistics($currentEmployee) : [];
+        }
 
         $statuses = $this->publicFunctions->getAttendanceStatuses();
         $leaveTypes = LeaveTypes::all();
@@ -168,7 +176,9 @@ class AttendanceController extends Controller
             $statuses[$leaveType->short_name] = $leaveType->name;
         }
         $markStatus = route("{$this->routeName}.mark");
-        $pageTitle = "Attendance Management";
+        $pageTitle = "Attendance";
+
+
         return view("pages.{$this->viewName}.index",
             compact(
                 'permissionCreate',
@@ -181,6 +191,7 @@ class AttendanceController extends Controller
                 'routeSave',
                 'routeGetData',
                 'pageTitle',
+                'pageDescription',
                 'employees',
                 'statuses',
                 'markStatus',
@@ -189,7 +200,8 @@ class AttendanceController extends Controller
                 'isAdmin',
                 'currentEmployee',
                 'routeGetDailyStatistics',
-                'stats'
+                'stats',
+                'dashboardType'
             )
         );
     }

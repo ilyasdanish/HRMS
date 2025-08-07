@@ -102,7 +102,7 @@ class EmployeePerformanceController extends Controller
             $pageView = 'pages.performance.manager.index';
         }else{
             $pageTitle = 'Performance';
-            $pageDescription = 'View your performance reviews form previous years and stay aligned with your growth goals.';
+            $pageDescription = 'Submit weekly activity reports and access your performance reviews. View manager ratings, past reports, and both mid-year and annual evaluations.';
             $pageView = 'pages.performance.employee.index';
         }
 

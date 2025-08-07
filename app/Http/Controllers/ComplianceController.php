@@ -159,7 +159,7 @@ class ComplianceController extends Controller
         $fileTypes = $this->publicFunctions->getFileTypes();
 
         $pageTitle = $request['pageTitle'] ?? "Compliance";
-        $pageDescription = "Keep onboarding documents up-to-date and monitor employee signature compliance.";
+        $pageDescription = "Upload onboarding documents, add company documents, manage SOPs, and track safety incidents.";
 
         // Departments
         $departments = Department::orderBy('name')->get();
@@ -235,7 +235,7 @@ class ComplianceController extends Controller
 
     public function policyList(){
         $pageTitle = "SOP's";
-        $pageDescription = "Browser the latest Standard Operating Procedures (SOPs) and sign then when required";
+        $pageDescription = "Review and acknowledge department-specific Standard Operating Procedures. Stay compliant with required process documentation and signatures.";
         return view('pages.policy.index',
             compact('pageTitle', 'pageDescription',
 

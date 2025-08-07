@@ -1,18 +1,33 @@
 @extends('layouts.app')
 @section('main-content')
-    <div id="statisticsDiv" class="statistics">
-        @include('pages.attendance.partials.employee-statistics')
-    </div>
-    <div class="card mb-4">
-        <div class="card-header py-3">
+    @if( $dashboardType !== 'manager')
+        <div id="statisticsDiv" class="statistics">
+            @include('pages.attendance.partials.employee-statistics')
+        </div>
+    @else
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fs-17 fw-semi-bold">{{ $pageTitle }}</h2>
+                <h3 class="fs-14 fw-normal mb-0">{{ $pageDescription ?? 'Page description goes here...' }}</h3>
+            </div>
+        </div>
+    @endif
+    @if( $dashboardType == 'manager')
+        <nav>
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <button class="nav-link active" id="nav-attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance" type="button" role="tab" aria-controls="nav-attendance" aria-selected="true">Overview</button>
+            </div>
+        </nav>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="attendance" role="tabpanel" aria-labelledby="nav-attendance-tab">
+
+            @endif
             <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="fs-17 fw-semi-bold mb-0">{{ $pageTitle }}</h6>
-                </div>
+
                 <div class="text-end">
                     <div class="actions">
                         @canany( [$permissionCreate, $permissionOtherCreate] )
-                            <a class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                            <a class="btn btn-primary btn-sm create-new" data-bs-toggle="modal" data-bs-target="#addEditFormModal"
                                data-bs-row-id=""
                                data-bs-status="1"
                                data-bs-date="{{ date('Y-m-d') }}"
@@ -20,23 +35,32 @@
                                data-bs-clock-out="17:00"
                                data-bs-employee="{{ $isSelfCreate ? $currentEmployee->id : '' }}"
                                href="{{ e($routeCreate) }}"
+                               style="display: none"
                             >
                                 <i class="fa-sharp fa-solid fa-circle-plus"></i> Mark Attendance
                             </a>
                         @endcanany
-                            <button type="button" class="mt-3 mt-sm-0 btn btn-sm btn-secondary collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne"> <i class="fas fa-filter"></i> Filter</button>
+                        <button type="button"
+                                class="mt-3 mt-sm-0 btn btn-sm  filter-button btn-primary-soft collapsed"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#flush-collapseOne"
+                                aria-expanded="false"
+                                aria-controls="flush-collapseOne"
+                                style="display: none"
+                        >
+                            <i class="fas fa-filter"></i>
+                        </button>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="card-body">
+
             <div class="row">
                 <div class="col-12">
                     <div class="accordion accordion-flush" id="accordionFlushExample" data-select2-id="select2-data-accordionFlushExample">
                         <div class="accordion-item" data-select2-id="select2-data-20-ghag">
-                            <div id="flush-collapseOne" class="accordion-collapse bg-white mb-4 collapse" aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample" style="" data-select2-id="select2-data-flush-collapseOne">
+                            <div id="flush-collapseOne" class="accordion-collapse bg-white mb-4 collapse card" aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample" style="" data-select2-id="select2-data-flush-collapseOne">
 
-                                <div class="row dt-filters flex-grow-1">
+                                <div class="row dt-filters flex-grow-1 card-body">
                                     <div class="col sr-only">
                                         <select id="employee_name" class="sr-only">
                                             <option value="">Select employee</option>
@@ -63,7 +87,7 @@
             <table id="dataTable" class="table table-hover table-bordered align-middle dataTable no-footer">
                 <thead class="table-light">
                 <tr>
-                    <th width="50px">No</th>
+{{--                    <th width="50px">No</th>--}}
                     <th>Employee</th>
                     <th>Date</th>
                     <th>Check In</th>
@@ -77,14 +101,15 @@
                 </tr>
                 </thead>
             </table>
+  @if( $dashboardType == 'manager')
         </div>
-    </div>
+    @endif
 
     <div class="modal fade" id="addEditFormModal" tabindex="-1" aria-labelledby="addEditFormModalLabel" aria-hidden="true">
-        <form method="POST" action="{{ e($routeSave) }}" enctype="multipart/form-data"  class="needs-validation">
-            <input name="row_id" type="hidden">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
+                    <form method="POST" action="{{ e($routeSave) }}" enctype="multipart/form-data"  class="needs-validation">
+                        <input name="row_id" type="hidden">
                     <div class="modal-header">
                         <h5 class="modal-title" id="addEditFormModalLabel">Add/Edit Attendance</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -148,9 +173,11 @@
                         <button type="button" class="btn btn-light  me-2" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk"></i> Submit</button>
                     </div>
+                    </form>
                 </div>
+
             </div>
-        </form>
+
     </div>
 @endsection
 
@@ -169,6 +196,12 @@
                     return: true,
                 },
                 layout: {
+                    topStart: {
+                        div: {
+                            className: 'h3 fs-16 mb-0',
+                            text: 'Attendance Management'
+                        }
+                    },
                     topEnd: {
                         search: {
                             placeholder: 'Type search here...'
@@ -178,10 +211,23 @@
                 paging: true,
                 info: true,
                 ordering:  true,
-                ajax: '{{ e($routeGetData) }}',
-
+                ajax: function (data, callback, settings) {
+                    setTimeout(function () {
+                        $.ajax({
+                            url: '{{ e($routeGetData) }}',
+                            method: 'GET',
+                            data: data,
+                            success: function (response) {
+                                callback(response);
+                            },
+                            error: function (xhr) {
+                                console.error('Error loading data:', xhr);
+                            }
+                        });
+                    }, 1000);
+                },
                 columns: [
-                    { data: 'employee_id', name: 'employee_id', orderable: false, searchable: false, visible: {{ $isSelf ? 'false' : 'true' }}}, // Serial Number
+                    {{--{ data: 'employee_id', name: 'employee_id', orderable: false, searchable: false, visible: {{ $isSelf ? 'false' : 'true' }}}, // Serial Number--}}
                     { data: 'employee', name: 'employee', visible: {{ $isSelf ? 'false' : 'true' }}},
                     { data: 'date', name: 'date' },
                     { data: 'clock_in', name: 'clock_in' },
@@ -217,6 +263,24 @@
                     }
 
                     // Add column visibility button if it doesn't already exist
+                    const layoutEnd = dataTableEl.closest('.dt-container').find('.dt-layout-end:eq(0)');
+                    // Hide search
+                    const search = layoutEnd.find('.dt-search');
+                    if (search.length) {
+                        search.hide();
+                    }
+
+                    const createButton = layoutEnd.find('.create-new');
+                    if (createButton.length === 0) {
+                        $(layoutEnd).append($('.create-new').show());
+                    }
+
+                    const filterButton = layoutEnd.find('.filter-button');
+                    if (filterButton.length === 0) {
+                        $(layoutEnd).append($('.filter-button').show());
+                    }
+
+                    // Add column visibility button if it doesn't already exist
                     // if ($('.dt-layout-start .dt-filters').length === 0) {
                     //     $('.dt-layout-start').first().append($('.dt-filters'));
                     // }
@@ -233,7 +297,7 @@
                         let headerText = $(column.header()).text().trim();
 
                         // Skip columns with no filtering (e.g., actions column)
-                        if (columnIndex !== 1 && columnIndex !== 2 && columnIndex !== 9) return;
+                        if (columnIndex !== 0 && columnIndex !== 1 && columnIndex !== 8) return;
 
                         // Create div container for the filter
                         let filterWrapper = $('<div class="col mt-3" ></div>');

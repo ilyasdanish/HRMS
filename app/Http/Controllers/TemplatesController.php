@@ -103,7 +103,7 @@ class TemplatesController extends Controller
 
         $routeName = $this->routeName;
         $pageTitle = $request['pageTitle'] ?? "Templates Management";
-        $pageDescription = "Page description...";
+        $pageDescription = "Control all HR portal variables. For custom updates or technical tweaks, contact Ilyas (our wizard developer at iyaqoob@enttec.com) directly.";
 
         $formAction = $request['formAction'];
 
