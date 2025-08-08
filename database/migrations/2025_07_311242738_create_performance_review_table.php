@@ -29,7 +29,7 @@ return new class extends Migration
         Schema::create('review_feedbacks', function (Blueprint $table) {
             $table->id();
             $table->uuid()->unique();
-            $table->foreignId('review_id')->constrained('performance_reviews');
+            $table->foreignId('review_id')->constrained('performance_reviews')->cascadeOnDelete();
             $table->uuid('reviewer_id')->comment('Foreign Key (references employees).');
             $table->foreign('reviewer_id')->references('id')->on('employees')->cascadeOnDelete();
             $table->enum('source', ['self', 'manager', 'peer', 'direct-report', 'internal-customer']);
