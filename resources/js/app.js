@@ -557,7 +557,7 @@ function ajaxCall(data, method, url, processData = true, contentType = 'applicat
 
 function handleAjaxError(xhr, status, error) {
     $('html').removeClass('loader');
-
+    console.log('handleAjaxError function called');
     let message = 'Something went wrong!';
 
     try {

@@ -458,20 +458,10 @@
                             submitButton.disabled = false;
                         }
                     })
-                    .fail((xhr, status, error) => {
+                    .fail((jqXHR, textStatus, errorThrown) => {
                         $('html').removeClass('loader');
-                        if (xhr.status === 422) {
-                            // Validation error
-                            var errors = xhr.responseJSON.errors;
-                            for (var field in errors) {
-                                console.error('Error: ', errors[field].join(", "));
-                                showToast('Error: ' + errors[field].join(", "), 'error');
-                            }
-                        } else {
-                            console.error('Error: ', error);
-                            showToast('Something went wrong!', 'error');
-                        }
                         submitButton.disabled = false;
+                        handleAjaxError(jqXHR, textStatus, errorThrown); // Call existing error handler
                     });
             }
 
@@ -503,20 +493,10 @@
                             select.prop('disabled', false);
                         }
                     })
-                    .fail((xhr, status, error) => {
+                    .fail((jqXHR, textStatus, errorThrown) => {
                         $('html').removeClass('loader');
-                        if (xhr.status === 422) {
-                            // Validation error
-                            var errors = xhr.responseJSON.errors;
-                            for (var field in errors) {
-                                console.error('Error: ', errors[field].join(", "));
-                                showToast('Error: ' + errors[field].join(", "), 'error');
-                            }
-                        } else {
-                            console.error('Error: ', error);
-                            showToast('Something went wrong!', 'error');
-                        }
-                        select.prop('disabled', false);
+                        select.prop('disabled', false); // Disable on fail
+                        handleAjaxError(jqXHR, textStatus, errorThrown); // Call existing error handler
                     });
             });
 
