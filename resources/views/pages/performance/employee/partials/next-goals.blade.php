@@ -148,7 +148,7 @@
                     </div>
                 @endforeach
             @else
-                @for( $row=0; $row < 5; $row++)
+                @for( $row=5; $row < 10; $row++)
                     <div class="row {{ $row > 0 ? 'border-top' : '' }} pt-2 mt-2 align-items-center" id="row-{{ $row }}">
                         <input type="hidden" name="next_goals[{{ $row }}][goal_type]" value="development">
                         <div class="col-3">
