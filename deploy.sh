@@ -9,18 +9,17 @@ set -e  # Exit immediately on any error
 
 echo "Starting deployment at $(date)"
 
-# Step 1: Discard local changes and clean untracked files
+# Step 1: Fetch remote changes and save current commit hash
+echo "Fetching latest changes..."
+git fetch origin main
+BEFORE_COMMIT=$(git rev-parse HEAD)
+
+# Step 2: Hard reset local branch to remote state
 echo "Resetting local changes..."
-git fetch --all
 git reset --hard origin/main
 git clean -fd
 
-# Step 2: Save commit hash before pull
-BEFORE_COMMIT=$(git rev-parse HEAD)
-
-# Step 3: Pull latest changes
-echo "Running git pull..."
-git pull origin main --rebase
+# Step 3: Get commit hash after reset
 AFTER_COMMIT=$(git rev-parse HEAD)
 
 # Step 4: Check if anything changed
@@ -52,3 +51,8 @@ echo "Running PermissionTableSeeder..."
 php artisan db:seed --class=PermissionTableSeeder --force
 
 echo "Deployment completed successfully at $(date)."
+
+# Ensure this script has execute permissions on itself
+if [ ! -x "$0" ]; then
+  chmod +x "$0"
+fi
