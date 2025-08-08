@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Ensure this script has execute permissions on itself
+if [ ! -x "$0" ]; then
+  chmod +x "$0"
+fi
+
 set -e  # Exit immediately on any error
 
 echo "Starting deployment at $(date)"
