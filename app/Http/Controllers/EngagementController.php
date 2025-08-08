@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\DocumentServices;
 use App\Http\Services\EmployeeServices;
 use App\Http\Services\PublicFunctions;
 use App\Models\Attachments;
@@ -33,6 +34,15 @@ class EngagementController extends Controller
     const VIEW_PERMISSION = self::PERMISSION_NAME . '-view';
     const LIST_PERMISSION = self::PERMISSION_NAME . '-list';
     const DELETE_PERMISSION = self::PERMISSION_NAME . '-delete';
+
+    const NEWSLETTER_PERMISSION_NAME = 'newsletter';
+    const NEWSLETTER_ADD_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-create';
+    const NEWSLETTER_EDIT_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-edit';
+    const NEWSLETTER_VIEW_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-view';
+    const NEWSLETTER_LIST_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-list';
+    const NEWSLETTER_DELETE_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-delete';
+    const NEWSLETTER_ARCHIVE_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-archive';
+    const NEWSLETTER_NOTIFICATION_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-notification';
 
     /**
      * @var Department
@@ -81,16 +91,39 @@ class EngagementController extends Controller
     protected PublicFunctions $publicFunctions;
 
 
+    /**
+     * @var DocumentServices
+     */
+    protected DocumentServices $documentServices;
+
 
     /**
      * Display a listing of the resource.
      *
      * @return Response
      */
-    function __construct(Policy $policy, Department $department, Position $position, EmployeeServices $employeeServices, PublicFunctions $publicFunctions)
+    function __construct(
+        Policy $policy,
+        Department $department,
+        Position $position,
+        EmployeeServices $employeeServices,
+        PublicFunctions $publicFunctions,
+        DocumentServices $documentServices,
+    )
     {
         $this->middleware('auth');
-        $this->middleware('permission:' . self::LIST_PERMISSION . '|' . self::ADD_PERMISSION . '|' . self::EDIT_PERMISSION . '|' . self::DELETE_PERMISSION, ['only' => ['index', 'show']]);
+        $this->middleware('permission:' .
+            self::LIST_PERMISSION . '|' .
+            self::NEWSLETTER_LIST_PERMISSION . '|' .
+            self::ADD_PERMISSION . '|' .
+            self::NEWSLETTER_ADD_PERMISSION . '|' .
+            self::EDIT_PERMISSION . '|' .
+            self::NEWSLETTER_EDIT_PERMISSION . '|' .
+            self::DELETE_PERMISSION . '|' .
+            self::NEWSLETTER_DELETE_PERMISSION
+            ,
+            ['only' => ['index', 'show']]
+        );
         $this->middleware('permission:' . self::ADD_PERMISSION, ['only' => ['create', 'store']]);
         $this->middleware('permission:' . self::EDIT_PERMISSION, ['only' => ['edit', 'update']]);
         $this->middleware('permission:' . self::DELETE_PERMISSION, ['only' => ['destroy']]);
@@ -99,6 +132,7 @@ class EngagementController extends Controller
         $this->position = $position;
         $this->employeeServices = $employeeServices;
         $this->publicFunctions = $publicFunctions;
+        $this->documentServices = $documentServices;
         $this->viewName = self::VIEW_NAME;
         $this->routeName = self::ROUTE_NAME;
     }
@@ -161,6 +195,9 @@ class EngagementController extends Controller
 
         $existingTemplates = Templates::where('type', 'Survey')->orderBy('id')->get();
 
+        $documentStatuses = $this->documentServices->getStatuses();
+        $groupedRegions = $this->documentServices->getRegions();
+
         return view($viewPage,
             compact(
                 'pageDescription',
@@ -173,7 +210,9 @@ class EngagementController extends Controller
                 'row',
                 'isUpdate',
                 'fileTypes',
-                'existingTemplates'
+                'existingTemplates',
+                'documentStatuses',
+                'groupedRegions',
             )
         );
     }
@@ -532,5 +571,10 @@ class EngagementController extends Controller
         }
 
         return response()->json(['error' => true, 'message' => 'File not found'], 404);
+    }
+
+    public function getCompanyNewsletterAjaxData($type, Request $request)
+    {
+        return $this->documentServices->getAjaxData($type, $request);
     }
 }

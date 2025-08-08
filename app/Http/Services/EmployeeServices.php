@@ -31,6 +31,11 @@ class EmployeeServices
     {
         return Employee::all();
     }
+
+    public function getAllActiveEmployees(): Collection
+    {
+        return Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
+    }
     public function getEmployeeById($employee_id){
         return Employee::with('fields')->where('id', $employee_id)->first();
     }

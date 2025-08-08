@@ -220,6 +220,8 @@ class PermissionTableSeeder extends Seeder
             ['name' => 'newsletter-create', 'title' => 'Create Newsletter', 'group_name' => 'Newsletter'],
             ['name' => 'newsletter-edit', 'title' => 'Edit Newsletter', 'group_name' => 'Newsletter'],
             ['name' => 'newsletter-delete', 'title' => 'Delete Newsletter', 'group_name' => 'Newsletter'],
+            ['name' => 'newsletter-archive', 'title' => 'Can Archive Newsletter', 'group_name' => 'Newsletter'],
+            ['name' => 'newsletter-notification', 'title' => 'Employee Can Get Email Notification After Published?', 'group_name' => 'Newsletter'],
             // On Boarding Process Checklist
             ['name' => 'onboarding-process-checklist-list', 'title' => 'View Onboarding Checklist', 'group_name' => 'Onboarding'],
             ['name' => 'onboarding-process-checklist-create', 'title' => 'Create Onboarding Checklist', 'group_name' => 'Onboarding'],

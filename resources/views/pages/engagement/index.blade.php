@@ -54,7 +54,22 @@
                             }
                         },
                     },
-                    ajax: '{{ route('company.values.data') }}',
+                    ajax: function (data, callback, settings) {
+
+                        setTimeout(function () {
+                            $.ajax({
+                                url: '{{ route('company.values.data') }}',
+                                method: 'GET',
+                                data: data,
+                                success: function (response) {
+                                    callback(response);
+                                },
+                                error: function (xhr) {
+                                    console.error('Error loading data:', xhr);
+                                }
+                            });
+                        }, 1000);
+                    },
                     columns: [
                         { data: 'name', name: 'name'},
                         { data: 'user', name: 'user'},
@@ -179,31 +194,33 @@
                         }
                     }
 
-                    // Event delegation for removing files
-                    $(document).on("click", '.remove-file', function (event) {
-                        if (event.target.classList.contains("remove-file")) {
-                            const fileItem = event.target.closest(".file-item");
-                            const fileId = event.target.getAttribute("data-bs-id");
-                            let url = event.target.getAttribute("data-bs-url");
 
-                            // Remove the file from the UI
-                            fileItem.remove();
-                            url = url.replace('attachment_id', fileId);
-                            var method = 'DELETE';
-                            var formData = [];
-                            ajaxCall(formData, method, url)
-                                .done((response) => {
-                                    if (response.success) {
-                                        showToast(response.message, 'success');
-                                        dataTable.ajax.reload();
-                                    } else {
-                                        showToast(response.message, 'error');
-                                    }
-                                })
-                                .fail(handleAjaxError);
-                        }
-                    });
 
+                });
+
+                // Event delegation for removing files
+                $(document).on("click", '.remove-file', function (event) {
+                    if (event.target.classList.contains("remove-file")) {
+                        const fileItem = event.target.closest(".file-item");
+                        const fileId = event.target.getAttribute("data-bs-id");
+                        let url = event.target.getAttribute("data-bs-url");
+
+                        // Remove the file from the UI
+                        fileItem.remove();
+                        url = url.replace('attachment_id', fileId);
+                        var method = 'DELETE';
+                        var formData = [];
+                        ajaxCall(formData, method, url)
+                            .done((response) => {
+                                if (response.success) {
+                                    showToast(response.message, 'success');
+                                    dataTable.ajax.reload();
+                                } else {
+                                    showToast(response.message, 'error');
+                                }
+                            })
+                            .fail(handleAjaxError);
+                    }
                 });
 
                 var modalForm = addEditFormModal.querySelector('form');
@@ -353,11 +370,21 @@
                     info: true,
                     ordering: true,
                     serverSide: true,
-                    ajax: {
-                        url: '{{ route('survey.data') }}',
-                        data: function (d) {
-                            d.archived = showSurveyArchived ? 1 : 0;
-                        }
+                    ajax: function (data, callback, settings) {
+                        data.archived = showSurveyArchived ? 1 : 0;
+                        setTimeout(function () {
+                            $.ajax({
+                                url: '{{ route('survey.data') }}',
+                                method: 'GET',
+                                data: data,
+                                success: function (response) {
+                                    callback(response);
+                                },
+                                error: function (xhr) {
+                                    console.error('Error loading data:', xhr);
+                                }
+                            });
+                        }, 1000);
                     },
                     layout: {
                         topStart: {

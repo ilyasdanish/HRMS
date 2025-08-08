@@ -1,1 +1,1 @@
-<div class="text-center">Comming soon...</div>
+@include('pages.compliance.documents.partials.company-newsletter')

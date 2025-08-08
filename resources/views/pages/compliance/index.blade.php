@@ -174,6 +174,32 @@
                 $(this).html(!showObArchived ? '<i class="fa fa-archive"></i> Archives' : '<i class="fa fa-close"></i> Archives');
             });
 
+            $(document).on('change', '.ob-filters select', function () {
+                $('.ob-filters select').each(function () {
+                    const columnIndex = $(this).data('column');
+                    let selectedValues = $(this).val();
+
+                    // Make sure it's always an array
+                    selectedValues = Array.isArray(selectedValues) ? selectedValues : [selectedValues];
+                    selectedValues = selectedValues.filter(val => val && val.trim() !== "");
+
+                    //console.log(selectedValues);
+
+                    if (selectedValues.length > 0) {
+                        let regex = selectedValues.join('|');
+                        dataTable.column(columnIndex).search(regex, false, false); // regex=true, smart=false
+                    } else {
+                        dataTable.column(columnIndex).search('');
+                    }
+                });
+
+                // Redraw table after all filters applied
+                dataTable.draw();
+            });
+
+
+
+
 
             let showCdArchived = false;
             const dataTableCdEl = $('#cdDataTable');
@@ -298,30 +324,6 @@
                 // Redraw table after all filters applied
                 dataTableCd.draw();
             });
-
-            $(document).on('change', '.ob-filters select', function () {
-                $('.ob-filters select').each(function () {
-                    const columnIndex = $(this).data('column');
-                    let selectedValues = $(this).val();
-
-                    // Make sure it's always an array
-                    selectedValues = Array.isArray(selectedValues) ? selectedValues : [selectedValues];
-                    selectedValues = selectedValues.filter(val => val && val.trim() !== "");
-
-                    //console.log(selectedValues);
-
-                    if (selectedValues.length > 0) {
-                        let regex = selectedValues.join('|');
-                        dataTable.column(columnIndex).search(regex, false, false); // regex=true, smart=false
-                    } else {
-                        dataTable.column(columnIndex).search('');
-                    }
-                });
-
-                // Redraw table after all filters applied
-                dataTable.draw();
-            });
-
 
 
 

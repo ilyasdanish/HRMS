@@ -40,8 +40,19 @@ class DocumentServices
     const DELETE_ONBOARDING_PERMISSION = self::PERMISSION_NAME . '-onboarding-delete';
     const VIEW_SIGNED_PERMISSION = self::PERMISSION_NAME . '-signed-view';
 
+
+    const NEWSLETTER_PERMISSION_NAME = 'newsletter';
+    const NEWSLETTER_ADD_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-create';
+    const NEWSLETTER_EDIT_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-edit';
+    const NEWSLETTER_VIEW_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-view';
+    const NEWSLETTER_LIST_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-list';
+    const NEWSLETTER_DELETE_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-delete';
+    const NEWSLETTER_ARCHIVE_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-archive';
+    const NEWSLETTER_NOTIFICATION_PERMISSION = self::NEWSLETTER_PERMISSION_NAME . '-notification';
+
     const ONBOARDING_TYPE = 'onboarding-document';
     const COMPANY_TYPE = 'company-document';
+    const NEWSLETTER_TYPE = 'company-newsletter';
 
 
     /**
@@ -214,11 +225,13 @@ class DocumentServices
                     }
 
                     if (($type == self::COMPANY_TYPE && $user->can(self::EDIT_PERMISSION)) ||
-                        ($type == self::ONBOARDING_TYPE && $user->can(self::EDIT_ONBOARDING_PERMISSION))
+                        ($type == self::ONBOARDING_TYPE && $user->can(self::EDIT_ONBOARDING_PERMISSION)) ||
+                        ($type == self::NEWSLETTER_TYPE && $user->can(self::NEWSLETTER_EDIT_PERMISSION))
                     ) {
                         $actions .= '<a href="' . route("{$this->routeName}.edit", [$row->uuid, $type] ) . '"
                         class="btn btn-primary-soft btn-sm me-1"
-                        data-bs-toggle="modal" data-bs-target="#addEditFormModal"
+                        data-bs-toggle="modal"
+                        data-bs-target="'.($type == self::NEWSLETTER_TYPE ? '#addEditNewsletterFormModal' : '#addEditFormModal') . '"
                         data-bs-row-id="' . $row->uuid . '"
                         data-bs-name="' . e($row->name) . '"
                         data-bs-type="' . $type . '"
@@ -234,7 +247,7 @@ class DocumentServices
                             </i>
                         </a>';
                     }
-                    if ($user->can(self::VIEW_SIGNED_PERMISSION) && $row->status != 0) {
+                    if ($type !== self::NEWSLETTER_TYPE && $user->can(self::VIEW_SIGNED_PERMISSION) && $row->status != 0) {
                         $actions .= '<a href="' . route("{$this->routeName}.view.signed", $row->uuid) . '"
                             class="btn btn-warning-soft btn-sm me-1 "
                             >
@@ -245,7 +258,9 @@ class DocumentServices
                                 </i>
                             </a>';
                     }
-                    if ($user->can(self::ARCHIVE_PERMISSION)) {
+                    if ((($type == self::COMPANY_TYPE || $type == self::ONBOARDING_TYPE ) && $user->can(self::ARCHIVE_PERMISSION)) ||
+                        ($type == self::NEWSLETTER_TYPE && $user->can(self::NEWSLETTER_ARCHIVE_PERMISSION))
+                    ) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.archive", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
                         class="btn btn-warning-soft btn-sm me-1 archive-confirm"
@@ -256,7 +271,8 @@ class DocumentServices
                         </button>';
                     }
                     if (($type == self::COMPANY_TYPE && $user->can(self::DELETE_PERMISSION)) ||
-                        ($type == self::ONBOARDING_TYPE && $user->can(self::DELETE_ONBOARDING_PERMISSION))
+                        ($type == self::ONBOARDING_TYPE && $user->can(self::DELETE_ONBOARDING_PERMISSION)) ||
+                        ($type == self::NEWSLETTER_TYPE && $user->can(self::NEWSLETTER_DELETE_PERMISSION))
                     ) {
                         $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
                         data-csrf="' . csrf_token() . '"
@@ -429,14 +445,72 @@ class DocumentServices
 
             DB::commit(); // Commit the transaction if everything is successful
 
+            $returnMessage = $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully";
+            if($row->type === 'company-newsletter')  $returnMessage = $rowId ? "Newsletter updated successfully" :  "Newsletter create successfully";
+
+            if($row->type === 'company-newsletter' && $status && auth()->user()->can(self::NEWSLETTER_NOTIFICATION_PERMISSION)){
+                $allEmployees = $this->employeeServices->getAllActiveEmployees();
+
+                foreach ($allEmployees as $employee){
+                    if($employee->id == auth()->user()->employee_id) continue;
+
+                    $receiver = $employee->user;
+                    // Send Notification
+                    /**
+                     * send notification to employees
+                     */
+
+                    if (!empty($receiver)) {
+                        $attachments = $row->attachments;
+                        $attachmentsLinks = '';
+                        if($attachments->isNotEmpty()) {
+                            foreach ( $attachments as $attachment) {
+                                if ( $attachment ) {
+                                    $url = URL::signedRoute('secure.download', ['uuid' => $attachment->uuid]);
+
+                                    $attachmentsLinks .= '<a href="' . $url . '"
+                                    target="_blank"
+                                    class="btn btn-success-soft btn-sm me-1"
+                                    title="View attachment">' .
+                                        $row->name .
+                                        '</a>';
+
+                                }
+                            }
+                        }
+                        $notificationData = [];
+                        $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->full_name},</h2>";
+                        $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Hope you enjoy reading our mid-year company newsletter.</h4>";
+                        $notificationData[] = "<p class=\"card-text\"> A lot of useful info there!</p>";
+                        $notificationData[] = "<p class=\"card-text\">If you have any questions, please feel free to reach out.</p>";
+                        $notificationData[] = "<p class=\"card-text\">Please download the following newsletter.</p>";
+                        $notificationData[] = "<p class=\"card-text\">{$attachmentsLinks}</p>";
+
+                        $this->publicFunctions->createNotification([
+                            'title' => "Newsletter has been published.",
+                            'type' => 'alert',
+                            'content' => implode('', $notificationData),
+                            'timestamp' => now(),
+                            'user' => $receiver->name,
+                            'user_email' => $receiver->email,
+                            'actions' => []
+                        ]);
+
+                        $notificationData = ['content' => implode('', $notificationData)];
+
+                        $this->publicFunctions->sendNotification($receiver->email, "Newsletter has been published..", $notificationData);
+                    }
+                }
+            }
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully",
+                    'message' => $returnMessage,
                 ]);
             }else{
                 return redirect()->back()
-                    ->with('success', $rowId ? "{$this->viewName} updated successfully" :  "{$this->viewName} create successfully");
+                    ->with('success', $returnMessage);
             }
 
         } catch (\Exception $e) {
