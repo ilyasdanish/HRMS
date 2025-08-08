@@ -69,6 +69,7 @@ class EmployeePerformanceReviewController extends Controller
     protected EmployeeServices $employeeServices;
 
     protected PublicFunctions $publicFunctions;
+
     /**
      * Create a new controller instance.
      *
@@ -141,7 +142,7 @@ class EmployeePerformanceReviewController extends Controller
 
     public function getMyReviews(Request $request)
     {
-        Log::info('Reached controller');
+
         try {
             $user = auth()->user();
 
@@ -175,30 +176,26 @@ class EmployeePerformanceReviewController extends Controller
                 ->addColumn('review_process', function ($row) {
                     return date('M Y', strtotime($row->start_date)) . ' - ' . date('M Y', strtotime($row->end_date));
                 })
-
                 ->addColumn('phase', function ($row) {
                     return $row->getPhaseDisplayName();
                 })
-
                 ->addColumn('phase_due_date', function ($row) {
                     $dueDate = Carbon::parse($row->phase_due_date);
                     return $dueDate->toFormattedDateString();
                 })
-
                 ->addColumn('completion_date', function ($row) {
                     $dueDate = Carbon::parse($row->completion_date);
                     return !empty($row->completion_date) ? $dueDate->toFormattedDateString() : '-';
                 })
-
                 ->addColumn('status', function ($row) {
                     return '<span class="border border-' . $row->statusClass . ' fs-10 text-' . $row->statusClass . ' rounded px-2 py-1 text-uppercase">' . $row->status . '</span>';
                 })
-                ->addColumn('action', function ($row) use($user){
+                ->addColumn('action', function ($row) use ($user) {
                     $actions = '';
 
                     $isSelfPhase = $row->phase === 'self';
                     $isPreparationPhase = $row->phase === 'preparation';
-                    if ( !$isPreparationPhase ) {
+                    if ($isPreparationPhase) {
                         $actions .= '<a href="#"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
@@ -206,7 +203,7 @@ class EmployeePerformanceReviewController extends Controller
                                 </a>';
                     }
 
-                    if ( $isPreparationPhase ) {
+                    if (!$isPreparationPhase) {
                         $actions .= '<a href="' . route("{$this->routeName}.assessment.report", [$row->uuid]) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
@@ -214,7 +211,7 @@ class EmployeePerformanceReviewController extends Controller
                                 </a>';
                     }
 
-                    if ( !$isSelfPhase ) {
+                    if ($isSelfPhase) {
                         $actions .= '<a href="' . route("{$this->routeName}.assessment", [$row->uuid, 'self']) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
@@ -224,7 +221,6 @@ class EmployeePerformanceReviewController extends Controller
 
                     return $actions;
                 })
-
                 ->rawColumns(['status', 'action'])
                 ->make(true);
 
@@ -243,7 +239,7 @@ class EmployeePerformanceReviewController extends Controller
 
     public function getFeedbacks(Request $request)
     {
-        Log::info('Reached controller');
+
         try {
             $user = auth()->user();
 
@@ -261,25 +257,21 @@ class EmployeePerformanceReviewController extends Controller
                 ->addColumn('review_process', function ($row) {
                     return date('M Y', strtotime($row->review->start_date)) . ' - ' . date('M Y', strtotime($row->review->end_date));
                 })
-
                 ->addColumn('phase', function ($row) {
                     return $row->review->getPhaseDisplayName();
                 })
-
                 ->addColumn('type', function ($row) {
                     return $row->getSourceDisplayName();
                 })
-
                 ->addColumn('phase_due_date', function ($row) {
                     $dueDate = Carbon::parse($row->review->phase_due_date);
                     return $dueDate->toFormattedDateString();
                 })
-
-                ->addColumn('action', function ($row) use($user){
+                ->addColumn('action', function ($row) use ($user) {
                     $actions = '';
                     $isMultiSourcePhase = $row->review->phase === 'multi-source';
 
-                    if ( !$isMultiSourcePhase ) {
+                    if ($isMultiSourcePhase) {
                         $actions .= '<a href="' . route("{$this->routeName}.assessment", [$row->review->uuid, $row->source]) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
@@ -289,7 +281,6 @@ class EmployeePerformanceReviewController extends Controller
 
                     return $actions;
                 })
-
                 ->rawColumns(['status', 'action'])
                 ->make(true);
 
@@ -308,7 +299,7 @@ class EmployeePerformanceReviewController extends Controller
 
     public function getManagerReviews(Request $request)
     {
-        Log::info('Reached controller');
+
         try {
             $user = auth()->user();
             $isAdmin = $this->publicFunctions->isSuperAdminAuthentic($request);
@@ -357,9 +348,8 @@ class EmployeePerformanceReviewController extends Controller
                 ->addColumn('review_process', function ($row) {
                     return date('M Y', strtotime($row->start_date)) . ' - ' . date('M Y', strtotime($row->end_date));
                 })
-
-                ->addColumn('phase', function ($row) use($user) {
-                    if($user->can(self::CHANGE_PHASE_PERMISSION)) {
+                ->addColumn('phase', function ($row) use ($user) {
+                    if ($user->can(self::CHANGE_PHASE_PERMISSION)) {
                         $select = '<select class="form-select changePhase" data-id="' . $row->uuid . '">';
 
                         foreach ($this->_dbModel->getPhases() as $key => $label) {
@@ -372,16 +362,14 @@ class EmployeePerformanceReviewController extends Controller
                     }
                     return $row->getPhaseDisplayName();
                 })
-
                 ->addColumn('phase_due_date', function ($row) {
                     $dueDate = Carbon::parse($row->phase_due_date);
                     return $dueDate->toFormattedDateString();
                 })
-
                 ->addColumn('status', function ($row) {
                     return '<span class="border border-' . $row->statusClass . ' fs-10 text-' . $row->statusClass . ' rounded px-2 py-1 text-uppercase">' . $row->status . '</span>';
                 })
-                ->addColumn('action', function ($row) use($user, $isAdmin){
+                ->addColumn('action', function ($row) use ($user, $isAdmin) {
                     $actions = '';
                     $feedbacks = $row->feedbacks;
                     $peer_ids = $feedbacks->where('source', 'peer')->pluck('reviewer_id')->toArray();
@@ -394,7 +382,7 @@ class EmployeePerformanceReviewController extends Controller
                     $dataInternalIds = json_encode($internal_ids);
                     $dataManagerId = json_encode($manager_ids);
 
-                    if ($isAdmin ||  $user->can(self::EDIT_PERMISSION)) {
+                    if ($isAdmin || $user->can(self::EDIT_PERMISSION)) {
                         $actions .= '<a href="' . route("{$this->routeName}.create", $row->uuid) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                     data-bs-toggle="modal" data-bs-target="#addEditReviewFormModal"
@@ -411,7 +399,7 @@ class EmployeePerformanceReviewController extends Controller
                                 </a>';
                     }
 
-                    if (($isAdmin || (in_array($user->employee_id, $manager_ids) && $user->can(self::CREATE_GOALS_PERMISSION)) ) && !$row->goals) {
+                    if (($isAdmin || (in_array($user->employee_id, $manager_ids) && $user->can(self::CREATE_GOALS_PERMISSION))) && !$row->goals) {
                         $actions .= '<button
                                     class="btn btn-primary-soft btn-sm me-1"
                                     data-bs-toggle="modal" data-bs-target="#addEditGoalFormModal"
@@ -422,11 +410,11 @@ class EmployeePerformanceReviewController extends Controller
                     }
 
                     if (($isAdmin || in_array($user->employee_id, $manager_ids)) && in_array($row->phase, ['manager', 'review'])) {
-                        $title =  $row->phase === 'manager' ? 'Start Assessment' : 'Final Review';
+                        $title = $row->phase === 'manager' ? 'Start Assessment' : 'Final Review';
                         $actions .= '<a href="' . route("{$this->routeName}.assessment", [$row->uuid, 'manager']) . '"
                                     class="btn btn-primary-soft btn-sm me-1"
                                    >
-                                    <i class="fa fa-pencil" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="'.$title.'" data-bs-original-title="'.$title.'"></i>
+                                    <i class="fa fa-pencil" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="' . $title . '" data-bs-original-title="' . $title . '"></i>
                                 </a>';
                     }
 
@@ -441,19 +429,18 @@ class EmployeePerformanceReviewController extends Controller
                     }
 
                     if ($isAdmin || $user->can(self::DELETE_PERMISSION)) {
-                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->id) . '"
-                        data-csrf="' . csrf_token() . '"
-                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        title="Delete ' . e($row->name) . '">
-                    <i class="fa fa-trash"></i>
-                </button>';
+                        $actions .= '<button data-route="' . route("{$this->routeName}.destroy", $row->uuid) . '"
+                                        data-csrf="' . csrf_token() . '"
+                                        class="btn btn-danger-soft btn-sm me-1 delete-confirm"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Delete ' . e($row->name) . '">
+                                    <i class="fa fa-trash"></i>
+                                </button>';
                     }
 
                     return $actions;
                 })
-
                 ->rawColumns(['status', 'action', 'phase'])
                 ->make(true);
 
@@ -471,8 +458,9 @@ class EmployeePerformanceReviewController extends Controller
     }
 
 
-    public function viewReport($uuid, Request $request)
+    public function viewAssessmentReport($uuid, Request $request)
     {
+        return 'comming soon...';
 
         $assignment = ActivityUserAssignment::with('activity', 'rating', 'sections')
             ->whereHas('activity', function ($q) use ($uuid) {
@@ -481,10 +469,10 @@ class EmployeePerformanceReviewController extends Controller
             ->where('user_id', auth()->id())
             ->firstOrFail();
 
-        $dashboardType = $request->cookie('dashboardType','manager');
+        $dashboardType = $request->cookie('dashboardType', 'manager');
 
         $redirectToPage = route('performances.home');
-        if($dashboardType === 'manager') {
+        if ($dashboardType === 'manager') {
             $redirectToPage = route('performance.activity.details', [$uuid]);
         }
 
@@ -498,8 +486,8 @@ class EmployeePerformanceReviewController extends Controller
     }
 
 
-
-    public function viewAssessment($review_id, $assessmentType, Request $request){
+    public function viewAssessment($review_id, $assessmentType, Request $request)
+    {
         $review = $this->_dbModel::with(['employee', 'goals', 'nextGoals', 'feedbacks.strengths', 'feedbacks.ratings'])->where('uuid', $review_id)->firstOrFail();
 
         $user = auth()->user();
@@ -514,26 +502,32 @@ class EmployeePerformanceReviewController extends Controller
             abort(403, 'Unauthorized');
         }
 
+        $redirectToPage = route('performances.home');
+
+        if (in_array($assessmentType, ['self', 'peer', 'direct-report', 'internal-customer']) && $feedback->status) {
+            return redirect($redirectToPage)->with('error', 'You have already submitted this assessment.');
+        }
+
 
         $employee = $review->employee;
         $employeePosition = $employee->position->name;
         $pageTitle = 'Assessment Review';
         $pageDescription = '';
-        $redirectToPage = route('performances.home');
+
         $templatesQuery = ReviewTemplate::where('is_active', 1)->where('type', $assessmentType);
         $templates = $templatesQuery->orderBy('sort_order')->firstOrFail();
         $ratingCategories = ['Job-Specific Performance', 'Professional Behaviors', 'Company Values & Culture Alignment'];
         $questionOneTitle = '';
         $questionTwoTitle = '';
         $strength = $feedback->strengths()->first();
-        $questionOneStrengths = $strength->question1 ?? ['','',''];
-        $questionTwoStrengths = $strength->question2 ?? ['','',''];
+        $questionOneStrengths = $strength->question1 ?? ['', '', ''];
+        $questionTwoStrengths = $strength->question2 ?? ['', '', ''];
         $availableTabs = [];
         $questionCategories = [];
         $feedbackSelf = null;
         $feedbackSelfRatings = null;
         $allEmployees = null;
-        if($assessmentType === 'self') {
+        if ($assessmentType === 'self') {
             $pageTitle = 'Self-Assessment Review';
             $pageDescription = 'Rate on scale 1-5 (1=Below Expectations, 2=Needs Improvement, 3=Meets Expectations,4=Exceeds Expectations, 5=Outstanding).';
 
@@ -541,27 +535,27 @@ class EmployeePerformanceReviewController extends Controller
             $questionTwoTitle = 'In what areas do you think you can improve in your performance?';
             $redirectToPage = route('performances.home');
 
-            if(str_contains(strtolower($employeePosition), 'manager')){
+            if (str_contains(strtolower($employeePosition), 'manager')) {
                 $ratingCategories[] = 'Leadership Behaviors';
             }
             $availableTabs = ['ratings', 'goals', 'strengths'];
-        }else if(in_array($assessmentType, ['peer', 'direct-report', 'internal-customer', 'manager'])) {
+        } else if (in_array($assessmentType, ['peer', 'direct-report', 'internal-customer', 'manager'])) {
             $pageTitle = 'Multi-Source Feedback - Peer Review';
             $fromMonth = date('F', strtotime($review->start_date));
             $toDate = date('F Y', strtotime($review->end_date));
             $pageDescription = "You're providing feedback on <span class='text-primary'>{$employee->full_name}</span> performance from <span class='text-primary'>{$fromMonth}</span> through <span class='text-primary'>{$toDate}</span>, using a rating scale from 1 (Below Expectations), 2 (Needs Improvement), 3 (Meets Expectations), 4 (Exceeds Expectations), to 5 (Outstanding).";
 
             $redirectToPage = route('performances.home');
-            if(str_contains(strtolower($employeePosition), 'manager')){
+            if (str_contains(strtolower($employeePosition), 'manager')) {
                 $ratingCategories[] = 'Leadership Behaviors';
             }
-            $availableTabs = ['ratings','questions'];
+            $availableTabs = ['ratings', 'questions'];
 
-            if($assessmentType === 'peer') {
+            if ($assessmentType === 'peer') {
                 $questionCategories = ['Peer Feedback Questions'];
-            }else if($assessmentType === 'direct-report') {
+            } else if ($assessmentType === 'direct-report') {
                 $questionCategories = ['Direct Report Feedback Questions'];
-            }else if($assessmentType === 'internal-customer') {
+            } else if ($assessmentType === 'internal-customer') {
                 $pageTitle = 'Multi-Source Feedback - Internal Customer Feedback';
                 $fromMonth = date('F', strtotime($review->start_date));
                 $toDate = date('F Y', strtotime($review->end_date));
@@ -569,23 +563,24 @@ class EmployeePerformanceReviewController extends Controller
 
                 $availableTabs = ['questions'];
                 $questionCategories = ['Internal Customer Feedback Questions'];
-            }else if($assessmentType === 'manager'){
+            } else if ($assessmentType === 'manager') {
+                $redirectToPage = route('performances.review.home');
                 $pageTitle = 'Manager Assessment';
-                $questionOneTitle = 'What are <span class="text-primary">'.$employee->full_name.'</span> key strengths in their current role?';
-                $questionTwoTitle = 'In what areas could <span class="text-primary">'.$employee->full_name.'</span> improve their performance?';
+                $questionOneTitle = 'What are <span class="text-primary">' . $employee->full_name . '</span> key strengths in their current role?';
+                $questionTwoTitle = 'In what areas could <span class="text-primary">' . $employee->full_name . '</span> improve their performance?';
                 $availableTabs = ['pre-assessment', 'ratings', 'goals-review', 'strengths'];
 
                 $feedbackSelf = $review->feedbacks->where('source', 'self')->where('reviewer_id', $employee->id)->first();
                 $feedbackSelfRatings = $feedbackSelf->ratings()->orderBy('id')->get()->groupBy('category');
 
-                if($review->phase === 'review'){
+                if ($review->phase === 'review') {
                     $pageTitle = 'Review and Discussion ';
                     $pageDescription = "You're providing feedback on <span class='text-primary'>{$employee->full_name}</span> performance from <span class='text-primary'>{$fromMonth}</span> through <span class='text-primary'>{$toDate}</span>.";
-                    $availableTabs = ['meeting-notes','learning-development-needs', 'next-goals', 'overall-performance-rating', 'follow-up'];
+                    $availableTabs = ['meeting-notes', 'learning-development-needs', 'next-goals', 'overall-performance-rating', 'follow-up'];
                     $currentRegion = $this->employeeServices->getCurrentUserRegionId();
-                    if($isAdmin){
+                    if ($isAdmin) {
                         $allEmployees = Employee::whereNotIn('status', [0])->orderBy('employment_id')->get();
-                    }else{
+                    } else {
                         $employeesQuery = $this->employeeServices->getEmployeesByRegionQuery($currentRegion)
                             ->whereNotIn('status', [0]);
 
@@ -596,7 +591,7 @@ class EmployeePerformanceReviewController extends Controller
             }
         }
 
-        $ratings = $feedback->ratings()->get()->groupBy(function($item) {
+        $ratings = $feedback->ratings()->get()->groupBy(function ($item) {
             return $item->category . '.' . $item->subcategory;
         });
 
@@ -650,7 +645,6 @@ class EmployeePerformanceReviewController extends Controller
     }
 
 
-
     public function submitCycle(Request $request)
     {
         try {
@@ -696,6 +690,29 @@ class EmployeePerformanceReviewController extends Controller
                         'phase' => 'preparation',
                         'phase_due_date' => Carbon::parse($validated['start_date'])->addWeeks(2),
                     ]);
+
+                    // Copy previous review's next goals into current review as performance goals
+                    $previousReview = PerformanceReview::where('employee_id', $validated['employee_id'])
+                        ->where('id', '<', $review->id)
+                        ->latest('end_date') // or ->latest('created_at')
+                        ->with('nextGoals')  // ⚠️ This loads only is_next = 1 goals from previous
+                        ->first();
+
+                    if ($previousReview && $previousReview->nextGoals->count()) {
+                        foreach ($previousReview->nextGoals as $goal) {
+                            if ($goal->goal_type === 'performance') {
+                                $review->goals()->create([
+                                    'employee_id' => $review->employee_id,
+                                    'title' => $goal->title,
+                                    'target_criteria' => $goal->target_criteria,
+                                    'goal_type' => $goal->goal_type,
+                                    'created_by' => auth()->user()->employee_id,
+                                    'is_next' => 0, // ✅ Set as current goal
+                                ]);
+                            }
+                        }
+                    }
+
                 }
 
                 // Handle ReviewFeedback creation/updating/removal
@@ -703,7 +720,7 @@ class EmployeePerformanceReviewController extends Controller
                 $existingFeedback = ReviewFeedback::where('review_id', $review->id)->get();
 
                 // Handle Self Feedback
-                if(!empty($validated['employee_id'])) {
+                if (!empty($validated['employee_id'])) {
                     // First, check for any Self IDs that were removed
                     $existingSelfIds = $existingFeedback->where('source', 'self')->pluck('reviewer_id')->toArray();
 
@@ -727,7 +744,7 @@ class EmployeePerformanceReviewController extends Controller
                 }
 
                 // Handle Manager Feedback
-                if(!empty($validated['manager_id'])) {
+                if (!empty($validated['manager_id'])) {
                     // First, check for any peer IDs that were removed
                     $existingManagerIds = $existingFeedback->where('source', 'manager')->pluck('reviewer_id')->toArray();
 
@@ -751,7 +768,7 @@ class EmployeePerformanceReviewController extends Controller
                 }
 
                 // Handle Peer Feedback
-                if(!empty($validated['peer_ids'])) {
+                if (!empty($validated['peer_ids'])) {
                     // First, check for any peer IDs that were removed
                     $existingPeerIds = $existingFeedback->where('source', 'peer')->pluck('reviewer_id')->toArray();
 
@@ -779,7 +796,7 @@ class EmployeePerformanceReviewController extends Controller
                 }
 
                 // Handle Direct Report Feedback
-                if(!empty($validated['direct_report_ids'])) {
+                if (!empty($validated['direct_report_ids'])) {
                     // First, check for any peer IDs that were removed
                     $existingDirectIds = $existingFeedback->where('source', 'direct-report')->pluck('reviewer_id')->toArray();
 
@@ -806,7 +823,7 @@ class EmployeePerformanceReviewController extends Controller
                 }
 
                 // Handle Internal Customer Feedback
-                if(!empty($validated['internal_customer_ids'])) {
+                if (!empty($validated['internal_customer_ids'])) {
                     // First, check for any Internal IDs that were removed
                     $existingInternalIds = $existingFeedback->where('source', 'internal-customer')->pluck('reviewer_id')->toArray();
 
@@ -855,12 +872,12 @@ class EmployeePerformanceReviewController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'There was an issue saving the record. Please try again.',
+                    'message' => $exception->getMessage(),
                 ], 500);
             } else {
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', 'There was an issue saving the record. Please try again.');
+                    ->with('error', $exception->getMessage());
             }
         }
     }
@@ -919,7 +936,7 @@ class EmployeePerformanceReviewController extends Controller
         DB::transaction(function () use ($validated, $user) {
             $review = PerformanceReview::where('uuid', $validated['performance_review_id'])->firstOrFail();
 
-            if($review) {
+            if ($review) {
                 // Remove existing goals for the performance review
                 $review->goals()->delete();
 
@@ -942,7 +959,8 @@ class EmployeePerformanceReviewController extends Controller
     }
 
 
-    public function submitAssessment($review_id, $assessmentType, Request $request){
+    public function submitAssessment($review_id, $assessmentType, Request $request)
+    {
         $review = $this->_dbModel::with(['employee', 'goals', 'feedbacks', 'metas'])
             ->where('uuid', $review_id)
             ->firstOrFail();
@@ -1007,15 +1025,15 @@ class EmployeePerformanceReviewController extends Controller
                     ['uuid' => $id], // Match by UUID
                     [
                         'performance_review_id' => $review->id,
-                        'employee_id'           => $review->employee_id,
-                        'title'                 => $goal['title'],
-                        'target_criteria'       => $goal['target_criteria'] ?? null,
-                        'target_date'           => $goal['target_date'] ?? null,
-                        'support_needed'        => $goal['support_needed'] ?? null,
-                        'action_steps'          => $goal['action_steps'] ?? null,
-                        'is_next'               => 1,
-                        'created_by'            => $currentEmployeeId,
-                        'goal_type'             => $goal['goal_type'] ?? 'performance',
+                        'employee_id' => $review->employee_id,
+                        'title' => $goal['title'],
+                        'target_criteria' => $goal['target_criteria'] ?? null,
+                        'target_date' => $goal['target_date'] ?? null,
+                        'support_needed' => $goal['support_needed'] ?? null,
+                        'action_steps' => $goal['action_steps'] ?? null,
+                        'is_next' => 1,
+                        'created_by' => $currentEmployeeId,
+                        'goal_type' => $goal['goal_type'] ?? 'performance',
 
                     ]
                 );
@@ -1264,11 +1282,11 @@ class EmployeePerformanceReviewController extends Controller
                     ['uuid' => $id], // Match by UUID
                     [
                         'performance_review_id' => $review->id,
-                        'owner_id'              => $item['owner_id'],
-                        'title'                 => $item['title'],
-                        'due_date'              => $item['due_date'] ?? null,
-                        'status'                => $item['status'] ?? 'ongoing',
-                        'created_by'            => $currentEmployeeId,
+                        'owner_id' => $item['owner_id'],
+                        'title' => $item['title'],
+                        'due_date' => $item['due_date'] ?? null,
+                        'status' => $item['status'] ?? 'ongoing',
+                        'created_by' => $currentEmployeeId,
                     ]
                 );
             }
@@ -1278,21 +1296,21 @@ class EmployeePerformanceReviewController extends Controller
         $feedback->save();
 
         $redirectToPage = route('performances.review.home');
-        if($assessmentType !== 'manager' ) {
+        if ($assessmentType !== 'manager') {
             $redirectToPage = route('performances.home');
         }
         return redirect($redirectToPage)
-            ->with('success','Thank you for submitting assessment.');
+            ->with('success', 'Thank you for submitting assessment.');
 
     }
 
 
-
-    public function changePhase(Request $request){
+    public function changePhase(Request $request)
+    {
         $review = $this->_dbModel::where('uuid', $request->input('reviewId'))->firstOrFail();
         $user = auth()->user();
         $phase = $request->input('phase');
-        if($user->can(self::CHANGE_PHASE_PERMISSION)){
+        if ($user->can(self::CHANGE_PHASE_PERMISSION)) {
             $due_date = $review->calculateDueDateFromToday($phase);
             $review->moveToPhase($phase, $due_date);
 
@@ -1307,181 +1325,32 @@ class EmployeePerformanceReviewController extends Controller
         ]);
 
     }
-    public function destroySection($uuid, Request $request)
+
+    public function destroy($uuid, Request $request)
     {
 
-        $row = ActivitySection::where('uuid', $uuid)->where('user_id', auth()->id)->findOrFail();
-
-        if ($row && $request->ajax()) {
-            $row->delete();
-            return response()->json(['success' => 'Record deleted successfully']);
-        }
-
-
-        if($row) $row->delete();
-        return redirect()->route("{$this->routeName}.list")
-            ->with('success','Record deleted successfully');
-    }
-
-    public function submitReport(Request $request){
-        $user = auth()->user();
-
-        $assignment = ActivityUserAssignment::where('user_id', $user->id)
-            ->where('uuid', $request->input('assignment_id'))
-            ->firstOrFail();
-
-        if($assignment && empty($assignment->rating)){
-            $assignment->submitted_at = now();
-            $assignment->save();
-            $this->createManagerDashboardTodoWhenReportSubmit($user);
-        }
-
-        return redirect()->route("performances.home")
-            ->with('success','Report submitted successfully');
-    }
-
-    protected function createManagerDashboardTodoWhenReportSubmit($user): void
-    {
-        $currentRegionId = $this->employeeServices->getCurrentUserRegionId();
-        $regionEmployees = $this->employeeServices->getEmployeesByRegion($currentRegionId);
-        foreach ($regionEmployees as $approver){
-            if(!$approver->status) continue;
-            $manager = $approver->user;
-            if($manager && ($manager->can(self::RATING_PERMISSION)))  {
-                $this->employeeServices->createTodo([
-                    'question' => 'Rate weekly activity report for <span class="text-primary">'. $user->name .'</span>',
-                    'user' => $manager,
-                    'display' => 'dashboard',
-                ]);
-            }
-        }
-    }
-
-    public function rateReport($assignment_id, Request $request)
-    {
-        $manager = auth()->user();
-
-        // Check permission and validate UUID match
-        if (!$manager->can(self::RATING_PERMISSION) || $request->input('assignment_id') !== $assignment_id) {
-            return redirect()->back()->with('error', 'You don’t have sufficient permission.');
-        }
-
-        $request->validate([
-            'assignment_id' => 'required|uuid',
-            'rating' => 'required|numeric|min:1|max:10', // it can be float value like 7.4
-            'comments' => 'nullable|string',
-        ]);
-
-        $assignment = ActivityUserAssignment::with('activity', 'user', 'rating')->where('uuid', $request->input('assignment_id'))->firstOrFail();
-
-        // Create or update the rating
-        $rating = ActivityRatings::updateOrCreate(
-            [
-                'assignment_id' => $assignment->id,
-                'manager_id' => $manager->id,
-            ],
-            [
-                'rating' => $request->input('rating'),
-                'comments' => $request->input('comments'),
-                'rated_at' => now(),
-            ]
-        );
-
-        if($assignment->user->can('performance-activity-notification-after-rating')){
-
-            // You can replace this with your custom mailable class if needed
-            $html = "<h2 class=\"card-title\">Dear {$assignment->user->name},</h2>";
-            $html .= "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Your weekly report {$assignment->activity->title} has got score {$rating->rating}/10</h4>";
-            if(!empty($rating->comments)) {
-                $html .= "<p class=\"card-text\">Comments from Manager:</p>";
-                $html .= "<p class=\"card-text\">{$rating->comments}</p>";
+        if (auth()->user()->can(self::DELETE_PERMISSION)) {
+            $row = $this->_dbModel::where('uuid', $uuid)->firstOrFail();
+            if ($row && $request->ajax()) {
+                $row->delete();
+                return response()->json(['success' => 'Record deleted successfully']);
             }
 
-            $this->publicFunctions->createNotification([
-                'title' => "Weekly report {$assignment->activity->title} rating submitted by manager",
-                'type' => 'alert',
-                'content' => $html,
-                'timestamp' => now(),
-                'user' => $assignment->user->name,
-                'user_email' => $assignment->user->email,
-                'actions' => []
-            ]);
-
-            $this->publicFunctions->sendNotification(
-                $assignment->user->email,
-                "You got weekly report {$assignment->activity->title} rating",
-                ['content' => $html]
-            );
+            if ($row) $row->delete();
+            return redirect()->back()
+                ->with('success', 'Record deleted successfully');
         }
 
         if ($request->ajax()) {
-            return response()->json(['success'=> true, 'message' => 'Rating submitted successfully.']);
+            return response()->json([
+                'error' => true,
+                'message' => "Review could not be deleted",
+            ]);
         }
 
-        $dashboardType = $request->cookie('dashboardType','manager');
+        return redirect()->back(403);
 
-        $redirectToPage = route('performances.home');
-        if($dashboardType === 'manager') {
-            $redirectToPage = route('performance.activity.details', [$assignment->activity->uuid]);
-        }
 
-        return redirect($redirectToPage)->withInput()->with('success', 'Rating submitted successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param string $uuid
-     * @param $employee_id
-     * @param Request $request
-     * @return JsonResponse|RedirectResponse
-     */
-    public function reminder($uuid, $employee_id, Request $request)
-    {
-        $row = Activity::where('uuid', $uuid)->first();
-
-
-        if($row){
-            $receiver = User::findOrFail($employee_id);
-
-            // Send Notification
-            /**
-             * send notification to Employee
-             */
-
-            if (!empty($receiver) && !empty($receiver->employee_id)) {
-                $notificationData = [];
-                $notificationData[] = "<h2 class=\"card-title\">Dear {$receiver->name},</h2>";
-                $notificationData[] = "<h4 class=\"card-text card-subtitle mb-2 text-muted\">Weekly Activity Report .</h4>";
-                $notificationData[] = "<p class=\"card-text mb-2 text-muted\">Please submit your weekly tasks activity for ({$row->title}) .</p>";
-
-                $this->publicFunctions->createNotification([
-                    'title' => "Please submit your weekly tasks activity.",
-                    'type' => 'alert',
-                    'content' => implode('', $notificationData),
-                    'timestamp' => now(),
-                    'user' => $receiver->name,
-                    'user_email' => $receiver->email,
-                    'actions' => []
-                ]);
-
-                $this->employeeServices->createTodo([
-                    'question' => 'Submit your weekly report',
-                    'user' => $receiver,
-                    'display' => 'dashboard',
-                ]);
-
-                $notificationData = ['content' => implode('', $notificationData)];
-
-                $this->publicFunctions->sendNotification($receiver->email, "Please submit your weekly tasks activity.", $notificationData);
-            }
-        }
-
-
-        if ($row && $request->ajax()) {
-            return response()->json(['success' => 'Reminder sent successfully']);
-        }
-        return redirect()->back()
-            ->with('success','Reminder sent successfully');
-    }
 }
