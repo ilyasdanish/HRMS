@@ -319,7 +319,7 @@ class DocumentServices
                         $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $signedDocumentAttachment->uuid]) . '" class="btn btn-sm btn-primary-soft me-2" target="_blank"><i class="fas fa-eye"></i></a> ';
                         $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $signedDocumentAttachment->uuid]) . '" class="btn btn-sm btn-primary-soft" target="_blank"><i class="fas fa-download"></i></a>';
                     } elseif ($documentAttachment) {
-                        $actions .= '<a href="' . storage::url($documentAttachment->path) . '" class="btn btn-sm btn-primary-soft me-2" target="_blank"><i class="fas fa-download"></i></a>';
+                        $actions .= '<a href="' . URL::signedRoute('secure.download', ['uuid' => $documentAttachment->uuid]) . '" class="btn btn-sm btn-primary-soft me-2" target="_blank"><i class="fas fa-download"></i></a>';
                         $actions .= '<input type="file" data-url="'.$formAction.'" name="attachment" class="sr-only uploadAttachment" id="upload_' . $row->uuid . '"><label for="upload_' . $row->uuid . '" class="btn btn-primary-soft btn-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top"  title="Upload"><i class="fa fa-upload"></i></label>';
                     }
 
