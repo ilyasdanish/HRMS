@@ -96,7 +96,6 @@
                 }
 
                 function checkRequiredInputs($section){
-                    return true;
                     var parent_fieldset = $cardSections.eq($section);
                     var form = parent_fieldset.parents('form');
 
