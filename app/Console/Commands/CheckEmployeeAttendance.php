@@ -16,42 +16,38 @@ class CheckEmployeeAttendance extends Command
 
     public function handle()
     {
-        $employees = Employee::with(['shift', 'leaves'])->get();
-
+        $employees = Employee::with(['shift', 'leaves', 'region'])->get();
 
         foreach ($employees as $employee) {
             if (!$employee->shift) {
                 continue;
             }
 
-            //$holidays = Holiday::all();
-
             $meta_fields = $employee->meta_fields;
+            $regionId = $meta_fields['region_id'] ?? null;
 
-            $regionId = $meta_fields['region_id'];
-
+            // Fetch holidays for this region
             $holidays = Holiday::where(function ($query) use ($regionId) {
                 $query->whereHas('regions', function ($q) use ($regionId) {
                     $q->where('regions.id', $regionId);
                 })
-                    ->orWhereDoesntHave('regions'); // holidays with no region
-            })
-            ->get();
+                    ->orWhereDoesntHave('regions');
+            })->get();
 
+            // Timezone & date
             $timezone = $employee->region?->timezone ?? config('app.timezone');
             $nowInZone = now()->setTimezone($timezone);
             $localDate = $nowInZone->toDateString();
+            $dayOfWeek = $nowInZone->dayOfWeek; // 0=Sunday, 6=Saturday
 
-            // Skip if attendance already exists
-            $attendanceExists = Attendance::where('employee_id', $employee->id)
+            // 1. Attendance already exists → skip
+            if (Attendance::where('employee_id', $employee->id)
                 ->where('date', $localDate)
-                ->exists();
-
-            if ($attendanceExists) {
+                ->exists()) {
                 continue;
             }
 
-            // Check for approved leave
+            // 2. Approved leave → mark leave type
             $leave = $employee->leaves
                 ->where('status', 'approved')
                 ->first(function ($leave) use ($localDate) {
@@ -64,27 +60,7 @@ class CheckEmployeeAttendance extends Command
                 continue;
             }
 
-            // Parse working days from employee's meta_fields
-            $workingDays = isset($meta_fields['working_days'])
-                ? json_decode($meta_fields['working_days'], true)
-                : [1, 2, 3, 4, 5]; // Default Mon–Fri
-
-            $dayOfWeek = $nowInZone->dayOfWeek; // 0 (Sunday) to 6 (Saturday)
-
-            // Check if it's not a working day
-            if (!in_array($dayOfWeek, $workingDays)) {
-                $this->logAttendance($employee, $localDate, 6); // Not a working day
-                continue;
-            }
-
-            $isWeekend = $nowInZone->isWeekend();
-
-            if ($isWeekend) {
-                $this->logAttendance($employee, $localDate, 5); // Weekend
-                continue;
-            }
-
-            // Check for holiday
+            // 3. Holiday → mark holiday
             $holiday = $holidays->first(function ($holiday) use ($localDate) {
                 return $holiday->start_date <= $localDate && $holiday->end_date >= $localDate;
             });
@@ -94,28 +70,43 @@ class CheckEmployeeAttendance extends Command
                 continue;
             }
 
-            // Check if shift has ended (handle night shift)
+            // Parse working days (default Mon–Fri)
+            $workingDays = isset($meta_fields['working_days'])
+                ? json_decode($meta_fields['working_days'], true)
+                : [1, 2, 3, 4, 5];
+
+            // 4. Not a working day
+            if (!in_array($dayOfWeek, $workingDays)) {
+                $this->logAttendance($employee, $localDate, 6); // Not a working day
+                continue;
+            }
+
+            // 5. Weekend but not in working days
+            if ($nowInZone->isWeekend() && !in_array($dayOfWeek, $workingDays)) {
+                $this->logAttendance($employee, $localDate, 5); // Weekend
+                continue;
+            }
+
+            // 6. Shift still running → skip until end
             $shiftEnd = Carbon::createFromFormat('H:i:s', $employee->shift->end_time, $timezone);
             $shiftStart = Carbon::createFromFormat('H:i:s', $employee->shift->start_time, $timezone);
 
             $shiftEndToday = $nowInZone->copy()->setTimeFrom($shiftEnd);
-
             if ($shiftEnd->lessThan($shiftStart)) {
-                // Night shift: shift ends next day
-                $shiftEndToday->addDay();
+                $shiftEndToday->addDay(); // night shift
             }
 
             if ($nowInZone->lt($shiftEndToday)) {
-                // Still time left to clock in
-                continue;
+                continue; // Wait until shift ends
             }
 
-            // Otherwise mark as absent
+            // 7. Mark as Absent
             $this->logAttendance($employee, $localDate, 0); // Absent
         }
 
         $this->info('Attendance check complete.');
     }
+
 
     private function logAttendance($employee, $date, $status)
     {
