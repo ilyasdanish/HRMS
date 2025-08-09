@@ -2,6 +2,7 @@
 namespace App\Console\Commands;
 
 use App\Http\Services\EmployeeServices;
+use App\Models\ActivitySection;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Command;
 use App\Models\Activity;
@@ -89,6 +90,18 @@ class CreateWeeklyActivities extends Command
 
         $users = User::whereNotIn('status', [0])->get();
 
+        $defaultSections = [
+            'Plan for the Week',
+            'Tasks Completed',
+            'Worked With (Team)',
+            'Outcomes / Achievements',
+            'Learnings',
+            'Ongoing Work',
+            'Customer Impact / Product Improvement',
+            'Next Week’s Plan',
+            'Metrics',
+        ];
+
         foreach ($users as $user) {
             if($user->can('performance-activity-submit')) {
                 ActivityUserAssignment::create([
@@ -99,7 +112,33 @@ class CreateWeeklyActivities extends Command
             }
         }
 
-        $this->info("Created activity '{$title}' for dates: {$startStr} - {$endStr}");
+        foreach ($users as $user) {
+            if ($user->can('performance-activity-submit')) {
+                $assignment = ActivityUserAssignment::create([
+                    'activity_id' => $activity->id,
+                    'user_id' => $user->id,
+                    'assigned_at' => now(),
+                ]);
+
+                // Create each section if not exists
+                foreach ($defaultSections as $sectionTitle) {
+                    $section = ActivitySection::whereRaw('LOWER(title) = ?', [strtolower($sectionTitle)])
+                        ->where('user_id', $user->id)
+                        ->where('assignment_id', $assignment->id)
+                        ->first();
+
+                    if (! $section) {
+                        ActivitySection::create([
+                            'title' => $sectionTitle,
+                            'user_id' => $user->id,
+                            'assignment_id' => $assignment->id,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        $this->info("Created activity '{$title}' with default sections for dates: {$startStr} - {$endStr}");
     }
 
     protected function createDashboardTodoIfReportNotSubmit($user): void
