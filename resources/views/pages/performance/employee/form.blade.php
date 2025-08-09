@@ -48,12 +48,23 @@
                                                 <div class="section-item d-flex mb-2 align-items-center rounded border p-2">
                                                     <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
                                                     <input type="text" name="tasks[{{ $index }}][title]" value="{{ $task->title }}" class="form-control-plaintext me-2" placeholder="Edit task..." required>
-                                                    <input type="hidden" name="[tasks[{{ $index }}][menu_order]" value="{{ $task->menu_order }}">
+                                                    <input type="hidden" name="tasks[{{ $index }}][menu_order]" value="{{ $task->menu_order }}">
                                                     <button type="button" class="btn p-0 remove-checklist">
                                                         <i class="fa fa-trash text-danger"></i> {{-- Bootstrap icon or use a span with "×" --}}
                                                     </button>
                                                 </div>
                                             @endforeach
+                                        @else
+                                            @for( $row = 0; $row  < 2; $row ++ )
+                                                <div class="section-item d-flex mb-2 align-items-center rounded border p-2">
+                                                    <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
+                                                    <input type="text" name="tasks[{{ $row }}][title]" value="" class="form-control-plaintext me-2" placeholder="Edit task..." required>
+                                                    <input type="hidden" name="tasks[{{ $row }}][menu_order]" value="{{ $row }}">
+                                                    <button type="button" class="btn p-0 remove-checklist">
+                                                        <i class="fa fa-trash text-danger"></i> {{-- Bootstrap icon or use a span with "×" --}}
+                                                    </button>
+                                                </div>
+                                            @endfor
                                         @endif
                                     </div>
                                 </div>
