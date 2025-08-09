@@ -16,7 +16,7 @@ class CheckEmployeeAttendance extends Command
 
     public function handle()
     {
-        $employees = Employee::with(['shift', 'leaves', 'region'])->get();
+        $employees = Employee::with(['shift', 'leaves'])->get();
 
         foreach ($employees as $employee) {
             if (!$employee->shift) {
