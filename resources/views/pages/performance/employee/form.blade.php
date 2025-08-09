@@ -55,7 +55,7 @@
                                                 </div>
                                             @endforeach
                                         @else
-                                            @for( $row = 0; $row  < 2; $row ++ )
+                                            @for( $row = 0; $row  < 2; $row++ )
                                                 <div class="section-item d-flex mb-2 align-items-center rounded border p-2">
                                                     <div class="drag-handle me-2 d-flex" style="cursor: move;"><span class="fa fa-ellipsis-vertical me-1"></span><span class="fa fa-ellipsis-vertical "></span> </div>
                                                     <input type="text" name="tasks[{{ $row }}][title]" value="" class="form-control-plaintext me-2" placeholder="Edit task..." required>
