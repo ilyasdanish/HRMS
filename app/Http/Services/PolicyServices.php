@@ -180,19 +180,19 @@ class PolicyServices
                 })
                 ->addColumn('department', function ($row) {
                     $names = $row->departments->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                    return implode(', ', $names);
                 })
                 ->addColumn('position', function ($row) {
                     $names = $row->positions->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                    return implode(', ', $names);
                 })
                 ->addColumn('region', function ($row) {
                     $names = $row->regions->pluck('name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                    return implode(', ', $names);
                 })
                 ->addColumn('employee', function ($row) {
                     $names = $row->employees->pluck('full_name')->toArray();
-                    return implode(', ', array_map('e', $names)); // Escape for HTML
+                    return implode(', ', $names);
                 })
                 ->addColumn('last_update', function ($row) {
                     return date('d F Y', strtotime($row->updated_at));
