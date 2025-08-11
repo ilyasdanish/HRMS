@@ -28,12 +28,14 @@
     </div>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
-            <button class="nav-link active" id="nav-leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button" role="tab" aria-controls="nav-leaves" aria-selected="true">Overview</button>
+            <button class="nav-link resizeWindow {{ !$isCalendar ? 'active' : '' }}" id="nav-leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button" role="tab" aria-controls="nav-leaves" aria-selected="true">Overview</button>
+            <button class="nav-link resizeWindow {{ $isCalendar ? 'active' : '' }}" id="nav-leave-calendar-tab" data-bs-toggle="tab" data-bs-target="#leave-calendar" type="button" role="tab" aria-controls="nav-leave-calendar" aria-selected="true">Leave Calendar</button>
+
             <a href="{{ route('holidays.employee', ['employee']) }}" class="nav-link" id="nav-holidays-tab"  type="button" role="tab" aria-controls="nav-holidays" aria-selected="true">Holidays</a>
         </div>
     </nav>
     <div class="tab-content" id="nav-tabContent">
-        <div class="tab-pane fade show active" id="leaves" role="tabpanel" aria-labelledby="nav-leaves-tab">
+        <div class="tab-pane fade {{ !$isCalendar ? 'show active' : '' }} " id="leaves" role="tabpanel" aria-labelledby="nav-leaves-tab">
             <table id="dataTable" class="table table-hover table-bordered align-middle dataTable no-footer">
                 <thead class="table-light">
                 <tr>
@@ -53,6 +55,9 @@
                 </thead>
             </table>
 
+        </div>
+        <div class="tab-pane fade {{ $isCalendar ? 'show active' : '' }} pt-4" id="leave-calendar" role="tabpanel" aria-labelledby="nav-leave-calendar-tab">
+            <div class="calendar w-100 h-100" data-url="{{ route('calendar.leaves') }}" data-title="{{ $currentEmployee->department?->name }}" ></div>
         </div>
     </div>
 
@@ -91,7 +96,7 @@
                                                 data-allocation="{{ $type->allocation  }}"
                                                 value="{{ $type->id }}"
                                             >
-                                               {{ $type->name }}
+                                                {{ $type->name }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -155,8 +160,8 @@
                                         <option value="">Select</option>
                                         <option value="full_day">Full Day</option>
                                         <option value="half_day">Half Day</option>
-{{--                                        <option value="first_half">First Half</option>--}}
-{{--                                        <option value="second_half">Second Half</option>--}}
+                                        {{--                                        <option value="first_half">First Half</option>--}}
+                                        {{--                                        <option value="second_half">Second Half</option>--}}
                                     </select>
                                 </div>
                             </div>
@@ -185,7 +190,7 @@
     </div>
 @endsection
 
-<?php $__env->startSection('custom-scripts-tail'); ?>
+    <?php $__env->startSection('custom-scripts-tail'); ?>
 <script>
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -234,7 +239,7 @@
                 },
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }, // Serial Number
-                    { data: 'employee_id', name: 'employee_id', visible: {{ $isSelf ? 'false' : 'true' }}},
+                    { data: 'employee', name: 'employee', visible: {{ $isSelf ? 'false' : 'true' }}},
                     { data: 'type', name: 'type'},
                     { data: 'submit_date', name: 'submit_date' },
                     { data: 'from', name: 'from' },
@@ -309,7 +314,7 @@
             });
 
             @if( !empty($newForm))
-                hideBootstrapModel(addEditFormModal, 'show');
+            hideBootstrapModel(addEditFormModal, 'show');
             @endif
             addEditFormModal.addEventListener('show.bs.modal', function (event) {
                 $(this).removeAttr('aria-hidden');
@@ -689,6 +694,14 @@
                     $typeSelect.val('').trigger('change');
                 }
             }
+
+            // Select all elements with class 'resizeWindow'
+            document.querySelectorAll('.resizeWindow').forEach(el => {
+                el.addEventListener('click', () => {
+                    // Dispatch the window resize event
+                    window.dispatchEvent(new Event('resize'));
+                });
+            });
 
 
         });

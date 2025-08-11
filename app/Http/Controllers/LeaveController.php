@@ -137,7 +137,7 @@ class LeaveController extends Controller
         }
 
         $newForm = $request['actionForm'] ?? '';
-
+        $isCalendar = isset($request['calendar']);
 
         //$types = LeaveTypes::where('status', 1)->orderBy('name')->get();
 
@@ -173,7 +173,8 @@ class LeaveController extends Controller
                 'isAdmin',
                 'newForm',
                 'currentEmployee',
-                'currentRegion'
+                'currentRegion',
+                'isCalendar'
             )
         );
     }
@@ -226,22 +227,8 @@ class LeaveController extends Controller
             }
             return DataTables::of($rows)
                 ->addIndexColumn() // Automatically adds a serial number column
-                ->addColumn('employee_id', function ($row) {
-                    if( !empty($row->employee->meta_fields['profile_image']) ):
-                        $image = URL::signedRoute('secure.image.preview.direct', ['path' => encrypt($row->employee->meta_fields['profile_image'])]);
-                        $img =  '<a href="#" class="avatar avatar-md">
-                                    <img src="' . $image . '" class="img-fluid rounded-circle" alt="' . $row->employee->full_name . '">
-                                </a>';
-                    else:
-                        $img = '<div class="d-flex align-items-center justify-content-center avatar avatar-md rounded-circle border border-dashed me-2 flex-shrink-0 text-dark frames">
-                                    <i class="fa fa-image text-gray-3 fs-16"></i>
-                                </div>';
-                    endif;
-                    return '<div class="d-flex align-items-center">' . $img . '
-                            <div class="ms-2">
-                                <p class="text-dark mb-0"><a href="#">' . $row->employee->full_name . '</a></p>
-                                <span class="fs-12">' . $row->employee->department?->name . '</span>
-                            </div></div>';
+                ->addColumn('employee', function ($row) {
+                    return $row->employee->full_name;
                 })
                 ->addColumn('type', function ($row) {
                     $tip = '';

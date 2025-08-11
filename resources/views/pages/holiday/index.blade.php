@@ -13,6 +13,7 @@
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a  href="{{ route('leaves') }}" class="nav-link " id="nav-leaves-tab"  type="button" role="tab" aria-controls="nav-leaves" aria-selected="true">Overview</a>
+            <a  href="{{ route('leaves') }}?calendar" class="nav-link " id="nav-calendar-tab"  type="button" role="tab" aria-controls="nav-calendar" aria-selected="true">Leave Calendar</a>
             <button class="nav-link active" id="nav-holidays-tab" data-bs-toggle="tab" data-bs-target="#holidays"  type="button" role="tab" aria-controls="nav-holidays" aria-selected="true">Holidays</button>
         </div>
     </nav>
