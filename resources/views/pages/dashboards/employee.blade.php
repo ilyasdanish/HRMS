@@ -123,7 +123,7 @@
                     <div class="card border-0 bg-lighter p-2 d-flex flex-row text-center justify-content-center mb-3">
                         @php
                             $statusMessages = [
-                                'default' => 'You have no pending leave request <span class="text-warning mx-1">⌛</span>',
+                                'default' => 'You have no pending leave request ⛱️🍹',
                                 'pending' => 'Your last leave request is <span class="text-warning mx-1">pending! ⌛</span>',
                                 'rejected' => 'Your last leave request is <span class="text-danger mx-1">rejected! ❌</span>',
                                 'approved' => 'Your last leave request is <span class="text-success mx-1">confirmed! 🎉</span>',
