@@ -204,7 +204,7 @@ class DashboardController extends Controller
                 return '<div  class="d-flex align-items-center justify-content-between">' . $img . '
                             <div class="ms-2">
                                 <p class="text-dark mb-0"><a href="#">' . $row->full_name . '</a></p>
-                                <span class="fs-12">' . ($dob ? Carbon::parse($dob)->format('d M Y') : '') . '</span>
+                                <span class="fs-12">' . ($dob ? Carbon::parse($dob)->format('jS F') : '') . '</span>
                             </div>
                             <div class="buttons flex-grow-1 text-end">
                                 <button type="button" class="btn btn-primary rounded-circle btn-sm ms-auto sr-only"><i class="fa fa-comment-alt"></i> </button>
