@@ -90,8 +90,8 @@
 {{--                    <th width="50px">No</th>--}}
                     <th>Employee</th>
                     <th>Date</th>
-                    <th>Check In</th>
-                    <th>Check Out</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
                     <th>Late</th>
                     <th>Break</th>
                     <th>Production Hours</th>
