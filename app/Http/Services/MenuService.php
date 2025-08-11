@@ -279,14 +279,14 @@ class MenuService
                 'dashboard' => 'employee',
                 'children' => [
                     [
-                        'icon' => 'fa-user',
-                        'title' => 'My profile',
-                        'link_route' => 'employee.profile',
-                    ],
-                    [
                         'icon' => 'fa-hand-holding-heart',
                         'title' => 'My onboarding',
                         'link_route' => 'onboarding.home',
+                    ],
+                    [
+                        'icon' => 'fa-user',
+                        'title' => 'My profile',
+                        'link_route' => 'employee.profile',
                     ],
                     [
                         'icon' => 'fa-clock',
