@@ -823,3 +823,5 @@ window.parseDateFromD_M_Y = parseDateFromD_M_Y;
 window.generateDateArray = generateDateArray;
 window.paginatorInitialize = paginatorInitialize;
 window.calendarInitialize = calendarInitialize;
+// Then expose a global initializer if needed:
+window.Paginator = Paginator;

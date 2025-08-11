@@ -41,21 +41,37 @@ class AttachmentController extends Controller
     {
         $attachment = Attachments::where('uuid', $uuid)->firstOrFail();
 
-        // Optional: Check authorization here
-
-        $path = $attachment->path;
-
-        if (!Storage::exists($path)) {
+        if (!Storage::exists($attachment->path)) {
             abort(404);
         }
 
-        $mime = Storage::mimeType($path);
-        $file = Storage::get($path);
+        $absolutePath = Storage::path($attachment->path);
+        $lastModified = filemtime($absolutePath);
+        $etag = md5($absolutePath . $lastModified);
 
-        return response($file, 200)
-            ->header('Content-Type', $mime)
-            ->header('Content-Disposition', 'inline; filename="' . $attachment->filename . '"');
+        // Conditional GET check
+        if ($request->header('If-None-Match') === $etag ||
+            strtotime($request->header('If-Modified-Since')) === $lastModified) {
+            return response('', 304)
+                ->header('ETag', $etag)
+                ->header('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified) . ' GMT')
+                ->header('Cache-Control', 'public, max-age=31536000');
+        }
+
+        $mime = mime_content_type($absolutePath);
+        $filename = $attachment->filename;
+
+        return response()->stream(function () use ($absolutePath) {
+            readfile($absolutePath);
+        }, 200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Cache-Control' => 'public, max-age=31536000',
+            'Last-Modified' => gmdate('D, d M Y H:i:s', $lastModified) . ' GMT',
+            'ETag' => $etag,
+        ]);
     }
+
 
     public function previewDirect(Request $request)
     {
@@ -69,13 +85,32 @@ class AttachmentController extends Controller
             abort(404);
         }
 
-        $mime = Storage::mimeType($decryptedPath);
-        $file = Storage::get($decryptedPath);
+        $absolutePath = Storage::path($decryptedPath);
+        $lastModified = filemtime($absolutePath);
+        $etag = md5($absolutePath . $lastModified);
 
-        return response($file, 200)
-            ->header('Content-Type', $mime)
-            ->header('Content-Disposition', 'inline; filename="' . basename($decryptedPath) . '"');
+        if ($request->header('If-None-Match') === $etag ||
+            strtotime($request->header('If-Modified-Since')) === $lastModified) {
+            return response('', 304)
+                ->header('ETag', $etag)
+                ->header('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified) . ' GMT')
+                ->header('Cache-Control', 'public, max-age=31536000');
+        }
+
+        $mime = mime_content_type($absolutePath);
+        $filename = basename($absolutePath);
+
+        return response()->stream(function () use ($absolutePath) {
+            readfile($absolutePath);
+        }, 200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Cache-Control' => 'public, max-age=31536000',
+            'Last-Modified' => gmdate('D, d M Y H:i:s', $lastModified) . ' GMT',
+            'ETag' => $etag,
+        ]);
     }
+
 
     public function destroy($attachment_id, Request $request)
     {

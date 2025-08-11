@@ -15,6 +15,7 @@ use App\Http\Controllers\DemotionController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeDirectoryController;
 use App\Http\Controllers\EmployeePerformanceController;
 use App\Http\Controllers\EmployeePerformanceReviewController;
 use App\Http\Controllers\EngagementController;
@@ -682,6 +683,12 @@ Route::group([
     'prefix' => 'documents',
 ], function ($router) {
     Route::get('/', [CompanyDocumentsController::class , 'index'])->name('company.document.list');
+});
+
+Route::group([
+    'prefix' => 'employee',
+], function ($router) {
+    Route::get('/directory', [EmployeeDirectoryController::class , 'index'])->name('employee.directory');
 });
 
 Route::group([

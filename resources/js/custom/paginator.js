@@ -3,20 +3,28 @@ export default class Paginator {
         this.container = document.querySelector(containerSelector);
         if (!this.container) {
             throw new Error(`Container element not found for selector: ${containerSelector}`);
-            this.items = [];
-        }else{
-            this.items = Array.from(this.container.querySelectorAll('.list-item'));
         }
+
         this.itemsPerPage = itemsPerPage;
         this.paginationWrapper = document.querySelector(paginationWrapper);
         this.infoBox = document.querySelector(infoSelector);
         this.currentPage = 1;
-        this.totalItems = this.items.length;
-        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-        this.init();
+
+        this.updateItems();
     }
 
-    init() {
+    // Recalculate the item list and page count
+    updateItems() {
+        this.items = Array.from(this.container.querySelectorAll('.list-item'))
+            .filter(item => item.style.display !== 'none'); // only visible
+        this.totalItems = this.items.length;
+        this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
+
+        // Reset to first page if current page > total pages
+        if (this.currentPage > this.totalPages) {
+            this.currentPage = 1;
+        }
+
         this.showPage(this.currentPage);
     }
 
@@ -25,7 +33,7 @@ export default class Paginator {
         const end = page * this.itemsPerPage;
 
         this.items.forEach((item, index) => {
-            item.style.display = index >= start && index < end ? '' : 'none';
+            item.style.display = (index >= start && index < end) ? '' : 'none';
         });
 
         this.currentPage = page;
@@ -37,7 +45,11 @@ export default class Paginator {
         const start = (this.currentPage - 1) * this.itemsPerPage + 1;
         const end = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
 
-        this.infoBox.innerHTML = `Showing ${start} to ${end} of ${this.totalItems} employees`;
+        if (this.totalItems === 0) {
+            this.infoBox.innerHTML = `No employees found`;
+        } else {
+            this.infoBox.innerHTML = `Showing ${start} to ${end} of ${this.totalItems} employees`;
+        }
     }
 
     renderPagination() {
@@ -73,7 +85,6 @@ export default class Paginator {
             return li;
         };
 
-        // Buttons
         ul.appendChild(makeButton('«', 'first', this.currentPage === 1, false, 'First', 'first'));
         ul.appendChild(makeButton('‹', 'previous', this.currentPage === 1, false, 'Previous', 'previous'));
 

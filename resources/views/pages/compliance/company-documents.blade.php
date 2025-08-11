@@ -15,6 +15,7 @@
     <nav>
         <div class="nav nav-tabs dataTableTabs" id="nav-tab" role="tablist">
             <button class="nav-link active" id="nav-documents-tab" data-bs-toggle="tab" data-bs-target="#documents" type="button" role="tab" aria-controls="nav-documents" aria-selected="true">Overview</button>
+            <a  href="{{ route('employee.directory') }}" class="nav-link " id="nav-directory-tab"  type="button" role="tab" aria-controls="nav-directory" aria-selected="true">Employee Directory & Org Chart</a>
         </div>
     </nav>
     <div class="tab-content dataTableTabs" id="nav-tabContent">

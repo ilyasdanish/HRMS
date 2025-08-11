@@ -187,7 +187,7 @@
                                     <p class="mb-0 text-white">Employee Directory</p>
                                     <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
                                 </div>
-                                <div class="flex-grow-1 text-end"><a href="#" class="btn btn-primary btn-sm">View</a></div>
+                                <div class="flex-grow-1 text-end"><a href="{{ route('employee.directory') }}" class="btn btn-primary btn-sm">View</a></div>
 
                             </div>
                         </div>
@@ -203,7 +203,7 @@
                                     <p class="mb-0 text-white">Company Chart</p>
                                     <span class="fs-12 text-white-50">Last updated on {{ date('M d, Y')  }}</span>
                                 </div>
-                                <div class="flex-grow-1 text-end"><a href="#" class="btn btn-primary btn-sm">View</a></div>
+                                <div class="flex-grow-1 text-end"><a href="{{ route('employee.directory') }}" class="btn btn-primary btn-sm">View</a></div>
 
                             </div>
                         </div>

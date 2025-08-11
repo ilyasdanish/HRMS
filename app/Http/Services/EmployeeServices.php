@@ -816,4 +816,310 @@ class EmployeeServices
             'monthly_accrual' => round($monthlyAccrual),
         ];
     }
+
+    public function buildOrgChartData(): array
+    {
+        $employees = Employee::with('fields')->orderBy('employment_id')->get();
+
+        $nodes = [];
+        $addedEmployeeIds = [];
+
+        // Step 1: Executives (MD / GM / GAM)
+        $executives = $employees->filter(function ($e) {
+            return in_array(strtolower($e->position->name), ['managing director', 'global admin manager', 'global manager']);
+        });
+
+        foreach ($executives as $exec) {
+            $nodes[] = [
+                'id' => (string) $exec->id,
+                'pid' => null,
+                'name' => $exec->full_name,
+                'title' => strtoupper($exec->position->name),
+            ];
+
+            $addedEmployeeIds[] = (string) $exec->id;
+
+            // Step 2: Regional Managers who report to Executive
+            $regionalManagers = $employees->filter(function ($e) use ($exec) {
+                $designation = strtolower($e->position->name);
+                $reportTo = $e->getMeta('report_to');
+
+                return str_contains(strtolower($designation), 'manager') && $reportTo == $exec->id;
+            });
+
+            foreach ($regionalManagers as $regionMgr) {
+                $nodes[] = [
+                    'id' => (string) $regionMgr->id,
+                    'pid' => (string) $exec->id,
+                    'name' => $regionMgr->full_name,
+                    'title' => $regionMgr->position->name ?? 'Regional Manager',
+                ];
+
+                $addedEmployeeIds[] = (string) $regionMgr->id;
+
+                // Step 3: Departments within the same region as the regional manager
+                $regionId = $regionMgr->region_id;
+
+                $regionEmployees = $employees->filter(fn($e) => $e->region_id == $regionId);
+
+                $departments = $regionEmployees->groupBy('department_id');
+
+                foreach ($departments as $deptId => $deptEmployees) {
+                    if (!$deptId) continue;
+
+                    $deptNodeId = 'dept_' . $deptId;
+
+                    // Add department node (virtual)
+                    $department = Department::find($deptId);
+
+                    $nodes[] = [
+                        'id' => $deptNodeId,
+                        'pid' => (string) $regionMgr->id,
+                        'name' => $department->name ?? 'Unknown Department',
+                        'title' => 'Department'
+                    ];
+
+                    // Find department manager
+                    $deptManager = $deptEmployees->first(function ($e) {
+                        return strtolower($e->position->name) === 'manager';
+                    });
+
+                    $managerId = null;
+                    if ($deptManager) {
+                        $managerId = (string) $deptManager->id;
+                        $nodes[] = [
+                            'id' => $managerId,
+                            'pid' => $deptNodeId,
+                            'name' => $deptManager->full_name,
+                            'title' => $deptManager->position->name ?? 'Manager'
+                        ];
+
+                        $addedEmployeeIds[] = $managerId;
+                    }
+
+                    foreach ($deptEmployees as $emp) {
+                        $empId = (string) $emp->id;
+
+                        // ❌ Skip if already added
+                        if (in_array($empId, $addedEmployeeIds)) continue;
+
+                        $reportTo = $emp->getMeta('report_to');
+
+                        if ($reportTo && $managerId && $reportTo == $managerId) {
+                            $nodes[] = [
+                                'id' => $empId,
+                                'pid' => $managerId,
+                                'name' => $emp->full_name,
+                                'title' => $emp->position->name ?? 'Employee'
+                            ];
+                        } elseif (!$managerId) {
+                            $nodes[] = [
+                                'id' => $empId,
+                                'pid' => $deptNodeId,
+                                'name' => $emp->full_name,
+                                'title' => $emp->position->name ?? 'Employee'
+                            ];
+                        }
+
+                        // ✅ Mark as added
+                        $addedEmployeeIds[] = $empId;
+                    }
+                }
+            }
+        }
+
+        return $nodes;
+    }
+
+    public function buildGoogleChartOrgChartData(): array
+    {
+        $employees = Employee::with('fields')->orderBy('employment_id')->get();
+
+        $rows = [];
+        $addedEmployeeIds = [];
+
+        // Step 1: Executives
+        $executives = $employees->filter(function ($e) {
+            return in_array(strtolower($e->position->name), ['managing director', 'global admin manager', 'global manager']);
+        });
+
+        foreach ($executives as $exec) {
+            $execId = (string) $exec->id;
+            $rows[] = [
+                ['v' => $execId, 'f' => "{$exec->full_name}<br><small>" . strtoupper($exec->position->name) . "</small>"],
+                null,
+                'Top level executive'
+            ];
+            $addedEmployeeIds[] = $execId;
+
+            // Step 2: Regional Managers reporting to Executive
+            $regionalManagers = $employees->filter(function ($e) use ($exec) {
+                $designation = strtolower($e->position->name);
+                $reportTo = $e->getMeta('report_to');
+
+                return str_contains($designation, 'manager') && $reportTo == $exec->id;
+            });
+
+            foreach ($regionalManagers as $regionMgr) {
+                $mgrId = (string) $regionMgr->id;
+                $rows[] = [
+                    ['v' => $mgrId, 'f' => "{$regionMgr->full_name}<br><small>{$regionMgr->position->name}</small>"],
+                    $execId,
+                    'Regional Manager'
+                ];
+                $addedEmployeeIds[] = $mgrId;
+
+                // Step 3: Departments in regional manager's region
+                $regionId = $regionMgr->region_id;
+
+                $regionEmployees = $employees->filter(fn($e) => $e->region_id == $regionId);
+                $departments = $regionEmployees->groupBy('department_id');
+
+                foreach ($departments as $deptId => $deptEmployees) {
+                    if (!$deptId) continue;
+
+                    $deptNodeId = "dept_$deptId";
+                    $department = Department::find($deptId);
+
+                    $rows[] = [
+                        ['v' => $deptNodeId, 'f' => "{$department->name}<br><small>Department</small>"],
+                        $mgrId,
+                        ''
+                    ];
+
+                    // Department Manager
+                    $deptManager = $deptEmployees->first(function ($e) {
+                        return strtolower($e->position->name) === 'manager';
+                    });
+
+                    $managerId = null;
+
+                    if ($deptManager) {
+                        $managerId = (string) $deptManager->id;
+
+                        if (!in_array($managerId, $addedEmployeeIds)) {
+                            $rows[] = [
+                                ['v' => $managerId, 'f' => "{$deptManager->full_name}<br><small>{$deptManager->position->name}</small>"],
+                                $deptNodeId,
+                                'Department Manager'
+                            ];
+                            $addedEmployeeIds[] = $managerId;
+                        }
+                    }
+
+                    // Employees
+                    foreach ($deptEmployees as $emp) {
+                        $empId = (string) $emp->id;
+                        if (in_array($empId, $addedEmployeeIds)) continue;
+
+                        $reportTo = $emp->getMeta('report_to');
+
+                        if ($managerId && $reportTo == $managerId) {
+                            $rows[] = [
+                                ['v' => $empId, 'f' => "{$emp->full_name}<br><small>{$emp->position->name}</small>"],
+                                $managerId,
+                                ''
+                            ];
+                        } elseif (!$managerId) {
+                            $rows[] = [
+                                ['v' => $empId, 'f' => "{$emp->full_name}<br><small>{$emp->position->name}</small>"],
+                                $deptNodeId,
+                                ''
+                            ];
+                        }
+
+                        $addedEmployeeIds[] = $empId;
+                    }
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    public function buildOrgTreantChartData()
+    {
+        $employees = Employee::with('fields')->orderBy('employment_id')->get();
+
+        // This will store the tree data for Treant.js
+        $orgData = [];
+
+        // Step 1: Executives (MD / GM / GAM)
+        $executives = $employees->filter(function ($e) {
+            return in_array(strtolower($e->position->name), ['managing director', 'global admin manager', 'global manager']);
+        });
+
+        foreach ($executives as $exec) {
+            $execNode = [
+                'name' => $exec->full_name,
+                'title' => strtoupper($exec->position->name),
+                'children' => [],
+            ];
+
+            // Step 2: Regional Managers who report to Executives
+            $regionalManagers = $employees->filter(function ($e) use ($exec) {
+                $reportTo = $e->getMeta('report_to');
+                return $reportTo == $exec->id && str_contains(strtolower($e->position->name), 'manager');
+            });
+
+            foreach ($regionalManagers as $regionMgr) {
+                $regionMgrNode = [
+                    'name' => $regionMgr->full_name,
+                    'title' => $regionMgr->position->name,
+                    'children' => [],
+                ];
+
+                // Step 3: Departments under the regional manager
+                $regionId = $regionMgr->region_id;
+
+                $regionEmployees = $employees->filter(fn($e) => $e->region_id == $regionId);
+                $departments = $regionEmployees->groupBy('department_id');
+
+                foreach ($departments as $deptId => $deptEmployees) {
+                    if (!$deptId) continue;
+
+                    $department = Department::find($deptId);
+                    $deptNode = [
+                        'name' => $department->name ?? 'Unknown Department',
+                        'title' => 'Department',
+                        'children' => [],
+                    ];
+
+                    // Department Manager
+                    $deptManager = $deptEmployees->first(function ($e) {
+                        return strtolower($e->position->name) === 'manager';
+                    });
+
+                    if ($deptManager) {
+                        $deptNode['children'][] = [
+                            'name' => $deptManager->full_name,
+                            'title' => $deptManager->position->name,
+                            'children' => [],
+                        ];
+                    }
+
+                    // Employees under department
+                    foreach ($deptEmployees as $emp) {
+                        // If employee is already added as manager, skip them
+                        if (isset($deptManager) && $emp->id == $deptManager->id) continue;
+
+                        $deptNode['children'][] = [
+                            'name' => $emp->full_name,
+                            'title' => $emp->position->name,
+                            'children' => [],
+                        ];
+                    }
+
+                    $regionMgrNode['children'][] = $deptNode;
+                }
+
+                $execNode['children'][] = $regionMgrNode;
+            }
+
+            $orgData[] = $execNode;
+        }
+
+        return $orgData;
+    }
+
 }
