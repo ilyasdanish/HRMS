@@ -154,7 +154,7 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <a href="{{ route('payroll.salary.payslip', [$payslip->uuid]) }}"  class="btn btn-primary w-100 mb-2 btn-lg download-payslip">
+                    <a href="{{ $payslip ? route('payroll.salary.payslip', [$payslip->uuid]) : "#" }}"  class="btn btn-primary w-100 mb-2 btn-lg download-payslip">
                         <i class="fa fa-download"></i> {{ date('F Y', strtotime($payslip->name ?? now())) }} Payslip</a>
                     <div class="card2">
                         <table id="dataTable" class="table nowrap table-hover  align-middle dataTable no-footer">
