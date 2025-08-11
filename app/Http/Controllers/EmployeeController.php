@@ -389,7 +389,7 @@ class EmployeeController extends Controller
             $employees->whereNotIn('status', [0]);
         }
 
-        $pageTitle = "MyProfile";
+        $pageTitle = "My Profile";
         $pageDescription = "View and update your personal information, contact details, and employment data. Keep your profile current to ensure smooth communication and accurate records.";
 
         return compact(
