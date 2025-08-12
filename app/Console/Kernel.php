@@ -16,13 +16,13 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('leave:reset-leave-balances')->daily();
-        $schedule->command('demotions:apply')->hourly();
-        $schedule->command('promotions:apply')->hourly();
-        $schedule->command('attendance:check-missing')->hourly(); // adjust time to run after all shifts end
-        $schedule->command('notify:document-expiry')->hourly();
-        $schedule->command('surveys:assign-repeat')->daily();
-        $schedule->command('activities:create-weekly')->sundays()->at('00:01');
+//        $schedule->command('leave:reset-leave-balances')->daily();
+//        $schedule->command('demotions:apply')->hourly();
+//        $schedule->command('promotions:apply')->hourly();
+//        $schedule->command('attendance:check-missing')->hourly(); // adjust time to run after all shifts end
+//        $schedule->command('notify:document-expiry')->hourly();
+//        $schedule->command('surveys:assign-repeat')->daily();
+//        $schedule->command('activities:create-weekly')->sundays()->at('00:01');
 
     }
 
